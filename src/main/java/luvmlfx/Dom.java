@@ -31,6 +31,9 @@ final class Dom {
     @JSBody(params = {"child"}, script = "if (child && child.parentNode) child.parentNode.removeChild(child);")
     static native void remove(JSObject child);
 
+    @JSBody(params = {"el"}, script = "while (el.firstChild) el.removeChild(el.firstChild);")
+    static native void clear(JSObject el);
+
     @JSBody(params = {"el", "n"}, script = "return !!(el.__luvb && el.__luvb[n]);")
     static native boolean bound(JSObject el, String n);
 

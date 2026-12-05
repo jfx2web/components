@@ -21,7 +21,7 @@ public class Button extends Labeled {
     }
 
     @Override
-    protected MutableElement_I<?> render() { return button(typeButton(), Bind.text(text), onclick(this::fire)); }
+    protected MutableElement_I<?> render() { return button(typeButton(), content(), onclick(this::fire)); }
 
     public void fire() {
         var handler = onAction.get();

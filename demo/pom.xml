@@ -66,6 +66,15 @@
                             <targetFileName>hello.js</targetFileName>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>tasks</id>
+                        <goals><goal>compile</goal></goals>
+                        <configuration>
+                            <mainClass>luvmlfx.demo.TaskListMain</mainClass>
+                            <entryPointName>tasks</entryPointName>
+                            <targetFileName>tasks.js</targetFileName>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
             <plugin>

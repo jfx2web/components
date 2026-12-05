@@ -1,4 +1,20 @@
-body { font: 18px system-ui, sans-serif; margin: 3rem; }
+:root { color-scheme: light; }
+html, body { background: #f4f4f4; color: #1d1d1f; }
+body { font: 16px system-ui, "Segoe UI", sans-serif; margin: 3rem; }
+#app { background: #ffffff; border: 1px solid #d0d0d0; border-radius: 6px; padding: 1.5rem; max-width: 34rem; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08); }
+h1 { font-size: 1.3rem; margin: 0 0 1rem; }
+.button { font: inherit; color: #1d1d1f; background: linear-gradient(#ffffff, #e8e8e8); border: 1px solid #b5b5b5; border-radius: 4px; padding: 0.3rem 0.8rem; cursor: pointer; }
+.button:hover:not(:disabled) { background: linear-gradient(#ffffff, #dcdcdc); }
+.button:disabled { color: #9a9a9a; cursor: default; }
+.text-field, .choice-box { font: inherit; color: #1d1d1f; background: #ffffff; border: 1px solid #b5b5b5; border-radius: 4px; padding: 0.3rem 0.5rem; }
+.text-field:focus, .choice-box:focus { outline: 2px solid #3d8fd9; outline-offset: 0; }
 .counter { display: flex; gap: 0.75rem; align-items: center; }
 .counter span { min-width: 8rem; }
 .counter button { font-size: 1.2rem; width: 2.5rem; }
+.list-view { list-style: none; margin: 0; padding: 0; border: 1px solid #d0d0d0; border-radius: 4px; min-width: 24rem; }
+.list-cell { padding: 0.35rem 0.6rem; border-bottom: 1px solid #ececec; }
+.list-cell:last-child { border-bottom: none; }
+.list-cell.done .title { text-decoration: line-through; color: #8a8a8a; }
+.check-box { display: inline-flex; gap: 0.4rem; align-items: center; cursor: pointer; }
+.remove { padding: 0 0.5rem; }
+.count { color: #555555; }

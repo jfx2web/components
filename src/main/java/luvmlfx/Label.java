@@ -14,5 +14,5 @@ public class Label extends Labeled {
     }
 
     @Override
-    protected MutableElement_I<?> render() { return span(Bind.text(text)); }
+    protected MutableElement_I<?> render() { return span(content()); }
 }
