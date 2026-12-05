@@ -31,6 +31,12 @@ final class Dom {
     @JSBody(params = {"child"}, script = "if (child && child.parentNode) child.parentNode.removeChild(child);")
     static native void remove(JSObject child);
 
+    @JSBody(params = {"el"}, script = "el.focus();")
+    static native void focus(JSObject el);
+
+    @JSBody(params = {"el"}, script = "if (el && el.scrollIntoView) el.scrollIntoView({block: 'nearest'});")
+    static native void scrollIntoView(JSObject el);
+
     @JSBody(params = {"el"}, script = "while (el.firstChild) el.removeChild(el.firstChild);")
     static native void clear(JSObject el);
 

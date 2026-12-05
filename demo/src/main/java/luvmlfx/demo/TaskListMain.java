@@ -7,7 +7,7 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import luvmlfx.*;
 
-/** A small task list, written as in JavaFX: add, tick done, remove, filter, count. */
+/** A small task list, written as in JavaFX: add, tick done, remove, filter, count; select a task to edit it beside the list. */
 public final class TaskListMain {
     public static void main(String[] args) {
         ObservableList<Task> tasks = FXCollections.observableArrayList(Task::watched);
@@ -37,7 +37,22 @@ public final class TaskListMain {
         count.getStyleClass().add("count");
         count.textProperty().bind(Bindings.size(open).asString("%d open"));
 
-        Live.mount("app", new VBox(12, new HBox(8, title, add, filter), list, count));
+        var selected = list.getSelectionModel().selectedItemProperty();
+        var detail = new TaskDetail();
+        selected.subscribe(detail::show);
+        detail.visibleProperty().bind(selected.isNotNull());
+        detail.managedProperty().bind(detail.visibleProperty());
+        var none = new Label("Select a task to see it here.");
+        none.getStyleClass().add("none");
+        none.visibleProperty().bind(selected.isNull());
+        none.managedProperty().bind(none.visibleProperty());
+
+        var bar = new HBox(8, title, add, filter);
+        bar.setAlignment(Pos.CENTER_LEFT);
+        var side = new VBox(8, none, detail);
+        var main = new HBox(16, new VBox(8, list, count), side);
+        HBox.setHgrow(side, Priority.ALWAYS);
+        Live.mount("app", new VBox(12, bar, main));
     }
 
     static Predicate<Task> showing(String choice) {

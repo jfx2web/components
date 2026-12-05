@@ -1,5 +1,6 @@
 package luvmlfx;
 
+import static luvml.A.*;
 import static luvml.E.*;
 import static luvml.Frags.*;
 
@@ -11,16 +12,19 @@ import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.util.Callback;
+import luvml.DomEvent;
 import luvx.mutable.MutableElement_I;
 import org.teavm.jso.JSObject;
 
 /**
  * A list of items, one {@link ListCell} per item, made by the cell factory. The rows follow the items list: an added,
  * removed or moved item adds, removes or moves only its row. A FilteredList or SortedList works as the items.
+ * A click selects a row; with the list focused, arrow keys, Home and End move the selection.
  */
 public class ListView<T> extends Control {
     final ObjectProperty<ObservableList<T>> items = new SimpleObjectProperty<>(this, "items", FXCollections.observableArrayList());
     final ObjectProperty<Callback<ListView<T>, ListCell<T>>> cellFactory = new SimpleObjectProperty<>(this, "cellFactory");
+    final MultipleSelectionModel<T> selection = new MultipleSelectionModel<>(this);
     final List<ListCell<T>> cells = new ArrayList<>();
     final ListChangeListener<T> follower = this::itemsChanged;
     JSObject list;
@@ -32,13 +36,26 @@ public class ListView<T> extends Control {
         getStyleClass().add("list-view");
         this.items.addListener((o, was, now) -> {
             if (was != null) was.removeListener(follower);
+            selection.clearSelection();
             if (list == null) return;
             cells.forEach(c -> Dom.remove(c.element));
             cells.clear();
             now.addListener(follower);
-            for (var item : now) append(item);
+            for (var item : now) {
+                var cell = cell(item);
+                cells.add(cell);
+                Dom.append(list, Live.create(cell));
+            }
+        });
+        selection.selectedItemProperty().addListener((o, was, now) -> {
+            mark(was, false);
+            var cell = mark(now, true);
+            if (cell != null) Dom.scrollIntoView(cell.element);
         });
     }
+
+    @Override protected boolean fillsWidth() { return true; }
+    @Override protected boolean fillsHeight() { return true; }
 
     @Override
     protected MutableElement_I<?> render() {
@@ -48,24 +65,37 @@ public class ListView<T> extends Control {
             cells.add(cell);
             rows.____(cell.fragment());
         }
-        return ul(rows, new OnAttach("items", el -> {
+        return ul(attr("tabindex", "0"), rows, onkeydown(this::key), new OnAttach("items", el -> {
             if (list != null) return;
             list = el;
             items.get().addListener(follower);
         }));
     }
 
+    private void key(DomEvent e) {
+        switch (e.key()) {
+            case "ArrowDown" -> selection.selectNext();
+            case "ArrowUp" -> selection.selectPrevious();
+            case "Home" -> selection.selectFirst();
+            case "End" -> selection.selectLast();
+            default -> { return; }
+        }
+        e.preventDefault();
+    }
+
     private ListCell<T> cell(T item) {
         var factory = cellFactory.get();
         var cell = factory == null ? new ListCell<T>() : factory.call(this);
+        cell.listView = this;
         cell.updateItem(item, false);
+        cell.selected.set(item != null && item == selection.getSelectedItem());
         return cell;
     }
 
-    private void append(T item) {
-        var cell = cell(item);
-        cells.add(cell);
-        Dom.append(list, Live.create(cell));
+    private ListCell<T> mark(T item, boolean selected) {
+        if (item == null) return null;
+        for (var cell : cells) if (cell.getItem() == item) { cell.selected.set(selected); return cell; }
+        return null;
     }
 
     private void itemsChanged(ListChangeListener.Change<? extends T> c) {
@@ -85,8 +115,10 @@ public class ListView<T> extends Control {
                 Dom.insert(list, Live.create(cell), i);
             }
         }
+        selection.itemsChanged();
     }
 
+    public final MultipleSelectionModel<T> getSelectionModel() { return selection; }
     public final ObjectProperty<ObservableList<T>> itemsProperty() { return items; }
     public final ObservableList<T> getItems() { return items.get(); }
     public final void setItems(ObservableList<T> value) { items.set(value); }

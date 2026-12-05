@@ -27,6 +27,8 @@ public final class HelloMain {
             greeting.setText("Hello, world!");
         });
 
-        Live.mount("app", new VBox(12, new HBox(8, name, hello, letters), greeting, history, clear));
+        var bar = new HBox(8, name, hello, letters);
+        bar.setAlignment(Pos.CENTER_LEFT);
+        Live.mount("app", new VBox(12, bar, greeting, history, clear));
     }
 }

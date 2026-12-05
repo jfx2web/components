@@ -20,6 +20,8 @@ public class TextField extends TextInputControl {
         getStyleClass().add("text-field");
     }
 
+    @Override protected boolean fillsWidth() { return true; }
+
     @Override
     protected MutableElement_I<?> render() {
         return input(typeText(), Bind.attr("placeholder", promptText), Bind.value(text), oninput(e -> text.set(e.value())),

@@ -24,7 +24,9 @@ final class TaskCell extends ListCell<Task> {
         var remove = new Button("×");
         remove.getStyleClass().add("remove");
         remove.setOnAction(e -> tasks.remove(task));
-        setGraphic(new HBox(8, box, name, remove));
+        var row = new HBox(8, box, name, remove);
+        row.setAlignment(Pos.CENTER_LEFT);
+        setGraphic(row);
         task.doneProperty().subscribe(done -> {
             if (done) getStyleClass().add("done");
             else getStyleClass().remove("done");
