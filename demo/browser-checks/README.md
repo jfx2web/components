@@ -1,0 +1,13 @@
+# Browser checks for the demos
+
+Node scripts that drive a demo page in a real Chromium over the DevTools protocol (Node 22 or later, no packages) and print PASS or FAIL per step. Each forces a garbage collection before checking, because JavaFX's bindings listen through weak references and a test that never collects can pass while the page would stop updating in daily use.
+
+Build the demos (`mvn package` in `demo`), start a Chromium with a throwaway profile, then run a script with the port and the page:
+
+    chrome --headless=new --js-flags=--expose-gc --user-data-dir=<temp folder> --remote-debugging-port=9340 about:blank
+    node counter.mjs 9340 file:///<path to demo>/target/web/index.html
+    node hello.mjs   9340 file:///<path to demo>/target/web/hello.html
+    node tasks.mjs   9340 file:///<path to demo>/target/web/tasks.html
+    node detail.mjs  9340 file:///<path to demo>/target/web/tasks.html
+
+`detail.mjs` uses real mouse clicks and keys (the Input domain); the others set values and dispatch events.
