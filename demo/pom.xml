@@ -81,7 +81,7 @@
                 <!-- mvn luvtea:dev: edit, save, the page reloads itself -->
                 <groupId>io.github.luvml</groupId>
                 <artifactId>luvtea-maven-plugin</artifactId>
-                <version>2.6-SNAPSHOT</version>
+                <version>2.6</version>
             </plugin>
         </plugins>
     </build>
