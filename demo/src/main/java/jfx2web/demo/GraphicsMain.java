@@ -18,10 +18,10 @@ public final class GraphicsMain {
         var change = button("change", "Change a value", () -> sales.getData().get(1).setYValue(95));
         var add = button("add", "Add a series", () -> line.getData().add(months("New", 5, 9, 13, 17, 21)));
         var remove = button("remove", "Remove the first series", () -> line.getData().remove(0));
-        var point = button("point", "Add a point", () -> line.getData().get(0).getData().add(new Data<>("Jun", 50)));
+        var point = button("point", "Add a point", () -> line.getData().get(0).getData().add(new XYChart.Data<>("Jun", 50)));
         var slice = button("slice", "Change the pie", () -> {
             pie.getData().get(0).setPieValue(5);
-            pie.getData().add(new PieData("Dates", 30));
+            pie.getData().add(new PieChart.Data("Dates", 30));
         });
         var rename = button("rename", "Rename", () -> {
             bar.setTitle("Renamed");

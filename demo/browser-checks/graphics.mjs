@@ -65,7 +65,7 @@ await click("draw");
 await check("canvas: drawn on after it is shown", () => pixel(180, 100), [255, 0, 255, 255]);
 
 const line = "#line-chart";
-const paths = () => all(line + " .chart-series-line", "e.getAttribute('d')");
+const paths = () => all(line + " .chart-series-line path", "e.getAttribute('d')");
 const ticks = (chart, side) => all(`${chart} .axis[data-fx=${side}] .tick-label`, "e.textContent");
 const legend = chart => all(chart + " .chart-legend-item span", "e.textContent");
 await check("line chart: JavaFX's ticks", async () => [await ticks(line, "left"), await ticks(line, "bottom")], [["0", "10", "20", "30", "40", "50"], ["Jan", "Feb", "Mar", "Apr", "May"]]);

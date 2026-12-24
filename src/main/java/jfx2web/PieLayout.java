@@ -8,16 +8,16 @@ final class PieLayout {
     private PieLayout() {}
 
 
-    static void draw(PieChart chart, JSObject box, double width, double height) {
+    static void draw(PieChart chart, double width, double height) {
         var slices = chart.slices();
-        var total = slices.stream().mapToDouble(s -> Math.abs(s.getPieValue())).sum();
+        var total = slices.stream().mapToDouble(s -> Math.abs(s.current.get())).sum();
         var scale = total != 0 ? 360 / total : 0;
         var spots = new ArrayList<PieSpot>();
         var labels = chart.getLabelsVisible() && !slices.isEmpty();
         double start = chart.getStartAngle(), xPad = 0, yPad = 0;
         for (var slice : slices) {
             var s = new PieSpot();
-            s.size = (chart.isClockwise() ? -scale : scale) * Math.abs(slice.getPieValue());
+            s.size = (chart.isClockwise() ? -scale : scale) * Math.abs(slice.current.get()) * slice.grown.get();
             s.angle = normal(start + s.size / 2);
             s.sproutX = x(s.angle, chart.getLabelLineLength());
             s.sproutY = y(s.angle, chart.getLabelLineLength());
@@ -51,12 +51,13 @@ final class PieLayout {
         collide(spots);
         var outlines = new StringBuilder();
         start = chart.getStartAngle();
+        chart.placeLayer(0, 0, width + 20, height + 20);
         for (var i = 0; i < spots.size(); i++) {
             var size = spots.get(i).size;
-            outlines.append(PieSlice.draw(box, chart.classes(i), cx, cy, radius, start, size));
+            if (slices.get(i).getNode() instanceof ChartShape slice) outlines.append(PieSlice.draw(slice, cx, cy, radius, start, size));
             start += size;
         }
-        var svg = Draw.canvas(box, width + 20, height + 20);
+        var svg = Draw.canvas(chart.over, width + 20, height + 20);
         Draw.path(svg, "chart-pie-outline", outlines.toString());
         if (labels) labels(svg, chart, spots, shrink);
     }

@@ -1,13 +1,11 @@
 package jfx2web;
 
-import org.teavm.jso.JSObject;
-
 /** One slice: a box over the slice's bounds, clipped to it, so that the stylesheet's background paints it. */
 final class PieSlice {
     private PieSlice() {}
 
     /** Returns the slice's outline, for the border drawn over all of them. */
-    static String draw(JSObject parent, String classes, double cx, double cy, double radius, double start, double length) {
+    static String draw(ChartShape slice, double cx, double cy, double radius, double start, double length) {
         double low = Math.min(start, start + length), high = Math.max(start, start + length);
         var whole = high - low >= 359.999;
         double minX = cx, minY = cy, maxX = cx, maxY = cy;
@@ -24,8 +22,9 @@ final class PieSlice {
             angle = Math.min(high, (Math.floor(angle / 90) + 1) * 90);
         }
         var type = whole ? ArcType.CHORD : ArcType.ROUND;
-        var box = Draw.box(parent, classes, minX, minY, maxX - minX, maxY - minY);
-        Dom.style(box, "clip-path", "path('" + ArcPath.of(cx - minX, cy - minY, radius, radius, start, length, type) + "')");
+        slice.bounds(minX, minY, maxX - minX, maxY - minY);
+        var clip = "path('" + ArcPath.of(cx - minX, cy - minY, radius, radius, start, length, type) + "')";
+        slice.whenShown(el -> Dom.style(el, "clip-path", clip));
         return ArcPath.of(cx, cy, radius, radius, start, length, type);
     }
 }

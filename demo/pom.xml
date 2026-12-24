@@ -159,6 +159,15 @@
                         </configuration>
                     </execution>
                     <execution>
+                        <id>charts</id>
+                        <goals><goal>compile</goal></goals>
+                        <configuration>
+                            <mainClass>jfx2web.demo.ChartsMain</mainClass>
+                            <entryPointName>charts</entryPointName>
+                            <targetFileName>charts.js</targetFileName>
+                        </configuration>
+                    </execution>
+                    <execution>
                         <id>fields</id>
                         <goals><goal>compile</goal></goals>
                         <configuration>

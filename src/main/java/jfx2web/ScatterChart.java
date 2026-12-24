@@ -3,22 +3,34 @@ package jfx2web;
 import java.util.List;
 import javafx.collections.ObservableList;
 import luvsfx.modena.ScatterChartCss;
-import org.teavm.jso.JSObject;
 
 /** A symbol at each value; each series has its own shape and colour. */
 public class ScatterChart<X, Y> extends XYChart<X, Y> {
     public ScatterChart(Axis<X> xAxis, Axis<Y> yAxis) { this(xAxis, yAxis, null); }
 
     public ScatterChart(Axis<X> xAxis, Axis<Y> yAxis, ObservableList<Series<X, Y>> data) {
-        super(xAxis, yAxis, data);
+        super(xAxis, yAxis);
         getStyleClass().add("scatter-chart");
         Theme.needs("scatter-chart", ScatterChartCss::rules);
+        start(data);
     }
+
+    @Override String dataClass() { return "chart-symbol"; }
 
     @Override
-    void plot(JSObject plot, double width, double height) {
-        for (var i = 0; i < series().size(); i++) SeriesPoints.symbols(plot, this, i, "chart-symbol");
+    protected void seriesAdded(Series<X, Y> series, int seriesIndex) {
+        for (var i = 0; i < series.getData().size(); i++) Points.add(this, series, i, series.getData().get(i), true);
     }
 
-    @Override List<LegendItem> legendItems() { return SeriesPoints.legend(this, "chart-symbol", ""); }
+    @Override protected void seriesRemoved(Series<X, Y> series) { Points.seriesRemoved(this, series); }
+    @Override protected void dataItemAdded(Series<X, Y> series, int itemIndex, Data<X, Y> item) { Points.add(this, series, itemIndex, item, true); }
+    @Override protected void dataItemRemoved(Data<X, Y> item, Series<X, Y> series) { Points.remove(this, item); }
+    @Override protected void dataItemChanged(Data<X, Y> item) {}
+
+    @Override
+    protected void layoutPlotChildren() {
+        for (var series : series()) Points.of(this, series);
+    }
+
+    @Override List<LegendItem> legendItems() { return Points.legend(this, "chart-symbol", ""); }
 }

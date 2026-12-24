@@ -1,31 +1,20 @@
 package jfx2web;
 
-import java.util.ArrayList;
 import java.util.List;
 import javafx.beans.property.*;
 import javafx.util.StringConverter;
 
 /** An axis of numbers, auto ranging by JavaFX's own tick rules. */
-public class NumberAxis extends Axis<Number> {
-    final DoubleProperty lowerBound = observed(new SimpleDoubleProperty(this, "lowerBound", 0));
-    final DoubleProperty upperBound = observed(new SimpleDoubleProperty(this, "upperBound", 100));
+public class NumberAxis extends ValueAxis<Number> {
     final DoubleProperty tickUnit = observed(new SimpleDoubleProperty(this, "tickUnit", 5));
-    final DoubleProperty minorTickLength = observed(new SimpleDoubleProperty(this, "minorTickLength", 5));
-    final IntegerProperty minorTickCount = observed(new SimpleIntegerProperty(this, "minorTickCount", 5));
-    final BooleanProperty minorTickVisible = observed(new SimpleBooleanProperty(this, "minorTickVisible", true));
     final BooleanProperty forceZeroInRange = observed(new SimpleBooleanProperty(this, "forceZeroInRange", true));
-    final ObjectProperty<StringConverter<Number>> tickLabelFormatter = observed(new SimpleObjectProperty<>(this, "tickLabelFormatter"));
     private double dataMin, dataMax;
-    /** The range in force: the bounds that were set, or the auto range's own. */
-    double low, high, unit, scale, offset;
     private String pattern = "";
 
     public NumberAxis() {}
 
     public NumberAxis(double lowerBound, double upperBound, double tickUnit) {
-        autoRanging.set(false);
-        this.lowerBound.set(lowerBound);
-        this.upperBound.set(upperBound);
+        super(lowerBound, upperBound);
         this.tickUnit.set(tickUnit);
     }
 
@@ -35,7 +24,7 @@ public class NumberAxis extends Axis<Number> {
     }
 
     @Override
-    void data(List<Number> data) {
+    public void invalidateRange(List<Number> data) {
         dataMin = data.isEmpty() ? lowerBound.get() : Double.MAX_VALUE;
         dataMax = data.isEmpty() ? upperBound.get() : -Double.MAX_VALUE;
         for (var v : data) {
@@ -73,49 +62,41 @@ public class NumberAxis extends Axis<Number> {
         ticks.add(high);
     }
 
-    List<Double> minorTicks() {
-        var minor = new ArrayList<Double>();
-        var step = unit / Math.max(1, minorTickCount.get());
-        if (!minorTickVisible.get() || unit <= 0 || (high - low) / step > 10000) return minor;
-        var whole = Math.rint(unit) == unit;
-        if (whole)
-            for (var m = Math.floor(low) + step; m < Math.ceil(low); m += step)
-                if (m > low) minor.add(m);
-        var major = whole ? Math.ceil(low) : low;
-        var count = (int) Math.ceil((high - major) / unit);
-        for (var i = 0; major < high && i < count; major += unit, i++) {
-            var next = Math.min(major + unit, high);
-            var m = major + step;
-            for (var j = 0; m < next && j < (int) Math.ceil((next - major - step) / step); m += step, j++) minor.add(m);
-        }
-        return minor;
-    }
-
     @Override
     String tickText(Number value) {
         var formatter = tickLabelFormatter.get();
         return formatter != null ? formatter.toString(value) : NumberRange.format(value.doubleValue(), pattern);
     }
 
-    @Override public double getDisplayPosition(Number value) { return offset + (value.doubleValue() - low) * scale; }
-    @Override public double toNumericValue(Number value) { return value == null ? Double.NaN : value.doubleValue(); }
-    @Override public double getZeroPosition() { return low > 0 || high < 0 ? Double.NaN : getDisplayPosition(0); }
-    public double getScale() { return scale; }
-    public Number getValueForDisplay(double position) { return (position - offset) / scale + low; }
-
-    public final DoubleProperty lowerBoundProperty() { return lowerBound; }
-    public final double getLowerBound() { return isAutoRanging() ? low : lowerBound.get(); }
-    public final void setLowerBound(double value) { lowerBound.set(value); }
-    public final DoubleProperty upperBoundProperty() { return upperBound; }
-    public final double getUpperBound() { return isAutoRanging() ? high : upperBound.get(); }
-    public final void setUpperBound(double value) { upperBound.set(value); }
     public final DoubleProperty tickUnitProperty() { return tickUnit; }
     public final double getTickUnit() { return isAutoRanging() ? unit : tickUnit.get(); }
     public final void setTickUnit(double value) { tickUnit.set(value); }
+    public final BooleanProperty forceZeroInRangeProperty() { return forceZeroInRange; }
     public final void setForceZeroInRange(boolean value) { forceZeroInRange.set(value); }
     public final boolean isForceZeroInRange() { return forceZeroInRange.get(); }
-    public final void setMinorTickCount(int value) { minorTickCount.set(value); }
-    public final void setMinorTickLength(double value) { minorTickLength.set(value); }
-    public final void setMinorTickVisible(boolean value) { minorTickVisible.set(value); }
-    public final void setTickLabelFormatter(StringConverter<Number> value) { tickLabelFormatter.set(value); }
+
+    /** The axis' own number texts between a prefix and a suffix. */
+    public static class DefaultFormatter extends StringConverter<Number> {
+        private final NumberAxis axis;
+        private final String prefix, suffix;
+
+        public DefaultFormatter(NumberAxis axis) { this(axis, null, null); }
+
+        public DefaultFormatter(NumberAxis axis, String prefix, String suffix) {
+            this.axis = axis;
+            this.prefix = prefix == null ? "" : prefix;
+            this.suffix = suffix == null ? "" : suffix;
+        }
+
+        @Override public String toString(Number value) { return prefix + NumberRange.format(value.doubleValue(), axis.pattern) + suffix; }
+
+        @Override
+        public Number fromString(String text) {
+            var number = text.substring(prefix.length(), text.length() - suffix.length());
+            var plain = new StringBuilder();
+            for (var i = 0; i < number.length(); i++)
+                if (number.charAt(i) != ',') plain.append(number.charAt(i));
+            return Double.valueOf(plain.toString());
+        }
+    }
 }

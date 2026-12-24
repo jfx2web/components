@@ -18,21 +18,21 @@ final class AxisView {
             var at = axis.getDisplayPosition(tick);
             if (at < 0 || at > Math.ceil(axis.length)) continue;
             mark(marks, side, at, size, 0, width, height);
-            if (shown[i]) label(svg, side, at, size + axis.tickLabelGap.get(), width, height, axis.rotation, axis.tickText(tick));
+            if (shown[i]) restyle(svg, label(svg, side, at, size + axis.tickLabelGap.get(), width, height, axis, axis.tickText(tick)), axis);
         }
         Draw.path(svg, "axis-tick-mark", marks.toString());
-        if (axis instanceof NumberAxis numbers) minor(svg, numbers, side, width, height);
+        if (axis instanceof ValueAxis<?> numbers) minor(svg, numbers, side, width, height);
         if (axis.hasLabel()) name(svg, side, width, height, axis.label.get());
     }
 
-    private static void minor(JSObject svg, NumberAxis axis, Side side, double width, double height) {
+    private static <T extends Number> void minor(JSObject svg, ValueAxis<T> axis, Side side, double width, double height) {
         var values = axis.minorTicks();
         var size = Math.max(0, axis.minorTickLength.get());
         var count = (axis.ticks.size() - 1) * Math.max(1, axis.minorTickCount.get() - 1) + axis.ticks.size();
         if (size <= 0 || axis.length <= count * 2) return;
         var marks = new StringBuilder();
         for (var value : values) {
-            var at = axis.getDisplayPosition(value);
+            var at = axis.getDisplayPosition(axis.toRealValue(value));
             if (at >= 0 && at <= axis.length) mark(marks, side, at, size - 1, 1, width, height);
         }
         Draw.path(svg, "axis-minor-tick-mark", marks.toString());
@@ -49,20 +49,36 @@ final class AxisView {
         }
     }
 
-    private static void label(JSObject svg, Side side, double at, double away, double width, double height, double rotation, String text) {
-        double middle = at + Axis.TICK_FONT * Draw.ASCENT - Axis.TICK_HEIGHT / 2, baseline = Axis.TICK_FONT * Draw.ASCENT;
+    private static void restyle(JSObject svg, JSObject text, Axis<?> axis) {
+        var font = axis.tickLabelFont.get();
+        var fill = axis.tickLabelFill.get();
+        if (font == null && fill == null) return;
+        Gfx.set(text, "style", (font == null ? "font-size:" + Axis.TICK_FONT + "px" : "font:" + font.css()) + (fill == null ? "" : ";fill:" + fill.svg(svg)));
+    }
+
+    private static JSObject label(JSObject svg, Side side, double at, double away, double width, double height, Axis<?> axis, String text) {
+        double size = axis.fontSize(), rotation = axis.rotation;
+        double middle = at + size * Draw.ASCENT - axis.lineHeight() / 2, baseline = size * Draw.ASCENT;
         if (rotation != 0) {
-            var top = side == Side.TOP ? height - away : away;
-            var t = Draw.text(svg, "tick-label", 0, middle - at, side == Side.TOP ? "end" : "start", Axis.TICK_FONT, text);
-            Gfx.set(t, "transform", "translate(" + at + " " + top + ") rotate(90)");
-            return;
+            // turned about the end of the tick mark, so that the label runs away from the plot
+            var anchor = switch (side) {
+                case BOTTOM -> rotation > 0 ? "start" : "end";
+                case TOP -> rotation > 0 ? "end" : "start";
+                case LEFT -> "end";
+                case RIGHT -> "start";
+            };
+            var x = side == Side.LEFT ? width - away : side == Side.RIGHT ? away : at;
+            var y = side == Side.TOP ? height - away : side == Side.BOTTOM ? away : at;
+            var turned = Draw.text(svg, "tick-label", 0, size * Draw.ASCENT - axis.lineHeight() / 2, anchor, size, text);
+            Gfx.set(turned, "transform", "translate(" + x + " " + y + ") rotate(" + rotation + ")");
+            return turned;
         }
-        switch (side) {
-            case LEFT -> Draw.text(svg, "tick-label", width - away, middle, "end", Axis.TICK_FONT, text);
-            case RIGHT -> Draw.text(svg, "tick-label", away, middle, "start", Axis.TICK_FONT, text);
-            case TOP -> Draw.text(svg, "tick-label", at, height - away - Axis.TICK_HEIGHT + baseline, "middle", Axis.TICK_FONT, text);
-            case BOTTOM -> Draw.text(svg, "tick-label", at, away + baseline, "middle", Axis.TICK_FONT, text);
-        }
+        return switch (side) {
+            case LEFT -> Draw.text(svg, "tick-label", width - away, middle, "end", size, text);
+            case RIGHT -> Draw.text(svg, "tick-label", away, middle, "start", size, text);
+            case TOP -> Draw.text(svg, "tick-label", at, height - away - axis.lineHeight() + baseline, "middle", size, text);
+            case BOTTOM -> Draw.text(svg, "tick-label", at, away + baseline, "middle", size, text);
+        };
     }
 
     private static void name(JSObject svg, Side side, double width, double height, String text) {
