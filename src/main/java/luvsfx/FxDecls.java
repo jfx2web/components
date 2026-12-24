@@ -10,6 +10,8 @@ import java.util.List;
 final class FxDecls {
     private FxDecls() {}
 
+    private static final String[] SIDES = {"top", "right", "bottom", "left"};
+
     static List<Decl> of(String name, String value) {
         var out = new ArrayList<Decl>();
         if (value.equalsIgnoreCase("null") && cleared(name, out)) return out;
@@ -26,9 +28,31 @@ final class FxDecls {
             case "-fx-base" -> out.add(FxDecls.base(value));
             case "-fx-background" -> out.add(paint(value) instanceof Look look ? background(look) : new Behind((Rgba) paint(value)));
             case "-fx-shape" -> out.add(FxImages.shape(value));
-            case "-fx-fill" -> out.add(paint(name, "fill", paint(value)));
-            case "-fx-stroke" -> out.add(paint(name, "stroke", paint(value)));
-            case "-fx-stroke-width" -> out.add(only_web("stroke-width", length(value)));
+            // twice: for an element drawn here, and for the shape inside a node's element
+            case "-fx-fill" -> {
+                var fill = paint(value);
+                if (fill.gradient()) {
+                    // svg takes no CSS gradient: the area of a chart paints it on a box cut to its shape
+                    out.add(only_web("fill", "transparent"));
+                    out.add(only_web("--fx-fill-gradient", fill.web(Palette.MODENA)));
+                } else {
+                    out.add(paint(name, "fill", fill));
+                    out.add(only_web("--fx-fill", fill.web(Palette.MODENA)));
+                }
+            }
+            case "-fx-stroke" -> {
+                out.add(paint(name, "stroke", paint(value)));
+                if (!paint(value).gradient()) out.add(only_web("--fx-stroke", paint(value).web(Palette.MODENA)));
+            }
+            case "-fx-stroke-width" -> {
+                out.add(only_web("stroke-width", length(value)));
+                out.add(only_web("--fx-stroke-width", length(value)));
+            }
+            case "-fx-progress-color" -> out.add(paint(name, Look.ACCENT.property(), paint(value)));
+            case "-fx-bubble-fill" -> out.add(paint(name, "background", BubbleFill.of(paint(value))));
+            case "-fx-tick-label-fill" -> out.add(paint(name, "--fx-tick-label-fill", paint(value)));
+            case "-fx-tick-mark-visible" -> out.add(only_web("--fx-tick-mark", value.equals("false") ? "none" : "inline"));
+            case "-fx-minor-tick-visible" -> out.add(only_web("--fx-minor-tick-mark", value.equals("false") ? "none" : "inline"));
             case "-fx-stroke-line-cap" -> out.add(only_web("stroke-linecap", value.toLowerCase()));
             case "-fx-stroke-dash-array" -> out.add(only_web("stroke-dasharray", value));
             case "-fx-opacity" -> out.add(only_web("opacity", value));
@@ -44,8 +68,13 @@ final class FxDecls {
                 for (var side : sides) colours.append(colours.isEmpty() ? "" : " ").append(paint(side).web(Palette.MODENA));
                 out.add(only_web("border-style", "solid"));
                 out.add(only_web("border-color", colours.toString()));
+                for (var side : SIDES) out.add(only_web("border-" + side + "-width", "var(--fx-border-" + side + ", 1px)"));
             }
-            case "-fx-border-width" -> out.add(only_web("border-width", lengths(split(value, ',').get(0))));
+            case "-fx-border-width" -> {
+                out.add(only_web("border-width", lengths(split(value, ',').get(0))));
+                var each = split(lengths(split(value, ',').get(0)), ' ');
+                for (var i = 0; i < 4; i++) out.add(only_web("--fx-border-" + SIDES[i], each.get(each.size() == 4 ? i : each.size() == 3 && i == 3 ? 1 : i % each.size())));
+            }
             case "-fx-border-radius" -> out.add(only_web("border-radius", lengths(split(value, ',').get(0))));
             case "-fx-border-style" -> out.add(only_web("border-style", split(value, ' ').get(0)));
             case "-fx-spacing" -> out.add(only_web("gap", length(value)));
@@ -58,17 +87,22 @@ final class FxDecls {
             case "-fx-max-width" -> out.add(only_web("max-width", length(value)));
             case "-fx-max-height" -> out.add(only_web("max-height", length(value)));
             case "-fx-alignment" -> alignment(value, out);
-            case "-fx-content-display" -> out.add(only_web("flex-direction", switch (value.toLowerCase()) {
-                case "top" -> "column";
-                case "bottom" -> "column-reverse";
-                case "right" -> "row-reverse";
-                default -> "row";
-            }));
+            case "-fx-content-display" -> {
+                var how = value.toLowerCase().replace('_', '-');
+                // the text of a button that shows its picture only
+                if (how.equals("graphic-only")) out.add(only_web("font-size", "0"));
+                out.add(only_web("flex-direction", switch (how) {
+                    case "top" -> "column";
+                    case "bottom" -> "column-reverse";
+                    case "right" -> "row-reverse";
+                    default -> "row";
+                }));
+            }
             case "-fx-graphic" -> FxImages.graphic(value, out);
             case "-fx-background-image" -> out.add(FxImages.images(value));
-            case "-fx-background-repeat" -> out.add(only_web("background-repeat", value.replace("stretch", "no-repeat")));
-            case "-fx-background-position" -> out.add(only_web("background-position", lengths(value)));
-            case "-fx-background-size" -> out.add(only_web("background-size", value.equals("stretch") ? "100% 100%" : lengths(value)));
+            case "-fx-background-repeat" -> out.add(only_web("background-repeat", upended(value.replace("stretch", "no-repeat"))));
+            case "-fx-background-position" -> out.add(only_web("background-position", upended(lengths(value))));
+            case "-fx-background-size" -> out.add(only_web("background-size", value.equals("stretch") ? "100% 100%" : upended(lengths(value))));
             case "-fx-border-image-source" -> out.add(only_web("border-image-source", value));
             case "-fx-border-image-slice" -> out.add(only_web("border-image-slice", value.replace("fill", "").strip() + (value.contains("fill") ? " fill" : "")));
             case "-fx-border-image-width" -> {
@@ -86,6 +120,13 @@ final class FxDecls {
             }
         }
         return out;
+    }
+
+    /** JavaFX paints the first image of a list at the bottom, the web at the top. */
+    static String upended(String list) {
+        var parts = new ArrayList<>(split(list, ','));
+        java.util.Collections.reverse(parts);
+        return String.join(", ", parts);
     }
 
     /** "null" takes a paint away. */
@@ -132,6 +173,8 @@ final class FxDecls {
         @Override public void web(Out out, Palette p) {
             var now = p.withBase(colour);
             for (var look : Look.values()) out.set(look.property(), now.value(look));
+            out.set("--fx-top-color", now.top(0).css());
+            out.set("--fx-top-color-light", now.top(0.25).css());
             out.set("background-color", now.value(Look.BACKGROUND));
         }
     }

@@ -8,7 +8,7 @@ import java.util.List;
 final class FxImages {
     private FxImages() {}
 
-    static Decl images(String value) { return only_web("background-image", value); }
+    static Decl images(String value) { return only_web("background-image", FxDecls.upended(value)); }
 
     /** A region's graphic is the image before its text. */
     static void graphic(String value, List<Decl> out) { out.add(new Before(value)); }

@@ -40,7 +40,7 @@ public final class ProgressIndicatorCss {
             rule(".progress-indicator > .determinate-indicator > .progress",
                 background_color(ACCENT),
                 padding(0.083333),
-                only_web("position", "absolute"), only_web("inset", "0.166667em"), only_web("padding", "0"), only_web("border-radius", "50%"),
+                only_web("position", "absolute"), only_web("inset", "2px"), only_web("padding", "0"), only_web("border-radius", "50%"),
                 only_web("mask-image", "conic-gradient(#000 calc(var(--fx-progress, 0) * 1turn), transparent 0)")),
             rule(".progress-indicator > .determinate-indicator > .tick",
                 only_fx("-fx-background-color", "white"), only_web("background-color", "white"),

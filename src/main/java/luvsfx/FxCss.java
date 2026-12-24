@@ -1,6 +1,7 @@
 package luvsfx;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.function.Consumer;
 import luvs.CssPropertyFrag;
@@ -50,12 +51,18 @@ public final class FxCss {
 
     private static Decl[] declarations(String block, String selector, Consumer<String> unsupported) {
         var all = new ArrayList<Decl>();
+        var read = new LinkedHashMap<String, String>();
         for (var declaration : FxValues.split(block, ';')) {
             var colon = declaration.indexOf(':');
-            var where = selector == null ? declaration : selector + " { " + declaration + " }";
-            if (colon < 0) { unsupported.accept(where); continue; }
-            var name = declaration.substring(0, colon).strip().toLowerCase();
-            var value = declaration.substring(colon + 1).replace("!important", "").strip();
+            if (colon < 0) { unsupported.accept(selector == null ? declaration : selector + " { " + declaration + " }"); continue; }
+            var property = declaration.substring(0, colon).strip().toLowerCase();
+            read.remove(property);
+            read.put(property, declaration.substring(colon + 1).replace("!important", "").strip());
+        }
+        FxBlock.settle(read);
+        for (var each : read.entrySet()) {
+            String name = each.getKey(), value = each.getValue();
+            var where = selector == null ? name + ": " + value : selector + " { " + name + ": " + value + " }";
             try {
                 var translated = FxDecls.of(name, value);
                 if (translated == null) unsupported.accept(where);

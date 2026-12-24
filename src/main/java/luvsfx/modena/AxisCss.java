@@ -10,6 +10,7 @@ import static luvsfx.Look.*;
 import static luvsfx.Rule.rule;
 
 import luvsfx.Paint;
+import luvsfx.Fallback;
 import luvsfx.Rule;
 
 public final class AxisCss {
@@ -30,7 +31,9 @@ public final class AxisCss {
             rule(".axis:top > .axis-label, .axis:left > .axis-label", only_fx("-fx-padding", "0 0 4px 0")),
             rule(".axis:bottom > .axis-label, .axis:right > .axis-label", only_fx("-fx-padding", "4px 0 0 0")),
             rule(".axis-tick-mark, .axis-minor-tick-mark", only_fx("-fx-fill", "null"), paint("-fx-stroke", "stroke", axis), only_web("fill", "none")),
-            rule((CharSequence) null, ".axis .tick-label", paint("-fx-fill", "fill", derive(TEXT_BACKGROUND_COLOR, 0.3))),
+            rule((CharSequence) null, ".axis .tick-label", paint("-fx-fill", "fill", new Fallback("--fx-tick-label-fill", derive(TEXT_BACKGROUND_COLOR, 0.3)))),
+            rule((CharSequence) null, ".axis-tick-mark", only_web("display", "var(--fx-tick-mark, inline)")),
+            rule((CharSequence) null, ".axis-minor-tick-mark", only_web("display", "var(--fx-minor-tick-mark, inline)")),
             rule((CharSequence) null, ".axis .axis-label", paint("-fx-fill", "fill", TEXT_BACKGROUND_COLOR))
         };
     }

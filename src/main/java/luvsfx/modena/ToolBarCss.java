@@ -21,13 +21,13 @@ public final class ToolBarCss {
     static final String MORE = "M337.273,297.622l-0.016,1.069l2.724,2.639l-2.723,2.628l0.015,1.048h0.881l3.81-3.685l-3.788-3.699H337.273z "
         + "M343.783,297.622h-0.902l-0.015,1.069l2.724,2.639l-2.724,2.628l0.015,1.048h0.882l3.809-3.685L343.783,297.622z";
 
-    /** modena's TOP-COLOR, looked up by JavaFX and worked out here for the web, lightened by {@code by}. */
+    /** modena's TOP-COLOR, looked up by JavaFX and worked out for the web, lightened by {@code by}: 0 or 0.25. */
     record TopColor(double by) implements Paint {
         @Override public String fx() { return by == 0 ? "TOP-COLOR" : "derive(TOP-COLOR, " + Math.round(by * 100) + "%)"; }
 
         @Override public String web(Palette p) {
-            var base = p.base();
-            return base.ladder(new Step(base, 0), new Step(base.derive(0.46), 1)).derive(by).css();
+            // the variables are there where a stylesheet of the app gives the bar an -fx-base of its own
+            return "var(--fx-top-color" + (by == 0 ? "" : "-light") + ", " + p.top(by).css() + ")";
         }
 
         @Override public boolean gradient() { return false; }

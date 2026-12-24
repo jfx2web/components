@@ -17,7 +17,7 @@ public final class ButtonCss {
 
     public static Rule[] rules() {
         return join(raised(".button", ".button:hover", ".button:armed", ".button:focused"),
-            rule(".button", only_web("border", "0"), only_web("font", "inherit"), only_web("outline", "none")),
+            rule(".button", only_web("border", "0"), only_web("font", "inherit"), only_web("outline", "none"), only_web("min-height", "fit-content")),
             rule(".button:default", base(DEFAULT_BUTTON)),
             rule(".button:default:hover", color(HOVER_BASE, DEFAULT_BUTTON)),
             rule(".button:default:armed", color(PRESSED_BASE, DEFAULT_BUTTON)),

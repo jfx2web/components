@@ -18,6 +18,9 @@ public record Palette(Rgba base, Rgba accent, Rgba focus, Rgba color, Rgba backg
     Palette withColor(Rgba c) { return new Palette(base, accent, focus, c, background); }
     Palette withBackground(Rgba c) { return new Palette(base, accent, focus, color, c); }
 
+    /** modena's TOP-COLOR of a tool bar, lightened: the base, lighter by up to 46 % the lighter it is. */
+    public Rgba top(double by) { return base.ladder(new Step(base, 0), new Step(base.derive(0.46), 1)).derive(by); }
+
     /** The colour itself; for a looked-up gradient, its first colour. */
     public Rgba color(Paint paint) {
         return switch (paint) {

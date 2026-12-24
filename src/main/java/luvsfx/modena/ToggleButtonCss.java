@@ -21,7 +21,7 @@ public final class ToggleButtonCss {
         var pressed = gradient("to bottom", stop(derive(COLOR, -0.22), 0), stop(derive(COLOR, -0.13), 0.2), stop(derive(COLOR, -0.11), 0.5));
         var edge = only_web("box-shadow", "0 1px 0 var(--fx-shadow-highlight-color)");
         return join(raised(".toggle-button", ".toggle-button:hover", ".toggle-button:armed", ".toggle-button:focused"),
-            rule(".toggle-button", only_web("border", "0"), only_web("font", "inherit"), only_web("outline", "none")),
+            rule(".toggle-button", only_web("border", "0"), only_web("font", "inherit"), only_web("outline", "none"), only_web("min-height", "fit-content")),
             disabled(".toggle-button:disabled"),
             rule(".toggle-button:show-mnemonics > .mnemonic-underline", only_fx("-fx-stroke", TEXT_BASE_COLOR.fx())),
             rule(".toggle-button.left-pill",

@@ -31,7 +31,7 @@ final class FxGradients {
             var words = FxValues.split(parts.get(i), ' ');
             var colour = words.get(0);
             stops.append(", ").append(FxValues.paint(colour).web(Palette.MODENA));
-            if (words.size() > 1) stops.append(' ').append(words.get(1));
+            if (words.size() > 1) stops.append(' ').append(FxValues.length(words.get(1)));
         }
         return new CssText(web.append(stops).append(')').toString());
     }

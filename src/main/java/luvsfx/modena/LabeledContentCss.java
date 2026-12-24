@@ -12,8 +12,7 @@ public final class LabeledContentCss {
     public static Rule[] rules() {
         return new Rule[] {
             rule(null, "[data-fx~=\"cd-graphic-only\"] > .text, [data-fx~=\"cd-text-only\"] > .graphic", only_web("display", "none")),
-            rule(null, "[data-fx~=\"cd-center\"] > .graphic", only_web("position", "absolute")),
-            rule(null, "[data-fx~=\"cd-center\"]", only_web("position", "relative")),
+            rule(null, "[data-fx~=\"cd-center\"] > .graphic, [data-fx~=\"cd-center\"] > .text", only_web("grid-area", "1 / 1"), only_web("place-self", "center")),
             rule(null, "[data-fx~=\"overrun-ellipsis\"] > .text, [data-fx~=\"overrun-clip\"] > .text",
                 only_web("overflow", "hidden"), only_web("white-space", "nowrap"), only_web("min-width", "0")),
             rule(null, "[data-fx~=\"overrun-ellipsis\"] > .text", only_web("text-overflow", "ellipsis"))
