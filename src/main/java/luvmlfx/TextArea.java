@@ -6,6 +6,7 @@ import static luvml.E.*;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import luvx.mutable.MutableElement_I;
+import luvsfx.modena.TextAreaCss;
 
 /** A text input of several lines. */
 public class TextArea extends TextInputControl {
@@ -16,6 +17,7 @@ public class TextArea extends TextInputControl {
     public TextArea(String text) {
         this.text.set(text);
         getStyleClass().add("text-area");
+        Theme.needs("text-area", TextAreaCss::rules);
     }
 
     @Override protected boolean fillsWidth() { return true; }

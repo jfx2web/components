@@ -7,6 +7,8 @@ import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import luvx.mutable.MutableElement_I;
 import org.teavm.jso.JSObject;
+import luvsfx.modena.FxNativeCss;
+import luvsfx.modena.CheckBoxCss;
 
 /** A box the user ticks, with its text beside it: a label around a hidden native checkbox and the box that shows it. */
 public class CheckBox extends ButtonBase {
@@ -20,6 +22,8 @@ public class CheckBox extends ButtonBase {
     public CheckBox(String text) {
         super(text);
         getStyleClass().add("check-box");
+        Theme.needs("fx-native", FxNativeCss::rules);
+        Theme.needs("check-box", CheckBoxCss::rules);
     }
 
     @Override

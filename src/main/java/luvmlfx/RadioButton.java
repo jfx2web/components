@@ -5,6 +5,8 @@ import static luvml.E.*;
 
 import luvx.mutable.MutableElement_I;
 import org.teavm.jso.JSObject;
+import luvsfx.modena.FxNativeCss;
+import luvsfx.modena.RadioButtonCss;
 
 /** A toggle shown as a dot in a circle. In a group, firing the selected one leaves it selected. */
 public class RadioButton extends ToggleButton {
@@ -15,6 +17,8 @@ public class RadioButton extends ToggleButton {
     public RadioButton(String text) {
         super(text);
         getStyleClass().setAll("radio-button");
+        Theme.needs("fx-native", FxNativeCss::rules);
+        Theme.needs("radio-button", RadioButtonCss::rules);
     }
 
     @Override

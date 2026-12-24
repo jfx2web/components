@@ -8,6 +8,7 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import luvx.mutable.MutableElement_I;
+import luvsfx.modena.TitledPaneCss;
 
 /** A title that shows and hides its content. The title is a button: a click, Enter or Space toggles it. */
 public class TitledPane extends Labeled {
@@ -21,6 +22,7 @@ public class TitledPane extends Labeled {
     public TitledPane(String title, Node content) {
         super(title);
         getStyleClass().add("titled-pane");
+        Theme.needs("titled-pane", TitledPaneCss::rules);
         body.managed.bind(expanded);
         this.content.addListener((o, was, now) -> body.show(now));
         this.content.set(content);

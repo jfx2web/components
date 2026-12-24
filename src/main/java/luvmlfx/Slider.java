@@ -11,6 +11,8 @@ import javafx.beans.property.SimpleObjectProperty;
 import luvml.DomEvent;
 import luvx.mutable.MutableElement_I;
 import org.teavm.jso.JSObject;
+import luvsfx.modena.FxNativeCss;
+import luvsfx.modena.SliderCss;
 
 /** A value picked along a track: a hidden native range input (mouse, touch, keys) under the track and thumb that show it. */
 public class Slider extends Control {
@@ -32,6 +34,8 @@ public class Slider extends Control {
         this.min.addListener(o -> clamp());
         this.max.addListener(o -> clamp());
         getStyleClass().add("slider");
+        Theme.needs("fx-native", FxNativeCss::rules);
+        Theme.needs("slider", SliderCss::rules);
     }
 
     private void clamp() {

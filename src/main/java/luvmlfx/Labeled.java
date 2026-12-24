@@ -32,6 +32,7 @@ public abstract class Labeled extends Control {
 
     private static void show(JSObject slot, Node node) {
         Dom.clear(slot);
+        Dom.style(slot, "display", node == null ? "none" : null);
         if (node != null) Dom.append(slot, Live.create(node));
     }
 

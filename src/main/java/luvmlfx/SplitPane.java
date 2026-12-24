@@ -12,6 +12,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import luvx.mutable.MutableElement_I;
+import luvsfx.modena.SplitPaneCss;
 
 /** Items side by side (or one above another) with a draggable divider between each two. */
 public class SplitPane extends Control {
@@ -23,6 +24,7 @@ public class SplitPane extends Control {
 
     public SplitPane(Node... items) {
         getStyleClass().add("split-pane");
+        Theme.needs("split-pane", SplitPaneCss::rules);
         this.items.addListener((ListChangeListener<Node>) c -> rebuild());
         this.items.addAll(items);
     }

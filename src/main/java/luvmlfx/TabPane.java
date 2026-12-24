@@ -14,6 +14,7 @@ import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.event.Event;
 import luvx.mutable.MutableElement_I;
+import luvsfx.modena.TabPaneCss;
 
 /** A row of tab headers over the content of the selected tab. Arrow keys, Home and End move between the headers. */
 public class TabPane extends Control {
@@ -26,6 +27,7 @@ public class TabPane extends Control {
 
     public TabPane(Tab... tabs) {
         getStyleClass().add("tab-pane");
+        Theme.needs("tab-pane", TabPaneCss::rules);
         var background = new Slot("tab-header-background", styleAttr("position:absolute;inset:0"));
         headerArea.getChildren().addAll(background, strip);
         selection.selectedItemProperty().addListener((o, was, now) -> {

@@ -76,6 +76,15 @@
                         </configuration>
                     </execution>
                     <execution>
+                        <id>gallery</id>
+                        <goals><goal>compile</goal></goals>
+                        <configuration>
+                            <mainClass>luvmlfx.demo.GalleryMain</mainClass>
+                            <entryPointName>gallery</entryPointName>
+                            <targetFileName>gallery.js</targetFileName>
+                        </configuration>
+                    </execution>
+                    <execution>
                         <id>tasks</id>
                         <goals><goal>compile</goal></goals>
                         <configuration>

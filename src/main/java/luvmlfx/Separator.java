@@ -6,6 +6,7 @@ import static luvml.E.*;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import luvx.mutable.MutableElement_I;
+import luvsfx.modena.SeparatorCss;
 
 /** A line between groups of controls. */
 public class Separator extends Control {
@@ -16,6 +17,7 @@ public class Separator extends Control {
     public Separator(Orientation orientation) {
         this.orientation.set(orientation);
         getStyleClass().add("separator");
+        Theme.needs("separator", SeparatorCss::rules);
     }
 
     @Override protected boolean fillsWidth() { return getOrientation() == Orientation.HORIZONTAL; }

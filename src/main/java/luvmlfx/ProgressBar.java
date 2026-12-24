@@ -4,6 +4,7 @@ import static luvml.A.*;
 import static luvml.E.*;
 
 import luvx.mutable.MutableElement_I;
+import luvsfx.modena.ProgressBarCss;
 
 /** A progress display as a bar in a track. */
 public class ProgressBar extends ProgressIndicator {
@@ -12,6 +13,7 @@ public class ProgressBar extends ProgressIndicator {
     public ProgressBar(double progress) {
         super(progress);
         getStyleClass().setAll("progress-bar");
+        Theme.needs("progress-bar", ProgressBarCss::rules);
     }
 
     @Override

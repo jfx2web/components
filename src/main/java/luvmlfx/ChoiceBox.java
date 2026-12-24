@@ -9,6 +9,7 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import luvx.mutable.MutableElement_I;
+import luvsfx.modena.ChoiceBoxCss;
 
 /** A choice of one item from a short list: a select. The options are the items when it is shown. */
 public class ChoiceBox<T> extends Control {
@@ -20,6 +21,7 @@ public class ChoiceBox<T> extends Control {
     public ChoiceBox(ObservableList<T> items) {
         this.items = items;
         getStyleClass().add("choice-box");
+        Theme.needs("choice-box", ChoiceBoxCss::rules);
     }
 
     @Override

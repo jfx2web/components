@@ -8,6 +8,7 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import luvx.mutable.MutableElement_I;
+import luvsfx.modena.ToggleButtonCss;
 
 /** A button that stays selected until fired again. */
 public class ToggleButton extends ButtonBase implements Toggle {
@@ -20,6 +21,7 @@ public class ToggleButton extends ButtonBase implements Toggle {
     public ToggleButton(String text) {
         super(text);
         getStyleClass().add("toggle-button");
+        Theme.needs("toggle-button", ToggleButtonCss::rules);
         selected.addListener((o, was, now) -> {
             var group = getToggleGroup();
             if (group == null) return;

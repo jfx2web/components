@@ -11,6 +11,7 @@ import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.value.ObservableValue;
 import luvx.Frag_I;
 import luvx.mutable.MutableElement_I;
+import luvsfx.modena.ProgressIndicatorCss;
 
 /** A round progress display: progress from 0 to 1, or below 0 while the amount is not known. */
 public class ProgressIndicator extends Control {
@@ -24,6 +25,7 @@ public class ProgressIndicator extends Control {
         this.progress.set(progress);
         indeterminate.bind(this.progress.lessThan(0));
         getStyleClass().add("progress-indicator");
+        Theme.needs("progress-indicator", ProgressIndicatorCss::rules);
     }
 
     @Override

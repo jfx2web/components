@@ -8,6 +8,7 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import luvx.mutable.MutableElement_I;
+import luvsfx.modena.ScrollPaneCss;
 
 /** A viewport that scrolls its content, with the browser's scroll bars. */
 public class ScrollPane extends Control {
@@ -20,6 +21,7 @@ public class ScrollPane extends Control {
 
     public ScrollPane() {
         getStyleClass().add("scroll-pane");
+        Theme.needs("scroll-pane", ScrollPaneCss::rules);
         viewport = new Slot("viewport", styleAttr("flex:1;min-width:0;min-height:0"),
             Bind.style("overflow-x", hbarPolicy.map(p -> p.css)), Bind.style("overflow-y", vbarPolicy.map(p -> p.css)),
             Bind.style("grid-template-columns", fitToWidth.map(f -> f ? "minmax(min-content,1fr)" : "max-content")),

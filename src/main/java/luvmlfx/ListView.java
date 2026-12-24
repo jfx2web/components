@@ -15,6 +15,7 @@ import javafx.util.Callback;
 import luvml.DomEvent;
 import luvx.mutable.MutableElement_I;
 import org.teavm.jso.JSObject;
+import luvsfx.modena.ListViewCss;
 
 /**
  * A list of items, one {@link ListCell} per item, made by the cell factory. The rows follow the items list: an added,
@@ -34,6 +35,7 @@ public class ListView<T> extends Control {
     public ListView(ObservableList<T> items) {
         this.items.set(items);
         getStyleClass().add("list-view");
+        Theme.needs("list-view", ListViewCss::rules);
         this.items.addListener((o, was, now) -> {
             if (was != null) was.removeListener(follower);
             selection.clearSelection();
@@ -46,6 +48,7 @@ public class ListView<T> extends Control {
                 cells.add(cell);
                 Dom.append(list, Live.create(cell));
             }
+            number();
         });
         selection.selectedItemProperty().addListener((o, was, now) -> {
             mark(was, false);
@@ -65,6 +68,7 @@ public class ListView<T> extends Control {
             cells.add(cell);
             rows.____(cell.fragment());
         }
+        number();
         return ul(attr("tabindex", "0"), rows, onkeydown(this::key), new OnAttach("items", el -> {
             if (list != null) return;
             list = el;
@@ -115,8 +119,12 @@ public class ListView<T> extends Control {
                 Dom.insert(list, Live.create(cell), i);
             }
         }
+        number();
         selection.itemsChanged();
     }
+
+    /** Each row knows its place, for the stripes. */
+    private void number() { for (var i = 0; i < cells.size(); i++) cells.get(i).index.set(i); }
 
     public final MultipleSelectionModel<T> getSelectionModel() { return selection; }
     public final ObjectProperty<ObservableList<T>> itemsProperty() { return items; }

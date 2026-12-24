@@ -12,6 +12,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import luvx.mutable.MutableElement_I;
+import luvsfx.modena.AccordionCss;
 
 /** TitledPanes of which at most one is expanded. */
 public class Accordion extends Control {
@@ -21,6 +22,7 @@ public class Accordion extends Control {
 
     public Accordion(TitledPane... panes) {
         getStyleClass().add("accordion");
+        Theme.needs("accordion", AccordionCss::rules);
         expandedPane.addListener((o, was, now) -> {
             if (was != null) was.setExpanded(false);
             if (now != null) now.setExpanded(true);
