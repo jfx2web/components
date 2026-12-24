@@ -5,9 +5,9 @@ import java.util.List;
 import javafx.beans.property.*;
 import luvsfx.modena.AxisCss;
 
-/** An axis of an XYChart: what both kinds share. The chart draws it. */
+/** An axis of an XYChart: what both kinds share. The chart draws it; it is not a node, and its range changes without animation. */
 public abstract class Axis<T> {
-    static final double TICK_FONT = 10, TICK_HEIGHT = TICK_FONT * Draw.LINE;
+    static final double TICK_FONT = 10;
     final StringProperty label = observed(new SimpleStringProperty(this, "label"));
     final ObjectProperty<Side> side = observed(new SimpleObjectProperty<>(this, "side"));
     final BooleanProperty autoRanging = observed(new SimpleBooleanProperty(this, "autoRanging", true));
@@ -15,7 +15,10 @@ public abstract class Axis<T> {
     final BooleanProperty tickMarkVisible = observed(new SimpleBooleanProperty(this, "tickMarkVisible", true));
     final DoubleProperty tickLength = observed(new SimpleDoubleProperty(this, "tickLength", 8));
     final DoubleProperty tickLabelGap = observed(new SimpleDoubleProperty(this, "tickLabelGap", 3));
-    /** Kept for code brought from JavaFX; nothing animates. */
+    final DoubleProperty tickLabelRotation = observed(new SimpleDoubleProperty(this, "tickLabelRotation", 0));
+    final ObjectProperty<Font> tickLabelFont = observed(new SimpleObjectProperty<>(this, "tickLabelFont"));
+    final ObjectProperty<Paint> tickLabelFill = observed(new SimpleObjectProperty<>(this, "tickLabelFill"));
+    /** Accepted and without effect: an axis jumps to its new range (the chart's own values do move). */
     final BooleanProperty animated = new SimpleBooleanProperty(this, "animated", true);
     XYChart<?, ?> chart;
     /** The ticks of the last range: what each says and where it is, in pixels along the axis. */
@@ -23,28 +26,45 @@ public abstract class Axis<T> {
     boolean vertical;
     double length, rotation;
 
-    Axis() { Theme.needs("axis", AxisCss::rules); }
+    public Axis() { Theme.needs("axis", AxisCss::rules); }
 
     final <P extends javafx.beans.Observable> P observed(P property) {
         property.addListener(o -> { if (chart != null) chart.changed(); });
         return property;
     }
 
-    /** The values the chart holds, for auto ranging. */
-    abstract void data(List<T> data);
+    /** The values the axis must cover when it ranges itself. */
+    public abstract void invalidateRange(List<T> data);
 
     /** Works out range, scale and ticks for this length in pixels. */
     abstract void range(double length);
 
     public abstract double getDisplayPosition(T value);
+    public abstract T getValueForDisplay(double position);
     public abstract double toNumericValue(T value);
+    public abstract T toRealValue(double value);
+    public abstract boolean isValueOnAxis(T value);
     public double getZeroPosition() { return Double.NaN; }
     String tickText(T value) { return String.valueOf(value); }
 
     final void lay(double length, boolean vertical) {
         this.length = length;
         this.vertical = vertical;
+        rotation = tickLabelRotation.get();
         range(length);
+    }
+
+    final double fontSize() { return tickLabelFont.get() == null ? TICK_FONT : tickLabelFont.get().getSize(); }
+    final double lineHeight() { return fontSize() * Draw.LINE; }
+    final double textWidth(String text) { return tickLabelFont.get() == null ? Draw.width(text, TICK_FONT) : Gfx.textWidth(text, tickLabelFont.get().css()); }
+
+    /** How much of the axis' length (or, across it, of its thickness) a turned label takes. */
+    final double extent(T tick, boolean along) {
+        double width = textWidth(tickText(tick)), turn = Math.toRadians(rotation);
+        double cos = Math.abs(Math.cos(turn)), sin = Math.abs(Math.sin(turn));
+        if (cos < 1e-9) cos = 0;
+        if (sin < 1e-9) sin = 0;
+        return vertical != along ? width * cos + lineHeight() * sin : width * sin + lineHeight() * cos;
     }
 
     /** The height of a horizontal axis or the width of a vertical one, for this length. */
@@ -52,7 +72,7 @@ public abstract class Axis<T> {
         lay(length, vertical);
         var widest = 0.0;
         if (tickLabelsVisible.get())
-            for (var tick : ticks) widest = Math.max(widest, vertical == (rotation == 0) ? Draw.width(tickText(tick), TICK_FONT) : TICK_HEIGHT);
+            for (var tick : ticks) widest = Math.max(widest, extent(tick, false));
         return widest + tickLabelGap.get() + tickSize() + (hasLabel() ? Draw.TEXT + 4 : 0);
     }
 
@@ -66,7 +86,7 @@ public abstract class Axis<T> {
         double total = 0, largest = 0;
         for (var i = 0; i < shown.length; i++) {
             shown[i] = tickLabelsVisible.get();
-            sizes[i] = vertical == (rotation == 0) ? TICK_HEIGHT : Draw.width(tickText(ticks.get(i)), TICK_FONT);
+            sizes[i] = extent(ticks.get(i), true);
             total += sizes[i];
             largest = Math.round(Math.max(largest, sizes[i]));
         }
@@ -92,15 +112,34 @@ public abstract class Axis<T> {
     public final StringProperty labelProperty() { return label; }
     public final String getLabel() { return label.get(); }
     public final void setLabel(String value) { label.set(value); }
+    public final ObjectProperty<Side> sideProperty() { return side; }
     public final void setSide(Side value) { side.set(value); }
     public final Side getSide() { return side.get(); }
     public final BooleanProperty autoRangingProperty() { return autoRanging; }
     public final boolean isAutoRanging() { return autoRanging.get(); }
     public final void setAutoRanging(boolean value) { autoRanging.set(value); }
+    public final BooleanProperty tickLabelsVisibleProperty() { return tickLabelsVisible; }
+    public final boolean isTickLabelsVisible() { return tickLabelsVisible.get(); }
     public final void setTickLabelsVisible(boolean value) { tickLabelsVisible.set(value); }
+    public final BooleanProperty tickMarkVisibleProperty() { return tickMarkVisible; }
+    public final boolean isTickMarkVisible() { return tickMarkVisible.get(); }
     public final void setTickMarkVisible(boolean value) { tickMarkVisible.set(value); }
+    public final DoubleProperty tickLengthProperty() { return tickLength; }
+    public final double getTickLength() { return tickLength.get(); }
     public final void setTickLength(double value) { tickLength.set(value); }
+    public final DoubleProperty tickLabelGapProperty() { return tickLabelGap; }
+    public final double getTickLabelGap() { return tickLabelGap.get(); }
     public final void setTickLabelGap(double value) { tickLabelGap.set(value); }
+    public final DoubleProperty tickLabelRotationProperty() { return tickLabelRotation; }
+    public final double getTickLabelRotation() { return tickLabelRotation.get(); }
+    public final void setTickLabelRotation(double value) { tickLabelRotation.set(value); }
+    public final ObjectProperty<Font> tickLabelFontProperty() { return tickLabelFont; }
+    public final Font getTickLabelFont() { return tickLabelFont.get() == null ? Font.font("System", TICK_FONT) : tickLabelFont.get(); }
+    public final void setTickLabelFont(Font value) { tickLabelFont.set(value); }
+    public final ObjectProperty<Paint> tickLabelFillProperty() { return tickLabelFill; }
+    public final Paint getTickLabelFill() { return tickLabelFill.get() == null ? Color.BLACK : tickLabelFill.get(); }
+    public final void setTickLabelFill(Paint value) { tickLabelFill.set(value); }
+    public final BooleanProperty animatedProperty() { return animated; }
     public final boolean getAnimated() { return animated.get(); }
     public final void setAnimated(boolean value) { animated.set(value); }
 }

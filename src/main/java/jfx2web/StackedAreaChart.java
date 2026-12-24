@@ -6,25 +6,33 @@ import java.util.Map;
 import java.util.TreeMap;
 import javafx.collections.ObservableList;
 import luvsfx.modena.AreaChartCss;
-import org.teavm.jso.JSObject;
 
 /** Areas on top of each other: each series is added to the ones before it. */
-public class StackedAreaChart<X> extends XYChart<X, Number> {
-    public StackedAreaChart(Axis<X> xAxis, Axis<Number> yAxis) { this(xAxis, yAxis, null); }
+public class StackedAreaChart<X, Y> extends XYChart<X, Y> {
+    public StackedAreaChart(Axis<X> xAxis, Axis<Y> yAxis) { this(xAxis, yAxis, null); }
 
-    public StackedAreaChart(Axis<X> xAxis, Axis<Number> yAxis, ObservableList<Series<X, Number>> data) {
-        super(xAxis, yAxis, data);
+    public StackedAreaChart(Axis<X> xAxis, Axis<Y> yAxis, ObservableList<Series<X, Y>> data) {
+        super(xAxis, yAxis);
         getStyleClass().add("stacked-area-chart");
         Theme.needs("area-chart", AreaChartCss::rules);
+        start(data);
+    }
+
+    @Override String dataClass() { return "chart-area-symbol"; }
+
+    @Override
+    void restyle() {
+        super.restyle();
+        Points.restyle(this);
     }
 
     /** The sum after each series, by the x value's order: its number, or its place among the categories. */
-    private List<TreeMap<Double, Double>> sums() {
+    private List<TreeMap<Double, Double>> sums(boolean shown) {
         var all = new ArrayList<TreeMap<Double, Double>>();
         var below = new TreeMap<Double, Double>();
         for (var s : series()) {
             var own = new TreeMap<Double, Double>();
-            for (var d : s.getData()) own.put(xAxis.toNumericValue(d.getXValue()), d.getYValue().doubleValue());
+            for (var d : s.getData()) own.put(xAxis.toNumericValue(d.getXValue()), number(shown ? d.currentY.get() : d.getYValue()));
             var sum = new TreeMap<Double, Double>();
             for (var x : below.keySet()) sum.put(x, at(below, x) + at(own, x));
             for (var x : own.keySet()) sum.put(x, at(below, x) + at(own, x));
@@ -34,6 +42,8 @@ public class StackedAreaChart<X> extends XYChart<X, Number> {
         return all;
     }
 
+    private static double number(Object value) { return value instanceof Number n ? n.doubleValue() : 0; }
+
     /** The value on the line through the points, 0 outside them. */
     private static double at(TreeMap<Double, Double> line, double x) {
         Map.Entry<Double, Double> before = line.floorEntry(x), after = line.ceilingEntry(x);
@@ -42,39 +52,46 @@ public class StackedAreaChart<X> extends XYChart<X, Number> {
         return before.getValue() + (after.getValue() - before.getValue()) * (x - before.getKey()) / (after.getKey() - before.getKey());
     }
 
+    @SuppressWarnings("unchecked")
     @Override
-    void updateAxisRange() {
+    protected void updateAxisRange() {
         super.updateAxisRange();
         if (!yAxis.isAutoRanging()) return;
         var values = new ArrayList<Number>();
-        for (var sum : sums()) values.addAll(sum.values());
-        yAxis.data(values);
+        for (var sum : sums(false)) values.addAll(sum.values());
+        ((Axis<Number>) yAxis).invalidateRange(values);
     }
 
     @Override
-    void plot(JSObject plot, double width, double height) {
-        var sums = sums();
-        var below = new ArrayList<double[]>();
-        for (var i = 0; i < sums.size(); i++) {
-            var points = new ArrayList<double[]>();
-            for (var e : sums.get(i).entrySet()) points.add(new double[] { place(e.getKey()), yAxis.getDisplayPosition(e.getValue()) });
-            var area = Draw.canvas(plot, width, height);
-            if (points.isEmpty()) continue;
-            var line = SeriesPoints.line(points);
-            var zero = yAxis.getDisplayPosition(0);
-            var base = below.isEmpty() ? " L" + points.get(points.size() - 1)[0] + " " + zero + " L" + points.get(0)[0] + " " + zero
-                : " L" + SeriesPoints.line(backwards(below)).substring(1);
-            Draw.path(area, classes("chart-series-area-fill", i), line + base + " Z");
-            Draw.path(area, classes("chart-series-area-line", i), line);
-            symbols(plot, i, sums.get(i));
-            below = points;
-        }
+    protected void seriesAdded(Series<X, Y> series, int seriesIndex) {
+        Points.areaNode(this, series, seriesIndex);
+        for (var i = 0; i < series.getData().size(); i++) Points.add(this, series, i, series.getData().get(i), true);
     }
 
-    private static List<double[]> backwards(List<double[]> points) {
-        var back = new ArrayList<double[]>();
-        for (var i = points.size() - 1; i >= 0; i--) back.add(points.get(i));
-        return back;
+    @Override protected void seriesRemoved(Series<X, Y> series) { Points.seriesRemoved(this, series); }
+    @Override protected void dataItemAdded(Series<X, Y> series, int itemIndex, Data<X, Y> item) { Points.add(this, series, itemIndex, item, true); }
+    @Override protected void dataItemRemoved(Data<X, Y> item, Series<X, Y> series) { Points.remove(this, item); }
+    @Override protected void dataItemChanged(Data<X, Y> item) {}
+
+    @SuppressWarnings("unchecked")
+    @Override
+    protected void layoutPlotChildren() {
+        var sums = sums(true);
+        var up = (Axis<Number>) yAxis;
+        var zero = up.getDisplayPosition(0);
+        List<double[]> below = null;
+        for (var i = 0; i < sums.size(); i++) {
+            var series = series().get(i);
+            var sum = sums.get(i);
+            var points = new ArrayList<double[]>();
+            for (var e : sum.entrySet()) points.add(new double[] { place(e.getKey()), up.getDisplayPosition(e.getValue()) });
+            Points.area(series, points, below, zero);
+            for (var d : series.getData()) {
+                var value = sum.get(xAxis.toNumericValue(d.getXValue()));
+                Points.place(this, d, xAxis.getDisplayPosition(d.getXValue()), value == null ? Double.NaN : up.getDisplayPosition(value));
+            }
+            if (!points.isEmpty()) below = points;
+        }
     }
 
     private double place(double x) {
@@ -82,16 +99,5 @@ public class StackedAreaChart<X> extends XYChart<X, Number> {
         return ((NumberAxis) xAxis).getDisplayPosition(x);
     }
 
-    private void symbols(JSObject plot, int series, TreeMap<Double, Double> sum) {
-        var data = series().get(series).getData();
-        for (var i = 0; i < data.size(); i++) {
-            var x = xAxis.getDisplayPosition(data.get(i).getXValue());
-            var y = yAxis.getDisplayPosition(sum.get(xAxis.toNumericValue(data.get(i).getXValue())));
-            var symbol = Draw.box(plot, classes("chart-area-symbol", series) + " data" + i, Math.round(x), Math.round(y));
-            Dom.style(symbol, "box-sizing", "content-box");
-            Dom.style(symbol, "transform", "translate(-50%, -50%)");
-        }
-    }
-
-    @Override List<LegendItem> legendItems() { return SeriesPoints.legend(this, "chart-area-symbol", " area-legend-symbol"); }
+    @Override List<LegendItem> legendItems() { return Points.legend(this, "chart-area-symbol", " area-legend-symbol"); }
 }

@@ -5,37 +5,69 @@ import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.ObservableList;
 import luvsfx.modena.AreaChartCss;
-import org.teavm.jso.JSObject;
 
 /** Like a LineChart, with the area between each line and zero filled. */
 public class AreaChart<X, Y> extends XYChart<X, Y> {
-    final BooleanProperty createSymbols = observed(new SimpleBooleanProperty(this, "createSymbols", true));
+    final BooleanProperty createSymbols = new SimpleBooleanProperty(this, "createSymbols", true);
 
     public AreaChart(Axis<X> xAxis, Axis<Y> yAxis) { this(xAxis, yAxis, null); }
 
     public AreaChart(Axis<X> xAxis, Axis<Y> yAxis, ObservableList<Series<X, Y>> data) {
-        super(xAxis, yAxis, data);
+        super(xAxis, yAxis);
         getStyleClass().add("area-chart");
         Theme.needs("area-chart", AreaChartCss::rules);
+        createSymbols.addListener((o, was, now) -> symbols());
+        start(data);
+    }
+
+    private void symbols() {
+        for (var s : series())
+            for (var i = 0; i < s.getData().size(); i++) {
+                var d = s.getData().get(i);
+                if (createSymbols.get()) Points.add(this, s, i, d, true);
+                else if (d.getNode() instanceof ChartShape) {
+                    getPlotChildren().remove(d.getNode());
+                    d.setNode(null);
+                }
+            }
+        changed();
+    }
+
+    @Override String dataClass() { return "chart-area-symbol"; }
+
+    @Override
+    void restyle() {
+        super.restyle();
+        Points.restyle(this);
     }
 
     @Override
-    void plot(JSObject plot, double width, double height) {
-        var zero = yAxis instanceof NumberAxis n ? n.getDisplayPosition(0) : height;
-        for (var i = 0; i < series().size(); i++) {
-            var points = SeriesPoints.of(this, series().get(i));
-            var area = Draw.canvas(plot, width, height);
-            if (!points.isEmpty()) {
-                var line = SeriesPoints.line(points);
-                Draw.path(area, classes("chart-series-area-fill", i), line + " L" + points.get(points.size() - 1)[0] + " " + zero + " L" + points.get(0)[0] + " " + zero + " Z");
-                Draw.path(area, classes("chart-series-area-line", i), line);
-            }
-            if (createSymbols.get()) SeriesPoints.symbols(plot, this, i, "chart-area-symbol");
-        }
+    protected void seriesAdded(Series<X, Y> series, int seriesIndex) {
+        Points.areaNode(this, series, seriesIndex);
+        for (var i = 0; i < series.getData().size(); i++) Points.add(this, series, i, series.getData().get(i), createSymbols.get());
     }
 
-    @Override List<LegendItem> legendItems() { return SeriesPoints.legend(this, "chart-area-symbol", " area-legend-symbol"); }
+    @Override protected void seriesRemoved(Series<X, Y> series) { Points.seriesRemoved(this, series); }
 
+    @Override
+    protected void dataItemAdded(Series<X, Y> series, int itemIndex, Data<X, Y> item) {
+        Points.add(this, series, itemIndex, item, createSymbols.get());
+        Points.grow(this, series, itemIndex, item);
+    }
+
+    @Override protected void dataItemRemoved(Data<X, Y> item, Series<X, Y> series) { Points.remove(this, item); }
+    @Override protected void dataItemChanged(Data<X, Y> item) {}
+
+    @SuppressWarnings("unchecked")
+    @Override
+    protected void layoutPlotChildren() {
+        var zero = yAxis instanceof ValueAxis<?> n ? ((ValueAxis<Number>) n).getDisplayPosition(0) : yAxis.length;
+        for (var series : series()) Points.area(series, Points.of(this, series), null, zero);
+    }
+
+    @Override List<LegendItem> legendItems() { return Points.legend(this, "chart-area-symbol", " area-legend-symbol"); }
+
+    public final BooleanProperty createSymbolsProperty() { return createSymbols; }
     public final boolean getCreateSymbols() { return createSymbols.get(); }
     public final void setCreateSymbols(boolean value) { createSymbols.set(value); }
 }

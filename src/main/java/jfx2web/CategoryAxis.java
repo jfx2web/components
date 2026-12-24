@@ -27,7 +27,7 @@ public class CategoryAxis extends Axis<String> {
 
     /** Auto ranging keeps the order the names first had, and puts new ones where the data has them. */
     @Override
-    void data(List<String> data) {
+    public void invalidateRange(List<String> data) {
         var names = new ArrayList<>(categories);
         names.removeIf(name -> !data.contains(name));
         for (var i = 0; i < data.size(); i++)
@@ -49,11 +49,11 @@ public class CategoryAxis extends Axis<String> {
         ticks.addAll(categories);
         double gap = 0, last = 0;
         for (var i = 0; i < n; i++) {
-            var size = vertical ? TICK_HEIGHT : Draw.width(categories.get(i), TICK_FONT);
+            var size = vertical ? lineHeight() : textWidth(categories.get(i));
             if (i == 0) last = size / 2;
             else gap = Math.max(gap, last + 6 + size / 2);
         }
-        rotation = !vertical && startMargin.get() + gap * n + endMargin.get() > length ? 90 : 0;
+        if (!vertical && startMargin.get() + gap * n + endMargin.get() > length) rotation = 90;
     }
 
     @Override
@@ -63,13 +63,28 @@ public class CategoryAxis extends Axis<String> {
     }
 
     @Override public double toNumericValue(String value) { return categories.indexOf(value); }
+    @Override public String toRealValue(double value) { var i = (int) Math.round(value); return i < 0 || i >= categories.size() ? null : categories.get(i); }
+    @Override public boolean isValueOnAxis(String value) { return categories.contains(value); }
+
+    /** The category whose stretch of the axis holds this place, or null. */
+    @Override
+    public String getValueForDisplay(double position) {
+        for (var name : categories) if (Math.abs(position - getDisplayPosition(name)) <= spacing / 2) return name;
+        return null;
+    }
     public double getCategorySpacing() { return spacing; }
     public final ObservableList<String> getCategories() { return categories; }
     public final void setCategories(ObservableList<String> value) {
         autoRanging.set(false);
         categories.setAll(value);
     }
+    public final DoubleProperty startMarginProperty() { return startMargin; }
+    public final double getStartMargin() { return startMargin.get(); }
     public final void setStartMargin(double value) { startMargin.set(value); }
+    public final DoubleProperty endMarginProperty() { return endMargin; }
+    public final double getEndMargin() { return endMargin.get(); }
     public final void setEndMargin(double value) { endMargin.set(value); }
+    public final BooleanProperty gapStartAndEndProperty() { return gapStartAndEnd; }
+    public final boolean isGapStartAndEnd() { return gapStartAndEnd.get(); }
     public final void setGapStartAndEnd(boolean value) { gapStartAndEnd.set(value); }
 }

@@ -35,13 +35,14 @@ final class Draw {
     }
 
     /** A path with JavaFX's defaults as presentation attributes, so that any stylesheet rule wins over them. */
-    static void path(JSObject svg, String classes, String d) {
+    static JSObject path(JSObject svg, String classes, String d) {
         var path = Gfx.svg(svg, "path");
         Gfx.set(path, "class", classes);
         Gfx.set(path, "d", d);
         Gfx.set(path, "fill", "none");
         Gfx.set(path, "stroke", "currentColor");
         Gfx.set(path, "stroke-linecap", "square");
+        return path;
     }
 
     static JSObject text(JSObject svg, String classes, double x, double y, String anchor, double size, String content) {

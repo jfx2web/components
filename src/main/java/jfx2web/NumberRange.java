@@ -8,7 +8,7 @@ record NumberRange(double low, double high, double unit, String pattern) {
             if (max < 0) max = 0;
             else if (min > 0) min = 0;
         }
-        var marks = Math.max((int) Math.floor(length / (Axis.TICK_FONT * 2)), 2);
+        var marks = Math.max((int) Math.floor(length / (axis.fontSize() * 2)), 2);
         var minor = Math.max(axis.minorTickCount.get(), 1);
         var range = max - min;
         if (range != 0 && range / (marks * minor) <= Math.ulp(min)) range = 0;
@@ -37,7 +37,7 @@ record NumberRange(double low, double high, double unit, String pattern) {
             count = (int) Math.ceil((high - low) / rounded);
             var major = low;
             for (var i = 0; major <= high && i < count; major += rounded, i++) {
-                var size = vertical ? Axis.TICK_HEIGHT : Draw.width(format(major, pattern), Axis.TICK_FONT);
+                var size = vertical ? axis.lineHeight() : axis.textWidth(format(major, pattern));
                 if (i == 0) last = size / 2;
                 else gap = Math.max(gap, last + 6 + size / 2);
             }

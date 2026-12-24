@@ -11,7 +11,7 @@ import javafx.beans.property.SimpleStringProperty;
 import luvx.mutable.MutableElement_I;
 
 /** A parent with padding and min, preferred and maximum sizes, mapped to the CSS properties of the same meaning. Nothing is measured. */
-public abstract class Region extends Parent {
+public class Region extends Parent {
     public static final double USE_COMPUTED_SIZE = -1;
     public static final double USE_PREF_SIZE = Double.NEGATIVE_INFINITY;
 
@@ -22,10 +22,15 @@ public abstract class Region extends Parent {
 
     private ReadOnlyDoubleWrapper width, height;
 
-    protected Region() {
+    public Region() {
         maxWidth.addListener((o, was, now) -> constrained());
         maxHeight.addListener((o, was, now) -> constrained());
     }
+
+    /* STAND-IN for the core branch's Region: render, resizeRelocate, prefWidth. Take core's at the merge. */
+    @Override protected MutableElement_I<?> render() { return luvml.E.div(childrenFragment()); }
+    public void resizeRelocate(double x, double y, double width, double height) { setPrefSize(width, height); relocate(x, y); }
+    public double prefWidth(double height) { return Math.max(0, prefWidth.get()); }
 
     private DoubleProperty size(String name) { return new SimpleDoubleProperty(this, name, USE_COMPUTED_SIZE); }
 

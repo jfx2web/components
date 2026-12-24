@@ -9,17 +9,17 @@ final class GraphicsCharts {
 
     static final String[] MONTHS = {"Jan", "Feb", "Mar", "Apr", "May"};
 
-    static Series<String, Number> months(String name, int... values) {
-        var series = new Series<String, Number>();
+    static XYChart.Series<String, Number> months(String name, int... values) {
+        var series = new XYChart.Series<String, Number>();
         series.setName(name);
-        for (var i = 0; i < values.length; i++) series.getData().add(new Data<>(MONTHS[i], values[i]));
+        for (var i = 0; i < values.length; i++) series.getData().add(new XYChart.Data<>(MONTHS[i], values[i]));
         return series;
     }
 
-    static Series<Number, Number> points(String name, double... xy) {
-        var series = new Series<Number, Number>();
+    static XYChart.Series<Number, Number> points(String name, double... xy) {
+        var series = new XYChart.Series<Number, Number>();
         series.setName(name);
-        for (var i = 0; i < xy.length; i += 2) series.getData().add(new Data<>(xy[i], xy[i + 1]));
+        for (var i = 0; i < xy.length; i += 2) series.getData().add(new XYChart.Data<>(xy[i], xy[i + 1]));
         return series;
     }
 
@@ -58,7 +58,7 @@ final class GraphicsCharts {
 
     static PieChart pie() {
         var chart = new PieChart(FXCollections.observableArrayList(
-            new PieData("Apples", 40), new PieData("Pears", 25), new PieData("Plums", 20), new PieData("Figs", 15)));
+            new PieChart.Data("Apples", 40), new PieChart.Data("Pears", 25), new PieChart.Data("Plums", 20), new PieChart.Data("Figs", 15)));
         return sized(chart, "pie-chart", "Pie");
     }
 
@@ -72,18 +72,18 @@ final class GraphicsCharts {
 
     static BubbleChart<Number, Number> bubble() {
         var chart = sized(new BubbleChart<>(new NumberAxis(0, 10, 2), new NumberAxis(0, 10, 2)), "bubble-chart", "Bubble");
-        var first = new Series<Number, Number>();
+        var first = new XYChart.Series<Number, Number>();
         first.setName("One");
-        first.getData().addAll(new Data<>(2, 3, 0.8), new Data<>(5, 7, 1.2), new Data<>(8, 4, 0.5));
-        var second = new Series<Number, Number>();
+        first.getData().addAll(new XYChart.Data<>(2, 3, 0.8), new XYChart.Data<>(5, 7, 1.2), new XYChart.Data<>(8, 4, 0.5));
+        var second = new XYChart.Series<Number, Number>();
         second.setName("Two");
-        second.getData().addAll(new Data<>(3, 7, 0.6), new Data<>(6, 3, 1), new Data<>(8, 8, 0.9));
+        second.getData().addAll(new XYChart.Data<>(3, 7, 0.6), new XYChart.Data<>(6, 3, 1), new XYChart.Data<>(8, 8, 0.9));
         chart.getData().add(first);
         chart.getData().add(second);
         return chart;
     }
 
-    static StackedAreaChart<String> stackedArea() {
+    static StackedAreaChart<String, Number> stackedArea() {
         var chart = sized(new StackedAreaChart<>(new CategoryAxis(), new NumberAxis()), "stacked-area", "Stacked area");
         chart.getData().add(months("First", 10, 20, 15, 30, 25));
         chart.getData().add(months("Second", 5, 10, 20, 10, 15));
@@ -94,9 +94,9 @@ final class GraphicsCharts {
     static StackedBarChart<Number, String> stackedBar() {
         var chart = sized(new StackedBarChart<>(new NumberAxis(), new CategoryAxis()), "stacked-bar", "Stacked bar");
         for (var k = 1; k <= 2; k++) {
-            var series = new Series<Number, String>();
+            var series = new XYChart.Series<Number, String>();
             series.setName("Part " + k);
-            for (var i = 0; i < 3; i++) series.getData().add(new Data<>(10 * k + i * 5, MONTHS[i]));
+            for (var i = 0; i < 3; i++) series.getData().add(new XYChart.Data<>(10 * k + i * 5, MONTHS[i]));
             chart.getData().add(series);
         }
         return chart;

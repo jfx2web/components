@@ -24,6 +24,10 @@ public abstract class Parent extends Node {
 
     protected ObservableList<Node> getChildren() { return children; }
 
+    /* STAND-IN for the core branch's Parent.getStylesheets (there the sheets reach the page). Take core's at the merge. */
+    private final ObservableList<String> stylesheets = FXCollections.observableArrayList();
+    public final ObservableList<String> getStylesheets() { return stylesheets; }
+
     /** The nodes right below this one, for lookup and events: the children, and what a control shows besides (a graphic, the rows of a list). */
     List<? extends Node> inside() { return children; }
 
