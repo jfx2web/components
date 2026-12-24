@@ -5,6 +5,7 @@ import static luvml.E.*;
 
 import javafx.collections.ObservableList;
 import luvx.mutable.MutableElement_I;
+import org.teavm.jso.JSObject;
 
 /** A parent whose children list is public, as in JavaFX's Pane. By itself it puts each child at its layoutX and layoutY. */
 public class Pane extends Region {
@@ -21,8 +22,24 @@ public class Pane extends Region {
     protected void place(Node child) {
         if (!absolute) return;
         set(child, "position", "absolute");
-        set(child, "left", child.getLayoutX() + "px");
-        set(child, "top", child.getLayoutY() + "px");
+        // a shape is drawn at its own coordinates: its element begins where its bounds do
+        var drawn = child instanceof Graphic g ? g : null;
+        set(child, "left", child.getLayoutX() + (drawn == null ? 0 : drawn.originX) + "px");
+        set(child, "top", child.getLayoutY() + (drawn == null ? 0 : drawn.originY) + "px");
+    }
+
+    /** JavaFX's preferred size of a plain pane reaches its furthest child; here that is known for the drawn nodes. */
+    @Override
+    void arranged(JSObject box) {
+        if (!absolute) return;
+        double width = 0, height = 0;
+        for (var child : children)
+            if (child instanceof Graphic g && g.placed.contains("position")) {
+                width = Math.max(width, g.getLayoutX() + g.spanX);
+                height = Math.max(height, g.getLayoutY() + g.spanY);
+            }
+        if (width > 0 && getMinWidth() == USE_COMPUTED_SIZE) Dom.style(box, "min-width", width + "px");
+        if (height > 0 && getMinHeight() == USE_COMPUTED_SIZE) Dom.style(box, "min-height", height + "px");
     }
 
     @Override
