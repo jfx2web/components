@@ -127,6 +127,21 @@ public abstract class ParentLayout extends Node {
         constrained();
     }
 
+    /**
+     * What a column gives a group more (or less, below 0) than the height it covers. JavaFX asks a group's children for their
+     * preferred heights, from the group's own origin and without their effects and transforms, and lets the rest hang over.
+     */
+    final double beyond() {
+        double top = 0, bottom = 0;
+        for (var child : boxChildren()) {
+            if (child.element == null || !child.isManaged()) continue;
+            var y = child.getLayoutBounds().getMinY() + child.getLayoutY();
+            top = Math.min(top, y);
+            bottom = Math.max(bottom, y + child.prefHeight(-1));
+        }
+        return bottom - top - groupHeight;
+    }
+
     @Override double originX() { return grouped ? groupX : 0; }
     @Override double originY() { return grouped ? groupY : 0; }
 

@@ -40,6 +40,8 @@ public class VBox extends Pane {
         var wide = fillWidth.get() && Cells.wide(child);
         set(child, "align-self", wide ? "stretch" : null);
         Cells.grow(this, child, wide, false);
+        set(child, "flex-basis", child.usualHeight() < 0 ? null : Dom.px(child.usualHeight()));
+        if (child instanceof Parent group && group.grouped) set(child, "margin-bottom", group.beyond() == 0 ? null : Dom.px(group.beyond() + (child.at.margin == null ? 0 : child.at.margin.getBottom())));
     }
 
     @Override

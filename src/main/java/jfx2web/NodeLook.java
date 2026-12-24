@@ -114,7 +114,7 @@ public abstract class NodeLook extends NodeMore {
         if (style == null) {
             style = new SimpleStringProperty(this, "style", "");
             style.addListener((o, was, now) -> styled(now));
-            mirror(style, "", (el, v) -> Js.inlineStyle(el, FxStyle.css(v)));
+            mirror(style, "", (el, v) -> Js.inlineStyle(el, FxStyle.css(el, v, (Object) this instanceof ButtonBase)));
         }
         return style;
     }

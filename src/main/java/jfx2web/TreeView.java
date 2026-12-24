@@ -46,6 +46,7 @@ public class TreeView<T> extends Control {
 
     @Override protected boolean fillsWidth() { return true; }
     @Override protected boolean fillsHeight() { return true; }
+    @Override double usualHeight() { return prefHeight.get() == USE_COMPUTED_SIZE ? 400 : -1; }
     @Override protected String naturalDisplay() { return "flex"; }
 
     @Override
