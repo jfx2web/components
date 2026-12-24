@@ -28,8 +28,7 @@ hash=$( { [ -z "$css" ] || cat "$css"; echo "|$base|"; cat "$here"/src/lookcheck
 ref=$t/ref-$hash
 [ -f "$ref/specimens.json" ] || { rm -rf "$ref"; jrun lookcheck.Reference "$ref" "$css" "$base"; }
 
-node=/c/user/Apps/cmdtools/node-v22.23.3-win-x64/node.exe
-[ -x "$node" ] || node=node
+node=node
 port=9353
 if curl -s -m 2 "http://127.0.0.1:$port/json/version" >/dev/null; then echo "port $port is already in use; not touching that browser"; exit 1; fi
 rm -rf "$t/web" "$t/out"
