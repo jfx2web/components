@@ -60,6 +60,8 @@ public class BorderPane extends Pane {
             default -> Pos.TOP_LEFT;
         };
         set(child, "grid-area", area);
+        // a child that hangs over its area is under the later children, as in JavaFX
+        set(child, "z-index", "0");
         Cells.align(this, child, pos.horizontal, pos.vertical);
     }
 
