@@ -1,17 +1,21 @@
 package luvmlfx.demo;
 
 import javafx.collections.ObservableList;
+import javafx.util.Subscription;
 import luvmlfx.*;
 
 /** One task row: a checkbox bound to the task, its title, and a button that removes it. */
 final class TaskCell extends ListCell<Task> {
     final ObservableList<Task> tasks;
+    Subscription watching = Subscription.EMPTY;
 
     TaskCell(ObservableList<Task> tasks) { this.tasks = tasks; }
 
     @Override
     protected void updateItem(Task task, boolean empty) {
         super.updateItem(task, empty);
+        watching.unsubscribe();
+        getStyleClass().remove("done");
         if (empty || task == null) {
             setGraphic(null);
             return;
@@ -27,9 +31,11 @@ final class TaskCell extends ListCell<Task> {
         var row = new HBox(8, box, name, remove);
         row.setAlignment(Pos.CENTER_LEFT);
         setGraphic(row);
-        task.doneProperty().subscribe(done -> {
+        watching = task.doneProperty().subscribe(done -> {
+            // this change may itself have taken the row away: JavaFX still calls a listener removed meanwhile, with null
+            if (done == null) return;
+            getStyleClass().remove("done");
             if (done) getStyleClass().add("done");
-            else getStyleClass().remove("done");
         });
     }
 }
