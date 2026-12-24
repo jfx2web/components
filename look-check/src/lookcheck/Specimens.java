@@ -34,6 +34,21 @@ interface Specimens {
         return tabs;
     }
 
+    /** Three toggle buttons as one segmented row, the middle one selected. */
+    static Node pills(int focused) {
+        var row = new javafx.scene.layout.HBox();
+        var classes = List.of("left-pill", "center-pill", "right-pill");
+        for (var i = 0; i < 3; i++) {
+            var b = new ToggleButton("A");
+            b.getStyleClass().add(classes.get(i));
+            b.setSelected(i == 1);
+            row.getChildren().add(i == focused ? forced(b, "focused") : b);
+        }
+        row.setFillHeight(false);
+        row.setMaxSize(javafx.scene.layout.Region.USE_PREF_SIZE, javafx.scene.layout.Region.USE_PREF_SIZE);
+        return row;
+    }
+
     static List<Specimen> all() {
         var list = new ArrayList<Specimen>();
         BiConsumer<String, Node> add = (n, c) -> list.add(new Specimen(n, c));
@@ -132,15 +147,50 @@ interface Specimens {
         add.accept("tab-pane-closable", tabs(TabPane.TabClosingPolicy.ALL_TABS));
         add.accept("tab-pane-focused", forced(tabs(TabPane.TabClosingPolicy.UNAVAILABLE), "focused"));
 
-        var upright = new ToolBar(new Button("One"), new Button("Two"));
-        upright.setOrientation(Orientation.VERTICAL);
-        add.accept("tool-bar-vertical", upright);
+        var uprightBar = new ToolBar(new Button("One"), new Button("Two"));
+        uprightBar.setOrientation(Orientation.VERTICAL);
+        add.accept("tool-bar-vertical", uprightBar);
 
         var keyedChoice = new ChoiceBox<>(FXCollections.observableArrayList("Choice"));
         keyedChoice.setValue("Choice");
         add.accept("choice-box-focused", forced(keyedChoice, "focused"));
 
         add.accept("menu-bar", new MenuBar(new Menu("File"), new Menu("Edit")));
+        var checkedOff = new CheckBox("Check");
+        checkedOff.setSelected(true);
+        checkedOff.setDisable(true);
+        add.accept("check-box-selected-disabled", checkedOff);
+        add.accept("check-box-focused", forced(new CheckBox("Check"), "focused"));
+        add.accept("check-box-hover", forced(new CheckBox("Check"), "hover"));
+        add.accept("radio-button-focused", forced(new RadioButton("Radio"), "focused"));
+        var radioFocused = new RadioButton("Radio");
+        radioFocused.setSelected(true);
+        add.accept("radio-button-selected-focused", forced(radioFocused, "focused"));
+        var toggledFocused = new ToggleButton("Toggle");
+        toggledFocused.setSelected(true);
+        add.accept("toggle-button-selected-focused", forced(toggledFocused, "focused"));
+        add.accept("toggle-button-pills", pills(-1));
+        add.accept("toggle-button-pills-focused", pills(1));
+        add.accept("hyperlink-hover", forced(new Hyperlink("Link"), "hover"));
+        var visited = new Hyperlink("Link");
+        visited.setVisited(true);
+        add.accept("hyperlink-visited", visited);
+        add.accept("hyperlink-focused", forced(new Hyperlink("Link"), "focused"));
+        var upright = new Separator(javafx.geometry.Orientation.VERTICAL);
+        upright.setPrefHeight(40);
+        add.accept("separator-vertical", upright);
+        add.accept("progress-bar-indeterminate", new ProgressBar(-1));
+        add.accept("progress-indicator-50", new ProgressIndicator(0.5));
+        add.accept("progress-indicator-done", new ProgressIndicator(1));
+        add.accept("progress-indicator", new ProgressIndicator(-1));
+        add.accept("slider-focused", forced(new Slider(0, 100, 50), "focused"));
+        var tall = new Slider(0, 100, 25);
+        tall.setOrientation(javafx.geometry.Orientation.VERTICAL);
+        add.accept("slider-vertical", tall);
+        add.accept("password-field", new PasswordField() {{ setText("Text"); }});
+        var areaFocused = new TextArea("Text");
+        areaFocused.setPrefSize(160, 80);
+        add.accept("text-area-focused", forced(areaFocused, "focused"));
         return list;
     }
 }

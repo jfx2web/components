@@ -13,6 +13,8 @@ class PrintSheets {
         Files.writeString(Path.of("target/modena.web.css"), web);
         var page = new StringBuilder("<!doctype html><meta charset=\"utf-8\"><style>\n" + web + "[data-specimen] { display: table; margin: 30px }\n</style><body class=\"root\">\n");
         try (var files = Files.newDirectoryStream(Path.of("src/test/look"), "*.html")) { for (var f : files) page.append(Files.readString(f)); }
+        // each specimen starts on a whole pixel, as a JavaFX snapshot does; otherwise its edges are smeared by where it happens to sit
+        page.append("<script>for (const e of document.querySelectorAll('[data-specimen]')) { const b = e.getBoundingClientRect(), y = b.top + scrollY; e.style.position = 'relative'; e.style.top = (Math.round(y) - y) + 'px'; }</script>\n");
         Files.writeString(Path.of("target/look.html"), page);
     }
 }

@@ -67,4 +67,22 @@ public final class Fx {
         return new Svg.Image(path, x, y, width, height, fill, at, size);
     }
     public static Decl border_color(Paint paint) { return new Painted("-fx-border-color", null, "border-color", paint); }
+
+    /** radial-gradient(center 50% 50%, radius 50%, stops): a circle or ellipse filling its layer. */
+    public static Paint radial_gradient(Stop... stops) { return new Radial(stops); }
+
+    /** A plain colour painted as an ellipse filling its layer, for a region that JavaFX shapes as a circle. */
+    public static Paint oval(Paint paint) { return new Oval(paint); }
+
+    /** A property whose value is one paint, under its own name on each side. */
+    public static Decl paint(String fx, String web, Paint paint) { return new Painted(fx, null, web, paint); }
+
+    /** Only the web half of a declaration. */
+    public static Decl on_web(Decl d) { return new OnWeb(d); }
+
+    /**
+     * Web only: rounds the background layers of a circle, which border-radius alone does not. One box per layer, the top
+     * layer first (the reverse of JavaFX's order): border-box for the edge, padding-box inside the border, content-box inside the padding.
+     */
+    public static Decl round(String boxes) { return new Round(boxes); }
 }

@@ -16,6 +16,7 @@ final class Svg {
         @Override public void web(Out out, Palette p) {
             out.set("mask-image", url(path, x, y, width, height, null));
             out.set("mask-size", "100% 100%");
+            out.set("mask-position", "center");
             out.set("mask-repeat", "no-repeat");
         }
     }
