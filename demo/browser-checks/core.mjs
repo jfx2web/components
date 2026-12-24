@@ -64,8 +64,8 @@ await check("a button in a group keeps its text on one line", async () => (await
 await check("a Parent of one's own is as big as what is in it", async () => (await rect("#own")).slice(2), [50, 20]);
 await check("layoutChildren: each half", async () => [await inside("#two", "#split"), (await inside("#one", "#split"))[0] > 30], [[100, 0, 100, 40], true]);
 await check("computed sizes reach the element", async () => (await rect("#sized")).slice(2), [120, 24]);
-await check("a clip cuts, and lets the mouse through", () => ev(`[getComputedStyle(${$("#clipped")}).clipPath, getComputedStyle(${$("#clipped")}).pointerEvents]`), ["inset(0px calc(100% - 20px) calc(100% - 10px) 0px)", "none"]);
-await check("-fx- declarations that are translated", () => ev(`(() => { const s = getComputedStyle(${$("#styled")}); return [s.backgroundColor, s.paddingLeft, s.fontSize, s.color]; })()`), ["rgb(16, 32, 48)", "7px", "20px", "rgb(255, 255, 255)"]);
+await check("a clip cuts, and lets the mouse through", () => ev(`[getComputedStyle(${$("#clipped")}).clipPath, getComputedStyle(${$("#clipped")}).pointerEvents]`), ['path("M 0 0 L 20 0 L 20 10 L 0 10 Z")', "none"]);
+await check("-fx- declarations that are translated", () => ev(`(() => { const s = getComputedStyle(${$("#styled")}); return [s.backgroundImage, s.paddingLeft, s.fontSize, s.color]; })()`), ["linear-gradient(rgb(16, 32, 48), rgb(16, 32, 48))", "7px", "20px", "rgb(255, 255, 255)"]);
 await click("#ask");
 await check("what Java reads back", said, "-20,-10 100x60 child=50,20 split=200x40 pref=120 resizable=truefalse file=jfx2web/demo/a.png");
 await click("#grow"); await sleep(200);

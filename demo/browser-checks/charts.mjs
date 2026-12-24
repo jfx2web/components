@@ -46,12 +46,13 @@ await check("a value's node is there with JavaFX's classes and the program's own
 await clickAt(`document.querySelector('${bar0}')`);
 await check("a mouse handler on a bar", () => text("#clicked"), "bar Jan");
 const high = await tall(bar0);
+// every frame is looked at: on a busy machine a single look after a fixed time can come too late
+await ev(`(() => { window.heights = []; const look = () => { const e = document.querySelector('${bar0}'); if (e) heights.push(e.getBoundingClientRect().height); if (heights.length < 400) requestAnimationFrame(look); }; look(); })()`);
 await click("change");
-await pause(250);
-const between = await tall(bar0);
-await pause(900);
+await pause(1300);
 const low = await tall(bar0);
-await check("an animated bar moves to its new value", async () => [high > low * 3, between < high - 5, between > low + 5], [true, true, true]);
+const between = await ev(`heights.filter(h => h < ${high} - 5 && h > ${low} + 5).length`);
+await check("an animated bar moves to its new value", async () => [high > low * 3, between > 0], [true, true]);
 await click("series");
 await pause(150);
 const rising = await tall("#bar .plot-content .chart-bar.series1.data0");
