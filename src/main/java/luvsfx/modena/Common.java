@@ -28,12 +28,19 @@ final class Common {
                 only_fx("-fx-alignment", "CENTER"), only_fx("-fx-content-display", "LEFT")),
             rule(hover, color(HOVER_BASE)),
             rule(armed, color(PRESSED_BASE)),
-            rule(focused,
-                background_color(FOCUS_COLOR, INNER_BORDER, BODY_COLOR, FAINT_FOCUS_COLOR, BODY_COLOR),
-                background_insets(-0.2, 1, 2, -1.4, 2.6),
-                background_radius(3, 2, 1, 4, 1))
+            focused(focused)
         };
     }
+
+    static Rule focused(String selector) {
+        return rule(selector,
+            background_color(FOCUS_COLOR, INNER_BORDER, BODY_COLOR, FAINT_FOCUS_COLOR, BODY_COLOR),
+            background_insets(-0.2, 1, 2, -1.4, 2.6),
+            background_radius(3, 2, 1, 4, 1));
+    }
+
+    /** The glow of a focused circle. */
+    static final String ROUND_FOCUS = "0 0 0 0.2px var(--fx-focus-color), 0 0 0 1.4px var(--fx-faint-focus-color)";
 
     static Rule disabled(String selector) { return rule(selector, opacity(0.4)); }
 

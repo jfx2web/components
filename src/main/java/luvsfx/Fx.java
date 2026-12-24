@@ -58,4 +58,78 @@ public final class Fx {
         for (var i = 0; i < b.length; i++) b[i] = Box.box(all[i]);
         return b;
     }
+
+    // ---- shapes, circles and web-only forms of a declaration ----
+
+    /** -fx-shape. The web masks the element with the same path, so its background still paints it; x, y, width, height are the path's bounds. */
+    public static Decl shape(String path, double x, double y, double width, double height) { return new Shape(path, x, y, width, height); }
+
+    /** radial-gradient(center 50% 50%, radius 50%, stops): a circle or ellipse filling its layer. */
+    public static Paint radial_gradient(Stop... stops) { return new Radial(stops); }
+
+    /** A plain colour painted as an ellipse filling its layer, for a region that JavaFX shapes as a circle. */
+    public static Paint oval(Paint paint) { return new Oval(paint); }
+
+    /** A property whose value is one paint, under its own name on each side. */
+    public static Decl paint(String fx, String web, Paint paint) { return new Painted(fx, null, web, paint); }
+
+    /** Only the web half of a declaration. */
+    public static Decl on_web(Decl d) { return new OnWeb(d); }
+
+    /**
+     * Web only: rounds the background layers of a circle, which border-radius alone does not. One box per layer, the top
+     * layer first (the reverse of JavaFX's order): border-box for the edge, padding-box inside the border, content-box inside the padding.
+     */
+    public static Decl round(String boxes) { return new Round(boxes); }
+
+    private record OnWeb(Decl d) implements Decl {
+        @Override public void fx(Out out) {}
+        @Override public void web(Out out, Palette p) { d.web(out, p); }
+    }
+
+    private record Round(String boxes) implements Decl {
+        @Override public void fx(Out out) {}
+
+        @Override public void web(Out out, Palette p) {
+            out.set("border-radius", "50%");
+            out.set("background-origin", boxes);
+            out.set("background-clip", boxes);
+            out.set("background-position", "0 0");
+            out.set("background-size", "100% 100%");
+        }
+    }
+
+    private record Shape(String path, double x, double y, double width, double height) implements Decl {
+        @Override public void fx(Out out) { out.set("-fx-shape", "\"" + path + "\""); }
+
+        @Override public void web(Out out, Palette p) {
+            out.set("mask-image", "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='" + Num.of(x) + " " + Num.of(y) + " " + Num.of(width) + " "
+                + Num.of(height) + "' preserveAspectRatio='none'%3E%3Cpath d='" + path + "'/%3E%3C/svg%3E\")");
+            out.set("mask-size", "100% 100%");
+            out.set("mask-position", "center");
+            out.set("mask-repeat", "no-repeat");
+        }
+    }
+
+    private record Radial(Stop[] stops) implements Paint {
+        @Override public boolean gradient() { return true; }
+
+        @Override public String fx() {
+            var b = new StringBuilder("radial-gradient(center 50% 50%, radius 50%");
+            for (var s : stops) b.append(", ").append(s.paint().fx()).append(' ').append(Num.of(s.at() * 100)).append('%');
+            return b.append(')').toString();
+        }
+
+        @Override public String web(Palette p) {
+            var b = new StringBuilder("radial-gradient(closest-side");
+            for (var s : stops) b.append(", ").append(s.paint().web(p)).append(' ').append(s.at() < 1 ? Num.of(s.at() * 100) + "%" : "calc(100% - 0.5px)");
+            return b.append(", transparent 100%)").toString();
+        }
+    }
+
+    private record Oval(Paint paint) implements Paint {
+        @Override public boolean gradient() { return true; }
+        @Override public String fx() { return paint.fx(); }
+        @Override public String web(Palette p) { return "radial-gradient(closest-side, " + paint.web(p) + " calc(100% - 0.5px), transparent)"; }
+    }
 }
