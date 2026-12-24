@@ -37,10 +37,10 @@ public class Canvas extends Graphic {
         return context;
     }
 
-    @Override double[] box() { return new double[] { 0, 0, width.get(), height.get() }; }
+    @Override protected double[] box() { return new double[] { 0, 0, width.get(), height.get() }; }
 
     @Override
-    void draw() {
+    protected void draw() {
         Dom.append(host, canvas);
         Dom.style(canvas, "display", "block");
         originX = 0;

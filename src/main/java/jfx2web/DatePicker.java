@@ -81,14 +81,14 @@ public class DatePicker extends ComboBoxBase<LocalDate> {
 
     @Override void shown() { content.focusStart(); }
 
-    @Override boolean keeps(JSObject target) { return isEditable() && PopupDom.contains(editor.element, target); }
+    @Override boolean keeps(JSObject target) { return isEditable() && PopupDom.contains(editor.element(), target); }
 
     @Override public void requestFocus() { editor.requestFocus(); }
 
     @Override
     protected MutableElement_I<?> render() {
-        return div(Pseudo.of("editable", editable), Pseudo.of("showing", popup.showingProperty()), Bind.attr("aria-expanded", popup.showingProperty()),
-            childrenFragment(), span(class_("arrow-button"), span(class_("arrow"))), new OnAttach("date", this::listen));
+        return div(Bind.pseudoClass("editable", editable), Bind.pseudoClass("showing", popup.showingProperty()), Bind.attr("aria-expanded", popup.showingProperty()),
+            childrenFragment(), span(class_("arrow-button"), span(class_("arrow"))), Bind.element("date", this::listen));
     }
 
     public final TextField getEditor() { return editor; }

@@ -15,7 +15,7 @@ public class Glow extends Effect {
     }
 
     @Override
-    String own() {
+    protected String own() {
         var f = svg.make(false);
         SvgFilter.primitive(f, "feGaussianBlur", "in", "SourceGraphic", "stdDeviation", "" + sigma(10), "result", "soft");
         SvgFilter.primitive(f, "feComposite", "in", "SourceGraphic", "in2", "soft", "operator", "arithmetic", "k2", "1", "k3", "" + Math.max(0, Math.min(1, getLevel())));

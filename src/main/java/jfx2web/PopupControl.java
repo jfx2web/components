@@ -40,16 +40,16 @@ public class PopupControl {
     /** Shows the popup from this owner; {@code place} positions the element. {@code opener} keeps it open when pressed and gets the focus back. */
     void open(Node owner, boolean opener, Consumer<JSObject> place) {
         if (showing.get()) {
-            place.accept(root.element);
+            place.accept(root.element());
             return;
         }
         fire(onShowing);
         watch();
-        var from = owner == null ? null : owner.element;
+        var from = owner == null ? null : owner.element();
         keeper = opener ? from : null;
         returnTo = opener ? from : PopupDom.focused();
         PopupDom.open(Live.create(root), from);
-        place.accept(root.element);
+        place.accept(root.element());
         OPEN.add(this);
         showing.set(true);
         fire(onShown);
@@ -59,9 +59,9 @@ public class PopupControl {
         if (!showing.get()) return;
         fire(onHiding);
         for (var other : new ArrayList<>(OPEN)) if (other.parentPopup == this) other.hide();
-        var refocus = PopupDom.holdsFocus(root.element);
+        var refocus = PopupDom.holdsFocus(root.element());
         OPEN.remove(this);
-        PopupDom.close(root.element);
+        PopupDom.close(root.element());
         showing.set(false);
         if (refocus) PopupDom.focus(returnTo);
         fire(onHidden);
@@ -82,7 +82,7 @@ public class PopupControl {
         var all = new ArrayList<>(OPEN);
         for (var i = all.size() - 1; i >= 0; i--) {
             var popup = all.get(i);
-            if (PopupDom.contains(popup.root.element, target) || PopupDom.contains(popup.keeper, target)) return;
+            if (PopupDom.contains(popup.root.element(), target) || PopupDom.contains(popup.keeper, target)) return;
             if (popup.isAutoHide()) popup.hide();
         }
     }

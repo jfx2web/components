@@ -52,7 +52,7 @@ public class TreeView<T> extends Control {
     protected MutableElement_I<?> render() {
         return div(attr("tabindex", "0"), attr("role", "tree"),
             styleAttr("flex-direction:column;min-width:0;min-height:0"),
-            div(class_("virtual-flow"), styleAttr("overflow:auto;flex:1 1 auto;min-height:0"), onscroll(() -> flow.scrolled()), new OnAttach("rows", flow::attach)),
+            div(class_("virtual-flow"), styleAttr("overflow:auto;flex:1 1 auto;min-height:0"), onscroll(() -> flow.scrolled()), Bind.element("rows", flow::attach)),
             onkeydown(this::key));
     }
 
@@ -64,11 +64,11 @@ public class TreeView<T> extends Control {
         var factory = cellFactory.get();
         var cell = factory == null ? new TreeCell<T>() : factory.call(this);
         cell.treeView = this;
-        cell.owner = this;
+        hold(cell);
         return cell;
     }
 
-    @Override List<? extends Node> inside() { return flow.cells; }
+    @Override protected List<? extends Node> inside() { return flow.cells; }
 
     private void mark(TreeCell<T> cell) {
         cell.selected.set(selection.isSelected(cell.getIndex()));

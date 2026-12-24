@@ -57,7 +57,7 @@ final class VirtualFlow<E, C extends IndexedCell<?>> {
         if (height <= 0) return;
         viewport = height;
         top = RowDom.scrollTop(box);
-        if (measured <= 0 && !cells.isEmpty()) measured = RowDom.height(cells.get(0).element);
+        if (measured <= 0 && !cells.isEmpty()) measured = RowDom.height(cells.get(0).element());
         update();
         // without a height limit the spacers have just made the view as tall as all its rows: show them now
         var grown = RowDom.viewport(box);
@@ -159,7 +159,7 @@ final class VirtualFlow<E, C extends IndexedCell<?>> {
         cell.index.set(-1);
         cell.selected.set(false);
         cell.rowFocused.set(false);
-        Dom.remove(cell.element);
+        Dom.remove(cell.element());
         pool.add(cell);
     }
 
@@ -178,7 +178,7 @@ final class VirtualFlow<E, C extends IndexedCell<?>> {
             scrolled();
         }
         var i = index - from;
-        if (i >= 0 && i < cells.size()) Dom.scrollIntoView(cells.get(i).element);
+        if (i >= 0 && i < cells.size()) Dom.scrollIntoView(cells.get(i).element());
     }
 
     void scrollTo(int index) {

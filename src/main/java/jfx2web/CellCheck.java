@@ -21,7 +21,7 @@ final class CellCheck {
         if (!box.disableProperty().isBound()) box.disableProperty().bind(cell.view.editableProperty().and(cell.column.editableProperty()).and(cell.editableProperty()).not());
         cell.setGraphic(box);
         box.fragment();
-        if (box.element != null) CellDom.stopClicks(box.element);
+        if (box.element() != null) CellDom.stopClicks(box.element());
         if (value instanceof Property<?> property) {
             if (bound == null) box.selectedProperty().bindBidirectional(bound = (Property<Boolean>) property);
         } else box.setSelected(value != null && Boolean.TRUE.equals(value.getValue()));

@@ -12,16 +12,16 @@ import javafx.beans.value.ObservableValue;
  * is drawn first, so filters chain.
  */
 public abstract class Effect {
-    static final String NONE = "\n\n\n";
+    protected static final String NONE = "\n\n\n";
 
     ObservableValue<String> css;
-    final ObjectProperty<Effect> input = new SimpleObjectProperty<>(this, "input");
+    protected final ObjectProperty<Effect> input = new SimpleObjectProperty<>(this, "input");
     private ObservableValue<String> below;
 
-    Effect() { }
+    protected Effect() { }
 
     /** Called by each effect's constructor with the properties its look depends on. */
-    final void follow(Observable... properties) {
+    protected final void follow(Observable... properties) {
         below = input.flatMap(e -> e.css).orElse(NONE);
         var all = new Observable[properties.length + 1];
         System.arraycopy(properties, 0, all, 0, properties.length);
@@ -30,12 +30,13 @@ public abstract class Effect {
     }
 
     /** How far it reaches below a node of this height, which a group counts as part of the node (a reflection; the rim of a blur or shadow does not count here). */
-    double below(double height) { return 0; }
+    protected double below(double height) { return 0; }
 
     /** This effect's four lines. */
-    abstract String own();
+    protected abstract String own();
 
-    static String filter(String value) { return value + NONE; }
+    /** The four lines of an effect that is one CSS filter. */
+    protected static String filter(String value) { return value + NONE; }
 
     private static String join(String first, String then) {
         String[] a = first.split("\n", -1), b = then.split("\n", -1);
@@ -46,5 +47,5 @@ public abstract class Effect {
     }
 
     /** JavaFX's radius as the blur the browser takes (a standard deviation). */
-    static double sigma(double radius) { return Math.round(radius / 3 * 100) / 100.0; }
+    protected static double sigma(double radius) { return Math.round(radius / 3 * 100) / 100.0; }
 }

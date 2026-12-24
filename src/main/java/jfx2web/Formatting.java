@@ -44,10 +44,10 @@ final class Formatting<V> {
 
     /** What the user typed, as the filter lets it through; the input is made to show it. */
     void typed(String now) {
-        var change = formatter.filtered(TextFormatter.Change.between(field.getText(), now, caret(field.element)));
+        var change = formatter.filtered(TextFormatter.Change.between(field.getText(), now, caret(field.element())));
         var text = change == null ? field.getText() : change.getControlNewText();
         field.text.set(text);
-        if (!text.equals(now)) write(field.element, text, change == null ? -1 : change.getAnchor(), change == null ? -1 : change.getCaretPosition());
+        if (!text.equals(now)) write(field.element(), text, change == null ? -1 : change.getAnchor(), change == null ? -1 : change.getCaretPosition());
     }
 
     String filtered(String value) {

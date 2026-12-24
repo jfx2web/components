@@ -23,7 +23,7 @@ public class TitledPane extends Labeled {
         super(title);
         getStyleClass().add("titled-pane");
         Theme.needs("titled-pane", TitledPaneCss::rules);
-        body.managed.bind(expanded);
+        body.managedProperty().bind(expanded);
         this.content.addListener((o, was, now) -> body.show(now));
         this.content.set(content);
     }
@@ -33,8 +33,8 @@ public class TitledPane extends Labeled {
 
     @Override
     protected MutableElement_I<?> render() {
-        return div(styleAttr("flex-direction:column"), Pseudo.of("expanded", expanded), Pseudo.of("collapsed", expanded.map(e -> !e)),
-            button(typeButton(), class_("title"), styleAttr("display:flex;align-items:center"), Bind.disabled(disable),
+        return div(styleAttr("flex-direction:column"), Bind.pseudoClass("expanded", expanded), Bind.pseudoClass("collapsed", expanded.map(e -> !e)),
+            button(typeButton(), class_("title"), styleAttr("display:flex;align-items:center"), Bind.disabled(disableProperty()),
                 Bind.attr("aria-expanded", expanded), onclick(() -> { if (isCollapsible()) setExpanded(!isExpanded()); }),
                 div(class_("arrow-button"), Bind.style("display", collapsible.map(c -> c ? null : "none")), div(class_("arrow"))),
                 content()),

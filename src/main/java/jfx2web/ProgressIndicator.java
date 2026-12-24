@@ -24,7 +24,7 @@ public class ProgressIndicator extends Control {
     /** JavaFX's skin turns the twelve segments one step at a time. */
     private static final String SPIN = "@keyframes fx-spin{to{rotate:360deg}}.progress-indicator>.spinner{animation:fx-spin 1.2s steps(12) infinite}";
 
-    @Override boolean traversableByDefault() { return false; }
+    @Override protected boolean traversableByDefault() { return false; }
 
     public ProgressIndicator() { this(INDETERMINATE_PROGRESS); }
 
@@ -40,12 +40,12 @@ public class ProgressIndicator extends Control {
         var segments = frags();
         for (var i = 0; i < 12; i++) segments.____(div(class_("segment segment" + i)));
         var complete = progress.map(p -> p.doubleValue() >= 1);
-        whenShown(el -> Layouts.onSize(el, "scale", () -> scale(el)));
+        whenResized(() -> scale(element()));
         return progressElement(
             div(class_("determinate-indicator"), shown(indeterminate.not()),
                 div(class_("indicator")), div(class_("progress")), div(class_("tick"), shown(complete)),
                 span(class_("percentage"), Bind.text(progress.map(p -> p.doubleValue() >= 1 ? "Done" : (int) (fraction() * 100) + "%")))),
-            div(class_("spinner"), shown(indeterminate), segments, new OnAttach("spin", el -> Js.sheetOnce("jfx2web-progress-indicator", SPIN))));
+            div(class_("spinner"), shown(indeterminate), segments, Bind.element("spin", el -> Theme.always("jfx2web-progress-indicator", SPIN))));
     }
 
     /** The pie fills the indicator's room above the text, as JavaFX's skin does; its parts are in em of 12 px, 22 px across. */
@@ -60,7 +60,7 @@ public class ProgressIndicator extends Control {
         return div(frags(inside), role("progressbar"), ariaValuemin("0"), ariaValuemax("1"),
             Bind.attr("aria-valuenow", progress.map(p -> p.doubleValue() < 0 ? null : fraction())),
             Bind.style("--fx-progress", progress.map(p -> p.doubleValue() < 0 ? null : fraction())),
-            Pseudo.of("indeterminate", indeterminate), Pseudo.of("determinate", indeterminate.not()));
+            Bind.pseudoClass("indeterminate", indeterminate), Bind.pseudoClass("determinate", indeterminate.not()));
     }
 
     final double fraction() { return Math.max(0, Math.min(1, getProgress())); }

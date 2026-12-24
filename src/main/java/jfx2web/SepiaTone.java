@@ -15,7 +15,7 @@ public class SepiaTone extends Effect {
     }
 
     @Override
-    String own() {
+    protected String own() {
         var f = svg.make(false);
         var l = Math.max(0, Math.min(1, getLevel()));
         var rows = "";

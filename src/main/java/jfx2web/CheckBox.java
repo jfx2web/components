@@ -33,12 +33,12 @@ public class CheckBox extends ButtonBase {
 
     @Override
     protected MutableElement_I<?> render() {
-        return label(input(typeCheckbox(), class_("fx-native"), Bind.disabled(disable), new OnAttach("box", el -> box = el),
-                new Binding("checked", selected, (el, v) -> Dom.flag(el, "checked", Boolean.TRUE.equals(v))),
-                new Binding("indeterminate", indeterminate, (el, v) -> Dom.flag(el, "indeterminate", Boolean.TRUE.equals(v))),
+        return label(input(typeCheckbox(), class_("fx-native"), Bind.disabled(disableProperty()), Bind.element("box", el -> box = el),
+                Bind.flag("checked", selected),
+                Bind.flag("indeterminate", indeterminate),
                 onclick(this::fire)),
             span(class_("box"), span(class_("mark"))), content(),
-            Pseudo.of("selected", selected), Pseudo.of("indeterminate", indeterminate), Pseudo.of("determinate", indeterminate.not()));
+            Bind.pseudoClass("selected", selected), Bind.pseudoClass("indeterminate", indeterminate), Bind.pseudoClass("determinate", indeterminate.not()));
     }
 
     /** As in JavaFX: with allowIndeterminate, unticked, then indeterminate, then ticked. */

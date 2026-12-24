@@ -28,7 +28,7 @@ public final class PathTransition extends Transition {
     }
 
     @Override
-    void prepare(Node inherited) {
+    protected void prepare(Node inherited) {
         super.prepare(inherited);
         pieces.clear();
         if (path.get() == null) return;
@@ -46,9 +46,9 @@ public final class PathTransition extends Transition {
             }
         }
         if (target instanceof Graphic g) {
-            var box = g.box();
-            centreX = box[0] + box[2] / 2;
-            centreY = box[1] + box[3] / 2;
+            var box = g.getLayoutBounds();
+            centreX = box.getMinX() + box.getWidth() / 2;
+            centreY = box.getMinY() + box.getHeight() / 2;
         } else {
             var box = target.getBoundsInParent();
             centreX = box.getWidth() / 2;

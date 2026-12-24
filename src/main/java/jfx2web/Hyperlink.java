@@ -27,7 +27,7 @@ public class Hyperlink extends ButtonBase {
 
     @Override
     protected MutableElement_I<?> render() {
-        return button(typeButton(), content(), onclick(this::fire), Pseudo.of("visited", visited));
+        return button(typeButton(), content(), onclick(this::fire), Bind.pseudoClass("visited", visited));
     }
 
     @Override

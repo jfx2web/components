@@ -65,7 +65,7 @@ public abstract class NodeStates extends NodeLook {
     }
 
     /** Whether Tab reaches a node of this kind until told otherwise. */
-    boolean traversableByDefault() { return false; }
+    protected boolean traversableByDefault() { return false; }
 
     public final boolean isHover() { return hover != null ? hover.get() : element != null && Js.matches(element, ":hover"); }
     public final boolean isPressed() { return pressed != null ? pressed.get() : element != null && Js.matches(element, ":active"); }

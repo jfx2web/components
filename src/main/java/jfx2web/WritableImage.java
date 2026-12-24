@@ -28,7 +28,7 @@ public class WritableImage extends Image {
     }
 
     @Override
-    JSObject drawable() {
+    public JSObject drawable() {
         if (dirty) {
             ImageCalls.write(element, pixels.argb);
             dirty = false;

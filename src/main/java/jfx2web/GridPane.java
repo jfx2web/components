@@ -137,7 +137,7 @@ public class GridPane extends Pane {
     }
 
     @Override
-    void arranged(JSObject box) {
+    protected void arranged(JSObject box) {
         Dom.style(box, "grid-template-columns", tracks(true));
         Dom.style(box, "grid-template-rows", tracks(false));
         if (gridLinesVisible != null) GridLines.draw(box, gridLinesVisible.get() ? count(true) : 0, count(false));

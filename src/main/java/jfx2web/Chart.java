@@ -30,7 +30,7 @@ public abstract class Chart extends Control {
     public Chart() {
         getStyleClass().add("chart");
         Theme.needs("chart", ChartCss::rules);
-        layer.owner = this;
+        hold(layer);
     }
 
     final <P extends javafx.beans.Observable> P observed(P property) {
@@ -52,9 +52,9 @@ public abstract class Chart extends Control {
 
     @Override protected boolean fillsWidth() { return true; }
     @Override protected boolean fillsHeight() { return true; }
-    @Override boolean ownWidth() { return true; }
-    @Override boolean ownHeight() { return true; }
-    @Override List<? extends Node> inside() { return List.of(layer); }
+    @Override protected boolean ownWidth() { return true; }
+    @Override protected boolean ownHeight() { return true; }
+    @Override protected List<? extends Node> inside() { return List.of(layer); }
 
     List<LegendItem> legendItems() { return List.of(); }
 
@@ -63,7 +63,7 @@ public abstract class Chart extends Control {
 
     @Override
     protected MutableElement_I<?> render() {
-        return div(styleAttr("position:relative;overflow:hidden;width:500px;height:400px;min-width:0;min-height:0;box-sizing:border-box"), new OnAttach("chart", el -> {
+        return div(styleAttr("position:relative;overflow:hidden;width:500px;height:400px;min-width:0;min-height:0;box-sizing:border-box"), Bind.element("chart", el -> {
             host = el;
             chrome = group(el);
             area = Draw.box(el, "chart-content", 0, 0, 0, 0);
@@ -125,7 +125,7 @@ public abstract class Chart extends Control {
                 case RIGHT -> { x = width - right - keyWidth; right += keyWidth; }
             }
             if (key != null) key.relocate(x, y);
-            if (key != null) place(key.element, x, y);
+            if (key != null) place(key.element(), x, y);
             else box.draw(chrome, x, y);
         }
         double inner = Math.max(0, width - left - right), tall = Math.max(0, height - top - bottom);
@@ -144,7 +144,7 @@ public abstract class Chart extends Control {
 
     /** Puts the layer at this place inside the content box. */
     final void placeLayer(double x, double y, double width, double height) {
-        var el = layer.element;
+        var el = layer.element();
         place(el, x, y);
         Dom.style(el, "width", width + "px");
         Dom.style(el, "height", height + "px");

@@ -37,7 +37,7 @@ public class TreeCell<T> extends IndexedCell<T> {
 
     /** How deep the item is and whether it is open, after either may have changed. */
     void shape() {
-        if (element != null && treeItem != null) Disclosure.shape(element, treeItem, treeView.tree.level(treeItem));
+        if (element() != null && treeItem != null) Disclosure.shape(element(), treeItem, treeView.tree.level(treeItem));
     }
 
     @Override

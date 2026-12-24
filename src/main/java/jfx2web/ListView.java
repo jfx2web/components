@@ -78,7 +78,7 @@ public class ListView<T> extends Control {
 
     @Override
     protected MutableElement_I<?> render() {
-        return ul(attr("tabindex", "0"), styleAttr("overflow:auto"), onkeydown(this::pressed), onscroll(() -> flow.scrolled()), new OnAttach("items", this::viewShown));
+        return ul(attr("tabindex", "0"), styleAttr("overflow:auto"), onkeydown(this::pressed), onscroll(() -> flow.scrolled()), Bind.element("items", this::viewShown));
     }
 
     /** HORIZONTAL lays the rows side by side. */
@@ -118,7 +118,7 @@ public class ListView<T> extends Control {
         if (box == null) return;
         if (empty != null) {
             empty.getChildren().clear();
-            Dom.remove(empty.element);
+            Dom.remove(empty.element());
         }
         empty = null;
         if (getPlaceholder() == null) return;
@@ -169,11 +169,11 @@ public class ListView<T> extends Control {
         var factory = cellFactory.get();
         var cell = factory == null ? new ListCell<T>() : factory.call(this);
         cell.listView = this;
-        cell.owner = this;
+        hold(cell);
         return cell;
     }
 
-    @Override List<? extends Node> inside() { return flow.cells; }
+    @Override protected List<? extends Node> inside() { return flow.cells; }
 
     private void mark(ListCell<T> cell) {
         cell.selected.set(selection.isSelected(cell.getIndex()));

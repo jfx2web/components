@@ -50,7 +50,7 @@ public class ContextMenu extends PopupControl {
     }
 
     public void show(Node anchor, Side side, double dx, double dy) {
-        open(anchor, true, el -> PopupDom.placeBy(el, anchor.element, side.name(), dx, dy, false));
+        open(anchor, true, el -> PopupDom.placeBy(el, anchor.element(), side.name(), dx, dy, false));
         focusMenu();
     }
 
@@ -70,7 +70,7 @@ public class ContextMenu extends PopupControl {
 
     private MenuRow focusedRow() {
         var at = PopupDom.focused();
-        for (var row : rows.values()) if (row.element != null && PopupDom.contains(row.element, at)) return row;
+        for (var row : rows.values()) if (row.element() != null && PopupDom.contains(row.element(), at)) return row;
         return null;
     }
 

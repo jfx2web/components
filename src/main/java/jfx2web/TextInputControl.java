@@ -18,8 +18,8 @@ public abstract class TextInputControl extends Control {
     }
 
     boolean isMultiline() { return false; }
-    @Override boolean ownWidth() { return true; }
-    @Override boolean ownHeight() { return isMultiline() || super.ownHeight(); }
+    @Override protected boolean ownWidth() { return true; }
+    @Override protected boolean ownHeight() { return isMultiline() || super.ownHeight(); }
 
     /** What the input or textarea holds after the user changed it. */
     void typed(String value) {
@@ -45,7 +45,7 @@ public abstract class TextInputControl extends Control {
     public final BooleanProperty editableProperty() {
         if (editable == null) {
             editable = new SimpleBooleanProperty(this, "editable", true);
-            editable.addListener((o, was, now) -> { if (element != null) Dom.flag(element, "readOnly", !now); });
+            editable.addListener((o, was, now) -> { if (element() != null) Dom.flag(element(), "readOnly", !now); });
             whenShown(el -> Dom.flag(el, "readOnly", !editable.get()));
         }
         return editable;
@@ -56,7 +56,7 @@ public abstract class TextInputControl extends Control {
     public final ObjectProperty<Font> fontProperty() {
         if (font == null) {
             font = new SimpleObjectProperty<>(this, "font", Font.getDefault());
-            font.addListener((o, was, now) -> { if (element != null) Dom.style(element, "font", now.css()); });
+            font.addListener((o, was, now) -> { if (element() != null) Dom.style(element(), "font", now.css()); });
             whenShown(el -> Dom.style(el, "font", font.get().css()));
         }
         return font;

@@ -19,7 +19,7 @@ final class CustomColorLink extends Node {
     @Override
     protected MutableElement_I<?> render() {
         return div(button(typeButton(), class_("custom-color-link"), text("Custom Color…"), onclick(this::choose)),
-            input(attr("type", "color"), attr("tabindex", "-1"), attr("aria-label", "custom colour"), new OnAttach("chooser", this::listen)));
+            input(attr("type", "color"), attr("tabindex", "-1"), attr("aria-label", "custom colour"), Bind.element("chooser", this::listen)));
     }
 
     private void choose() {

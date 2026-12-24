@@ -35,8 +35,11 @@ public abstract class Shape extends Graphic {
     /** The bounds of the geometry, without the stroke. */
     double[] measure(JSObject shape) { return Gfx.bounds(shape); }
 
-    @Override String clipPath(double originX, double originY) { return Clips.css(this, originX, originY); }
-    @Override void watchOutline(javafx.beans.InvalidationListener listener, boolean on) { Clips.watch(this, listener, on); }
+    @Override protected String clipPath(double originX, double originY) { return Clips.css(this, originX, originY); }
+    @Override protected void watchOutline(javafx.beans.InvalidationListener listener, boolean on) {
+        watch(listener, on);
+        Clips.watch(this, listener, on);
+    }
 
     private boolean painted() { return stroke.get() != null && strokeWidth.get() > 0; }
 
@@ -46,10 +49,10 @@ public abstract class Shape extends Graphic {
         return new double[] { b[0] - out, b[1] - out, b[2] + 2 * out, b[3] + 2 * out };
     }
 
-    @Override double[] box() { return widened(geometry(Gfx.svg(null, "svg"))); }
+    @Override protected double[] box() { return widened(geometry(Gfx.svg(null, "svg"))); }
 
     @Override
-    void draw() {
+    protected void draw() {
         Dom.clear(host);
         var svg = Gfx.svg(host, "svg");
         var shape = geometry(svg);

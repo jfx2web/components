@@ -22,7 +22,7 @@ final class ColorSquare extends Node {
     @Override
     protected MutableElement_I<?> render() {
         var web = ColorPicker.web(color);
-        return div(attr("tabindex", "-1"), attr("title", web), attr("aria-label", web), Pseudo.of("selected", selected), onclick(() -> palette.pick(color)),
+        return div(attr("tabindex", "-1"), attr("title", web), attr("aria-label", web), Bind.pseudoClass("selected", selected), onclick(() -> palette.pick(color)),
             div(class_("color-rect"), styleAttr("background-color:" + web)));
     }
 }

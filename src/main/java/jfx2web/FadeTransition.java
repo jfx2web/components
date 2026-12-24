@@ -16,7 +16,7 @@ public final class FadeTransition extends Transition {
     }
 
     @Override
-    void prepare(Node inherited) {
+    protected void prepare(Node inherited) {
         super.prepare(inherited);
         start = start(fromValue, target.getOpacity());
         end = end(start, toValue, byValue);

@@ -54,8 +54,8 @@ public class TreeTableRow<S> extends IndexedCell<S> {
     }
 
     void shape() {
-        if (element == null || treeItem == null) return;
-        Disclosure.shape(element, treeItem, treeTableView.tree.level(treeItem));
+        if (element() == null || treeItem == null) return;
+        Disclosure.shape(element(), treeItem, treeTableView.tree.level(treeItem));
         for (var cell : cells) cell.graphic(treeItem);
     }
 

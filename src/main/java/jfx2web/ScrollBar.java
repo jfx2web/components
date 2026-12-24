@@ -47,7 +47,7 @@ public class ScrollBar extends Control {
         return div(attr("tabindex", "0"), attr("role", "scrollbar"), Bind.attr("aria-valuenow", value),
             styleAttr("align-items:stretch;touch-action:none;user-select:none;min-width:15px;min-height:15px"),
             Bind.style("flex-direction", vertical.map(v -> v ? "column" : "row")),
-            Pseudo.of("horizontal", vertical.map(v -> !v)), Pseudo.of("vertical", vertical), new OnAttach("drag", this::listen), onkeydown(this::key),
+            Bind.pseudoClass("horizontal", vertical.map(v -> !v)), Bind.pseudoClass("vertical", vertical), Bind.element("drag", this::listen), onkeydown(this::key),
             button("decrement"), div(class_("before"), Bind.style("flex-grow", at), styleAttr("flex-basis:0")),
             div(class_("thumb"), Bind.style("flex-basis", length), styleAttr("flex-grow:0;flex-shrink:0")),
             div(class_("after"), Bind.style("flex-grow", rest), styleAttr("flex-basis:0")), button("increment"));

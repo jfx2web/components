@@ -21,7 +21,7 @@ public class DateCell extends Cell<LocalDate> {
 
     @Override
     protected MutableElement_I<?> render() {
-        return div(attr("tabindex", "-1"), Bind.attr("aria-selected", selected), Bind.attr("aria-disabled", disable), content(),
+        return div(attr("tabindex", "-1"), Bind.attr("aria-selected", selected), Bind.attr("aria-disabled", disableProperty()), content(),
             onclick(() -> { if (pick != null && !isDisable() && getItem() != null) pick.accept(getItem()); }));
     }
 }

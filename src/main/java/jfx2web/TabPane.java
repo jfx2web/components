@@ -47,7 +47,7 @@ public class TabPane extends Control {
             if (now != null) now.selected.set(true);
         });
         this.tabs.addListener((ListChangeListener<Tab>) c -> rebuild());
-        children.add(headerArea);
+        getChildren().add(headerArea);
         this.tabs.addAll(tabs);
     }
 
@@ -75,7 +75,7 @@ public class TabPane extends Control {
             areas.add(header.body);
         }
         sync(strip.getChildren(), strips);
-        sync(children, areas);
+        sync(getChildren(), areas);
         selection.itemsChanged();
     }
 
@@ -104,7 +104,7 @@ public class TabPane extends Control {
             })), childrenFragment());
     }
 
-    Binding on(Side at) { return Pseudo.of(at.name().toLowerCase(), side.map(s -> s == at)); }
+    Binding on(Side at) { return Bind.pseudoClass(at.name().toLowerCase(), side.map(s -> s == at)); }
 
     public final ObjectProperty<Side> sideProperty() { return side; }
     public final Side getSide() { return side.get(); }
@@ -121,4 +121,8 @@ public class TabPane extends Control {
     public final ObjectProperty<TabClosingPolicy> tabClosingPolicyProperty() { return tabClosingPolicy; }
     public final TabClosingPolicy getTabClosingPolicy() { return tabClosingPolicy.get(); }
     public final void setTabClosingPolicy(TabClosingPolicy value) { tabClosingPolicy.set(value); }
+
+    /** A tab's graphic belongs to this pane. */
+    void keep(Node graphic) { hold(graphic); }
+    void letGoOf(Node graphic) { letGo(graphic); }
 }

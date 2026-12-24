@@ -26,7 +26,7 @@ public class InnerShadow extends Effect {
     }
 
     @Override
-    String own() {
+    protected String own() {
         var f = svg.make(true);
         SvgFilter.primitive(f, "feFlood", "flood-color", getColor().css(), "result", "color");
         SvgFilter.primitive(f, "feComposite", "in", "color", "in2", "SourceAlpha", "operator", "out", "result", "outside");

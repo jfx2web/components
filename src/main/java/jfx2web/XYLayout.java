@@ -35,7 +35,7 @@ final class XYLayout {
         var lines = Draw.canvas(chart.under, width, height);
         PlotLines.draw(lines, chart, left, top, xWidth, yHeight);
         chart.placeLayer(left, top, xWidth + 1, yHeight + 1);
-        Dom.style(chart.layer.element, "overflow", "hidden");
+        Dom.style(chart.layer.element(), "overflow", "hidden");
         if (chart.getData() != null) chart.layoutPlotChildren();
         AxisView.draw(chart.over, xAxis, below ? Side.BOTTOM : Side.TOP, left, xTop, xWidth, xHeight);
         AxisView.draw(chart.over, yAxis, leftward ? Side.LEFT : Side.RIGHT, yLeft, top, yWidth, yHeight);

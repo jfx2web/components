@@ -16,7 +16,7 @@ final class ChartPath extends Path {
     }
 
     @Override
-    void draw() {
+    protected void draw() {
         Dom.clear(host);
         var svg = Gfx.svg(host, "svg");
         Gfx.set(svg, "width", 1);

@@ -41,7 +41,7 @@ public class ToggleButton extends ButtonBase implements Toggle {
 
     @Override
     protected MutableElement_I<?> render() {
-        return button(typeButton(), content(), onclick(this::fire), Pseudo.of("selected", selected), Bind.attr("aria-pressed", selected));
+        return button(typeButton(), content(), onclick(this::fire), Bind.pseudoClass("selected", selected), Bind.attr("aria-pressed", selected));
     }
 
     @Override

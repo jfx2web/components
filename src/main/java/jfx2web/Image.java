@@ -115,8 +115,8 @@ public class Image {
         return pixels;
     }
 
-    /** The element that can be drawn, with all writes in it. */
-    JSObject drawable() { return element; }
+    /** The img or canvas element with the picture as it is now, to draw it on a canvas of one's own. */
+    public JSObject drawable() { return element; }
 
     public final String getUrl() { return url; }
     public final ReadOnlyDoubleProperty widthProperty() { return width.getReadOnlyProperty(); }

@@ -44,9 +44,9 @@ public class Menu extends MenuItem {
 
     /** Opens the menu beside its row or button; does nothing while the menu is not shown anywhere. */
     public void show() {
-        if (anchor == null || anchor.element == null || isDisable() || items.isEmpty()) return;
+        if (anchor == null || anchor.element() == null || isDisable() || items.isEmpty()) return;
         var menu = popup();
-        menu.open(anchor, true, el -> PopupDom.placeBy(el, anchor.element, side.name(), 0, side == Side.RIGHT ? -4 : 0, false));
+        menu.open(anchor, true, el -> PopupDom.placeBy(el, anchor.element(), side.name(), 0, side == Side.RIGHT ? -4 : 0, false));
     }
 
     public void hide() { if (popup != null) popup.hide(); }

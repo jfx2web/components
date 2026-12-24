@@ -31,9 +31,9 @@ public class ScrollPane extends Control {
                 slot.set(child, "align-self", isFitToHeight() && child.fillsHeight() ? "stretch" : "start");
             });
         content.addListener((o, was, now) -> viewport.show(now));
-        fitToWidth.addListener((o, was, now) -> viewport.relayoutAll());
-        fitToHeight.addListener((o, was, now) -> viewport.relayoutAll());
-        children.add(viewport);
+        fitToWidth.addListener((o, was, now) -> viewport.relayout());
+        fitToHeight.addListener((o, was, now) -> viewport.relayout());
+        getChildren().add(viewport);
     }
 
     public ScrollPane(Node content) {

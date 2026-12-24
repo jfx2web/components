@@ -99,12 +99,12 @@ public class ComboBox<T> extends Control {
     }
 
     public void show() {
-        if (element == null || isDisable()) return;
+        if (element() == null || isDisable()) return;
         popup.open(this, true, el -> {
             var rows = Math.max(1, getVisibleRowCount());
-            var row = list.flow.cells.isEmpty() ? 0 : PopupDom.height(list.flow.cells.get(0).element);
+            var row = list.flow.cells.isEmpty() ? 0 : PopupDom.height(list.flow.cells.get(0).element());
             if (row > 0) list.setMaxHeight(row * rows + 2);
-            PopupDom.placeBy(el, element, "BOTTOM", 0, 0, true);
+            PopupDom.placeBy(el, element(), "BOTTOM", 0, 0, true);
             list.flow.resized();
             list.flow.reveal(list.getSelectionModel().getSelectedIndex());
         });
@@ -124,14 +124,14 @@ public class ComboBox<T> extends Control {
 
     @Override
     protected MutableElement_I<?> render() {
-        return div(Bind.attr("tabindex", editable.or(disable).map(x -> x ? "-1" : "0")), attr("role", "combobox"),
-            Pseudo.of("editable", editable), Pseudo.of("showing", popup.showingProperty()), Bind.attr("aria-expanded", popup.showingProperty()),
-            childrenFragment(), span(class_("arrow-button"), span(class_("arrow"))), new OnAttach("combo", this::listen));
+        return div(Bind.attr("tabindex", editable.or(disableProperty()).map(x -> x ? "-1" : "0")), attr("role", "combobox"),
+            Bind.pseudoClass("editable", editable), Bind.pseudoClass("showing", popup.showingProperty()), Bind.attr("aria-expanded", popup.showingProperty()),
+            childrenFragment(), span(class_("arrow-button"), span(class_("arrow"))), Bind.element("combo", this::listen));
     }
 
     private void listen(JSObject el) {
         PopupDom.listen(el, "click", e -> {
-            if (isDisable() || isEditable() && PopupDom.contains(editor.element, PopupDom.target(e))) return;
+            if (isDisable() || isEditable() && PopupDom.contains(editor.element(), PopupDom.target(e))) return;
             requestFocus();
             toggle();
         });

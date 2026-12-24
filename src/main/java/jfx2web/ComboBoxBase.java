@@ -44,9 +44,9 @@ public abstract class ComboBoxBase<T> extends Control {
     void shown() { }
 
     public void show() {
-        if (element == null || isDisable() || popup.isShowing()) return;
+        if (element() == null || isDisable() || popup.isShowing()) return;
         prepare();
-        popup.open(this, true, el -> PopupDom.placeBy(el, element, "BOTTOM", 0, 0, false));
+        popup.open(this, true, el -> PopupDom.placeBy(el, element(), "BOTTOM", 0, 0, false));
         shown();
     }
 

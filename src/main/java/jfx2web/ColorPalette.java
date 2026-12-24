@@ -82,7 +82,7 @@ final class ColorPalette extends Pane {
         var all = new ArrayList<ColorSquare>(squares);
         for (var node : custom.getChildren()) all.add((ColorSquare) node);
         var i = -1;
-        for (var n = 0; n < all.size(); n++) if (all.get(n).element != null && PopupDom.contains(all.get(n).element, at)) i = n;
+        for (var n = 0; n < all.size(); n++) if (all.get(n).element() != null && PopupDom.contains(all.get(n).element(), at)) i = n;
         if (i < 0) return false;
         var to = switch (key) {
             case "ArrowLeft" -> i - 1;

@@ -104,16 +104,16 @@ public class HTMLEditor extends Control {
     }
 
     private void run(String command, String value) {
-        if (area.element == null || isDisable()) return;
-        EditorDom.restore(area.element);
+        if (area.element() == null || isDisable()) return;
+        EditorDom.restore(area.element());
         EditorDom.exec(command, value);
         reflect();
     }
 
     private void paste() {
-        if (area.element == null || isDisable()) return;
-        EditorDom.restore(area.element);
-        EditorDom.paste(area.element);
+        if (area.element() == null || isDisable()) return;
+        EditorDom.restore(area.element());
+        EditorDom.paste(area.element());
     }
 
     /** The toggles and the format show what the selection has. */
@@ -133,7 +133,7 @@ public class HTMLEditor extends Control {
     /** Shows the body of this HTML; its scripts and event handlers are dropped. */
     public void setHtmlText(String htmlText) { area.load(htmlText == null ? "" : htmlText); }
 
-    @Override public void requestFocus() { if (area.element != null) EditorDom.restore(area.element); }
+    @Override public void requestFocus() { if (area.element() != null) EditorDom.restore(area.element()); }
 
     @Override
     protected MutableElement_I<?> render() { return div(childrenFragment()); }

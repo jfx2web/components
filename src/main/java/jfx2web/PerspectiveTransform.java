@@ -28,7 +28,7 @@ public class PerspectiveTransform extends Effect {
     }
 
     @Override
-    String own() {
+    protected String own() {
         return "\n\n\n" + getUlx() + "," + getUly() + "," + getUrx() + "," + getUry() + "," + getLrx() + "," + getLry() + "," + getLlx() + "," + getLly();
     }
 

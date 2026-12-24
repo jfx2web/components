@@ -22,17 +22,17 @@ final class MenuBarButton extends Labeled {
         getStyleClass().addAll("menu-button", "menu");
         text.bind(menu.text);
         graphic.bind(menu.graphic);
-        disable.bind(menu.disable);
-        managed.bind(menu.visible);
-        id.bind(menu.id);
+        disableProperty().bind(menu.disable);
+        managedProperty().bind(menu.visible);
+        idProperty().bind(menu.id);
         menu.anchor = this;
         menu.side = Side.BOTTOM;
     }
 
     @Override
     protected MutableElement_I<?> render() {
-        return button(typeButton(), attr("role", "menuitem"), Bind.attr("tabindex", tabStop.map(t -> t ? "0" : "-1")), Pseudo.of("showing", menu.showing),
-            span(class_("label"), content()), span(class_("arrow-button"), span(class_("arrow"))), new OnAttach("bar-button", this::listen));
+        return button(typeButton(), attr("role", "menuitem"), Bind.attr("tabindex", tabStop.map(t -> t ? "0" : "-1")), Bind.pseudoClass("showing", menu.showing),
+            span(class_("label"), content()), span(class_("arrow-button"), span(class_("arrow"))), Bind.element("bar-button", this::listen));
     }
 
     private void listen(JSObject el) {

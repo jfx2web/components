@@ -71,10 +71,10 @@ public abstract class NodeMore extends NodeLayout {
     }
 
     /** Its outline as a CSS clip-path for a node whose own coordinates begin at (originX, originY) of its element. */
-    String clipPath(double originX, double originY) { throw new UnsupportedOperationException("a clip is a shape here"); }
+    protected String clipPath(double originX, double originY) { throw new UnsupportedOperationException("a clip is a shape here"); }
 
     /** Tells the listener whenever that outline changes. */
-    void watchOutline(javafx.beans.InvalidationListener listener, boolean on) { }
+    protected void watchOutline(javafx.beans.InvalidationListener listener, boolean on) { }
 
     private void applyClip(JSObject el) { Dom.style(el, "clip-path", clip.get() == null ? null : clip.get().clipPath(self().originX(), self().originY())); }
 

@@ -24,7 +24,7 @@ public class ProgressBar extends ProgressIndicator {
 
     @Override
     protected MutableElement_I<?> render() {
-        return progressElement(new OnAttach("sweep", el -> Js.sheetOnce("jfx2web-progress-bar", SWEEP)), div(class_("track")),
+        return progressElement(Bind.element("sweep", el -> Theme.always("jfx2web-progress-bar", SWEEP)), div(class_("track")),
             div(class_("bar"), Bind.style("width", progress.map(p -> p.doubleValue() < 0 ? null : fraction() * 100 + "%"))));
     }
 }

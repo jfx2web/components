@@ -35,7 +35,7 @@ public final class RadialGradient extends Paint {
     private double focusX() { return centerX + radius * focusDistance * Math.cos(Math.toRadians(focusAngle)); }
     private double focusY() { return centerY + radius * focusDistance * Math.sin(Math.toRadians(focusAngle)); }
 
-    @Override String svg(JSObject svg) {
+    @Override public String svg(JSObject svg) {
         var g = Gradients.define(svg, "radialGradient", proportional, cycleMethod, stops);
         Gfx.set(g, "cx", centerX);
         Gfx.set(g, "cy", centerY);
@@ -45,9 +45,9 @@ public final class RadialGradient extends Paint {
         return Gradients.url(g);
     }
 
-    @Override Object canvas(JSObject context, double x, double y, double width, double height) {
+    @Override public Object canvas(JSObject context, double x, double y, double width, double height) {
         double w = proportional ? width : 1, h = proportional ? height : 1, left = proportional ? x : 0, top = proportional ? y : 0;
         var r = radius * (proportional ? Math.max(width, height) : 1);
-        return Gradients.canvas(Gfx.radial(context, left + focusX() * w, top + focusY() * h, left + centerX * w, top + centerY * h, r), stops);
+        return Gradients.canvas(Gradients.radial(context, left + focusX() * w, top + focusY() * h, left + centerX * w, top + centerY * h, r), stops);
     }
 }

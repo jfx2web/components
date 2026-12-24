@@ -31,7 +31,7 @@ public final class StrokeTransition extends Transition {
     }
 
     @Override
-    void prepare(Node inherited) {
+    protected void prepare(Node inherited) {
         painted = shape.get() != null ? shape.get() : inherited instanceof Shape s ? s : null;
         start = getFromValue() != null ? getFromValue() : painted != null && painted.getStroke() instanceof Color c ? c : null;
     }

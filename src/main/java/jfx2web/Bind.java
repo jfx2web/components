@@ -1,8 +1,12 @@
 package jfx2web;
 
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import javafx.beans.binding.Bindings;
 import javafx.beans.value.ObservableNumberValue;
 import javafx.beans.value.ObservableValue;
+import luvx.Ref_I;
+import org.teavm.jso.JSObject;
 
 /**
  * JavaFX bindings on luvml elements: {@code span(text(count.asString("Count: %d")))}, {@code button(disabled(count.greaterThan(9)), "+")}.
@@ -24,6 +28,29 @@ public final class Bind {
     public static Binding visible(ObservableValue<Boolean> value) {
         return new Binding("visible", value, (el, v) -> Dom.flag(el, "hidden", !Boolean.TRUE.equals(v)));
     }
+
+    /** A boolean property of the element itself, such as an input's {@code checked}. */
+    public static Binding flag(String property, ObservableValue<Boolean> value) {
+        return new Binding(property, value, (el, v) -> Dom.flag(el, property, Boolean.TRUE.equals(v)));
+    }
+
+    /**
+     * A pseudo-class of the component, on while the value is true: {@code pseudoClass("full", full)} is {@code .rating:full} in
+     * a style rule. On the element it is a word of an attribute, {@code data-fx="full"}, which plain CSS matches with
+     * {@code [data-fx~="full"]}.
+     */
+    public static Binding pseudoClass(String name, ObservableValue<Boolean> on) {
+        return new Binding("fx:" + name, on, (el, v) -> Dom.word(el, "data-fx", name, Boolean.TRUE.equals(v)));
+    }
+
+    /** Whatever the others do not cover: {@code write} runs with the element when it is made and on every change. The name is unique on its element. */
+    @SuppressWarnings("unchecked")
+    public static <T> Binding to(String name, ObservableValue<T> value, BiConsumer<JSObject, T> write) {
+        return new Binding(name, value, (el, v) -> write.accept(el, (T) v));
+    }
+
+    /** Hands over the live element it stands in, once it is made: {@code input(element("box", el -> box = el))}. For a node's outermost element there is {@link NodeBase#whenShown}. */
+    public static Ref_I<?> element(String name, Consumer<JSObject> action) { return new OnAttach(name, action); }
 
     /** Any attribute follows the value; null removes it. */
     public static Binding attr(String name, ObservableValue<?> value) {

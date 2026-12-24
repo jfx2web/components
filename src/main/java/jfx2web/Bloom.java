@@ -15,7 +15,7 @@ public class Bloom extends Effect {
     }
 
     @Override
-    String own() {
+    protected String own() {
         var f = svg.make(false);
         SvgFilter.primitive(f, "feColorMatrix", "in", "SourceGraphic", "type", "matrix",
             "values", "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.2125 0.7154 0.0721 0 " + -Math.max(0, Math.min(1, getThreshold())), "result", "over");

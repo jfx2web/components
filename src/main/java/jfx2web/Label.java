@@ -7,7 +7,7 @@ import luvx.mutable.MutableElement_I;
 
 /** A text: a span. */
 public class Label extends Labeled {
-    @Override boolean traversableByDefault() { return false; }
+    @Override protected boolean traversableByDefault() { return false; }
 
     public Label() { this(""); }
 

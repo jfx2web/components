@@ -30,7 +30,7 @@ public class ChoiceBox<T> extends Control {
         var options = frags();
         for (var i = 0; i < items.size(); i++) options.____(option(value(String.valueOf(i)), String.valueOf(items.get(i))));
         return select(options,
-            new Binding("selected", value, (el, v) -> Dom.value(el, String.valueOf(items.indexOf(v)))),
+            Bind.to("selected", value, (el, v) -> Dom.value(el, String.valueOf(items.indexOf(v)))),
             onchange(e -> value.set(items.get(Integer.parseInt(e.value())))));
     }
 

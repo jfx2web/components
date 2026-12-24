@@ -35,6 +35,8 @@ const check = async (what, got, want) => {
 const click = async id => { await clickAt(`document.getElementById('${id}')`); await sleep(200); };
 /** A screenshot, kept in the page as a canvas so that pixels can be read. */
 const look = async () => {
+  // a loaded machine may not have decoded the pictures yet
+  await send("Runtime.evaluate", { awaitPromise: true, expression: "Promise.all([...document.images].map(i => i.decode().catch(() => 0))).then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))" });
   const shot = await send("Page.captureScreenshot", { format: "png" });
   await send("Runtime.evaluate", { awaitPromise: true, expression: `new Promise(r => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; window.__shot = c.getContext('2d'); window.__shot.drawImage(i, 0, 0); r(); }; i.src = 'data:image/png;base64,${shot.result.data}'; })` });
 };

@@ -58,7 +58,7 @@ public abstract class ParentLayout extends Node {
     public final void setAutoSizeChildren(boolean value) { autoSize = value; requestLayout(); }
     public final boolean isAutoSizeChildren() { return autoSize; }
 
-    final void absolutely(Node child) {
+    final protected void absolutely(Node child) {
         var parent = (Parent) (Object) this;
         parent.set(child, "position", "absolute");
         parent.set(child, "left", child.getLayoutX() + child.originX() - groupX + "px");

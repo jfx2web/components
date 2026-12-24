@@ -9,7 +9,7 @@ public abstract class PathElement {
 
     final DoubleProperty number(String name, double initial) {
         var p = new SimpleDoubleProperty(this, name, initial);
-        p.addListener(o -> { if (owner != null) owner.redraw(); });
+        p.addListener(o -> { if (owner != null) owner.changed(); });
         return p;
     }
 

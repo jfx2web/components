@@ -16,7 +16,6 @@ final class Clips {
 
     static void watch(Node clip, InvalidationListener listener, boolean on) {
         if (!(clip instanceof Shape shape)) return;
-        shape.watch(listener, on);
         for (var p : new javafx.beans.Observable[] { shape.layoutXProperty(), shape.layoutYProperty(), shape.translateXProperty(), shape.translateYProperty(),
             shape.scaleXProperty(), shape.scaleYProperty(), shape.rotateProperty() })
             if (on) p.addListener(listener);

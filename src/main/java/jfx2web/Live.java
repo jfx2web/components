@@ -37,8 +37,8 @@ public final class Live {
         DomRenderer.render(parent, tree);
     }
 
-    /** The live element of a node added after the scene was shown. */
-    static JSObject create(Node node) {
+    /** The live element of a node, made now if the node was never shown, for a component that puts it into the page itself. A {@link Slot} does it by itself. */
+    public static JSObject create(Node node) {
         if (node.element != null) return node.element;
         var holder = HTMLDocument.current().createElement("div");
         DomRenderer.render(holder, node.fragment());

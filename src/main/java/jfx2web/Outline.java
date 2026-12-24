@@ -126,9 +126,7 @@ final class Outline {
     static Outline placed(Shape shape) {
         var o = new Outline();
         shape.outline(o);
-        var local = Matrix.IDENTITY;
-        var list = shape.transformsOrNone();
-        if (list != null) for (var transform : list) local = local.times(transform.matrix());
+        var local = shape.transformMatrix();
         var box = o.box();
         double cx = box[0] + box[2] / 2, cy = box[1] + box[3] / 2;
         var turned = Matrix.translate(cx, cy).times(Matrix.rotate(shape.getRotate())).times(new Matrix(shape.getScaleX(), 0, 0, shape.getScaleY(), 0, 0))

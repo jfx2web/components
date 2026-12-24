@@ -33,17 +33,17 @@ public abstract class LabeledLook extends Control {
     }
 
     private void look() {
-        if (element == null) return;
-        if (textFill != null && textFill.get() != null) Dom.style(element, "color", css(textFill.get()));
-        if (font != null) Dom.style(element, "font", font.get() == null ? null : font.get().css());
-        if (wrapText != null) Dom.style(element, "white-space", wrapText.get() ? "pre-wrap" : "pre");
-        if (wrapText != null) Dom.style(element, "overflow-wrap", wrapText.get() ? "anywhere" : null);
-        if (underline != null) Dom.style(element, "text-decoration", underline.get() ? "underline" : null);
-        if (textAlignment != null) Dom.style(element, "text-align", textAlignment.get().css);
+        if (element() == null) return;
+        if (textFill != null && textFill.get() != null) Dom.style(element(), "color", css(textFill.get()));
+        if (font != null) Dom.style(element(), "font", font.get() == null ? null : font.get().css());
+        if (wrapText != null) Dom.style(element(), "white-space", wrapText.get() ? "pre-wrap" : "pre");
+        if (wrapText != null) Dom.style(element(), "overflow-wrap", wrapText.get() ? "anywhere" : null);
+        if (underline != null) Dom.style(element(), "text-decoration", underline.get() ? "underline" : null);
+        if (textAlignment != null) Dom.style(element(), "text-align", textAlignment.get().css);
         if (textOverrun != null) {
             var cut = textOverrun.get() == OverrunStyle.ELLIPSIS ? "ellipsis" : "clip";
-            Dom.word(element, "data-fx", "overrun-" + cut, true);
-            Dom.word(element, "data-fx", "overrun-" + (cut.equals("clip") ? "ellipsis" : "clip"), false);
+            Dom.word(element(), "data-fx", "overrun-" + cut, true);
+            Dom.word(element(), "data-fx", "overrun-" + (cut.equals("clip") ? "ellipsis" : "clip"), false);
         }
         if (flex) arrange();
     }
@@ -62,12 +62,12 @@ public abstract class LabeledLook extends Control {
         var across = how == ContentDisplay.RIGHT && !at.horizontal.equals("center") ? (at.horizontal.equals("flex-start") ? "flex-end" : "flex-start") : at.horizontal;
         var down = how == ContentDisplay.BOTTOM && !at.vertical.equals("center") && !at.vertical.equals("baseline")
             ? (at.vertical.equals("flex-start") ? "flex-end" : "flex-start") : at.vertical;
-        Dom.style(element, "display", !isManaged() ? "none" : how == ContentDisplay.CENTER ? "inline-grid" : "inline-flex");
-        Dom.style(element, "flex-direction", direction);
-        Dom.style(element, "justify-content", stacked ? down : across);
-        Dom.style(element, "align-items", stacked ? across : down);
-        Dom.style(element, "gap", getGraphicTextGap() + "px");
-        for (var each : ContentDisplay.values()) Dom.word(element, "data-fx", "cd-" + each.name().toLowerCase().replace('_', '-'), how == each);
+        Dom.style(element(), "display", !isManaged() ? "none" : how == ContentDisplay.CENTER ? "inline-grid" : "inline-flex");
+        Dom.style(element(), "flex-direction", direction);
+        Dom.style(element(), "justify-content", stacked ? down : across);
+        Dom.style(element(), "align-items", stacked ? across : down);
+        Dom.style(element(), "gap", getGraphicTextGap() + "px");
+        for (var each : ContentDisplay.values()) Dom.word(element(), "data-fx", "cd-" + each.name().toLowerCase().replace('_', '-'), how == each);
     }
 
     private static String css(Paint paint) {

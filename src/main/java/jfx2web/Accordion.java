@@ -51,7 +51,7 @@ public class Accordion extends Control {
             pane.expanded.addListener(listener);
         }
         if (!panes.isEmpty()) panes.get(0).getStyleClass().add("first-titled-pane");
-        sync(children, panes);
+        sync(getChildren(), panes);
     }
 
     @Override protected boolean fillsWidth() { return true; }

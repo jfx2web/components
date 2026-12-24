@@ -16,7 +16,7 @@ public class MotionBlur extends Effect {
     }
 
     @Override
-    String own() {
+    protected String own() {
         var f = svg.make(true);
         var turn = Math.toRadians(getAngle());
         var total = 0.0;

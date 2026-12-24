@@ -7,7 +7,8 @@ public enum Pos {
     BOTTOM_LEFT("flex-end", "flex-start"), BOTTOM_CENTER("flex-end", "center"), BOTTOM_RIGHT("flex-end", "flex-end"),
     BASELINE_LEFT("baseline", "flex-start"), BASELINE_CENTER("baseline", "center"), BASELINE_RIGHT("baseline", "flex-end");
 
-    final String vertical, horizontal;
+    /** Each part as a CSS flex box says it: flex-start, center, flex-end, baseline. */
+    public final String vertical, horizontal;
 
     Pos(String vertical, String horizontal) {
         this.vertical = vertical;

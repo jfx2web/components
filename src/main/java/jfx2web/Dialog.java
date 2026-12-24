@@ -66,13 +66,12 @@ public class Dialog<R> {
 
     /** Shows the dialog and waits for it to close, while the page lives on. Needs {@link Waiting#allow} and a button or menu action. */
     public Optional<R> showAndWait() {
-        if (!Waiting.inThread)
+        if (!Waiting.possible())
             throw new IllegalStateException("showAndWait needs Waiting.allow() in main, and a button or menu action: or use show(result -> ...)");
         open(null);
-        // while this thread waits, other events are not in a thread
-        Waiting.inThread = false;
+        Waiting.begin();
         awaitClose();
-        Waiting.inThread = true;
+        Waiting.end();
         return Optional.ofNullable(result.get());
     }
 
@@ -84,7 +83,7 @@ public class Dialog<R> {
     public void close() {
         if (!showing.get()) return;
         OPEN.remove(this);
-        PopupDom.unmodal(stage.element);
+        PopupDom.unmodal(stage.element());
         showing.set(false);
         PopupDom.focus(returnTo);
         var then = answer;

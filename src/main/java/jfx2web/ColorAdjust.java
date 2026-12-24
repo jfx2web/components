@@ -20,7 +20,7 @@ public class ColorAdjust extends Effect {
     }
 
     @Override
-    String own() {
+    protected String own() {
         return filter("hue-rotate(" + getHue() * 180 + "deg) saturate(" + (1 + getSaturation()) + ") brightness(" + (1 + getBrightness()) + ") contrast("
             + (1 + getContrast()) + ")");
     }

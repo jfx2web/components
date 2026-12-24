@@ -115,7 +115,7 @@ final class DatePickerContent extends Pane {
 
     private DateCell focused() {
         var at = PopupDom.focused();
-        for (var day : days) if (day.element != null && PopupDom.contains(day.element, at)) return day;
+        for (var day : days) if (day.element() != null && PopupDom.contains(day.element(), at)) return day;
         return null;
     }
 

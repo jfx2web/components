@@ -21,6 +21,9 @@ public class Path extends Shape {
         this.elements.addAll(elements);
     }
 
+    /** One of its elements has other numbers now. */
+    void changed() { redraw(); }
+
     @Override
     void outline(Outline o) {
         for (var element : elements) element.into(o);

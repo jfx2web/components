@@ -68,7 +68,7 @@ public class Slider extends Control {
         var shown = Bindings.createStringBinding(() -> String.valueOf(getValue()), value, min, max);
         var fraction = Bindings.createObjectBinding(() -> getMax() > getMin() ? (getValue() - getMin()) / (getMax() - getMin()) : 0.0, value, min, max);
         return div(
-            input(typeRange(), class_("fx-native"), step("any"), Bind.disabled(disable), new OnAttach("range", this::shown),
+            input(typeRange(), class_("fx-native"), step("any"), Bind.disabled(disableProperty()), Bind.element("range", this::shown),
                 Bind.attr("min", min), Bind.attr("max", max), Bind.value(shown),
                 Bind.attr("aria-orientation", orientation.map(o -> o.name().toLowerCase())),
                 Bind.style("writing-mode", vertical.map(v -> v ? "vertical-lr" : null)),
@@ -76,7 +76,7 @@ public class Slider extends Control {
                 oninput(e -> value.set(Double.parseDouble(e.value()))), onkeydown(this::key)),
             div(class_("track")), div(class_("thumb")),
             Bind.style("--fx-value", fraction),
-            Pseudo.of("horizontal", vertical.map(v -> !v)), Pseudo.of("vertical", vertical));
+            Bind.pseudoClass("horizontal", vertical.map(v -> !v)), Bind.pseudoClass("vertical", vertical));
     }
 
     private void key(DomEvent e) {
