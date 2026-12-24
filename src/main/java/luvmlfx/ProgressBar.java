@@ -8,6 +8,12 @@ import luvsfx.modena.ProgressBarCss;
 
 /** A progress display as a bar in a track. */
 public class ProgressBar extends ProgressIndicator {
+    /** JavaFX's skin, not modena, moves an indeterminate bar: 60 wide, from outside on the left to outside on the right and, mirrored, back. */
+    private static final String SWEEP = "@keyframes fx-sweep{0%{left:0;translate:-100% 0;scale:-1 1}50%{left:100%;translate:0 0;scale:-1 1}"
+        + "50.01%{left:100%;translate:0 0;scale:1 1}100%{left:0;translate:-100% 0;scale:1 1}}"
+        + ".progress-bar[data-fx~=indeterminate]{overflow:hidden}"
+        + ".progress-bar[data-fx~=indeterminate]>.bar{width:60px;animation:fx-sweep 4s linear infinite}";
+
     public ProgressBar() { this(INDETERMINATE_PROGRESS); }
 
     public ProgressBar(double progress) {
@@ -18,7 +24,7 @@ public class ProgressBar extends ProgressIndicator {
 
     @Override
     protected MutableElement_I<?> render() {
-        return progressElement(div(class_("track")),
+        return progressElement(new OnAttach("sweep", el -> Js.sheetOnce("luvmlfx-progress-bar", SWEEP)), div(class_("track")),
             div(class_("bar"), Bind.style("width", progress.map(p -> p.doubleValue() < 0 ? null : fraction() * 100 + "%"))));
     }
 }

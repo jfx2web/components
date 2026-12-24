@@ -19,6 +19,9 @@ public class ProgressIndicator extends Control {
     final DoubleProperty progress = new SimpleDoubleProperty(this, "progress");
     final ReadOnlyBooleanWrapper indeterminate = new ReadOnlyBooleanWrapper(this, "indeterminate");
 
+    /** JavaFX's skin turns the twelve segments one step at a time. */
+    private static final String SPIN = "@keyframes fx-spin{to{rotate:360deg}}.progress-indicator>.spinner{animation:fx-spin 1.2s steps(12) infinite}";
+
     public ProgressIndicator() { this(INDETERMINATE_PROGRESS); }
 
     public ProgressIndicator(double progress) {
@@ -37,7 +40,7 @@ public class ProgressIndicator extends Control {
             div(class_("determinate-indicator"), shown(indeterminate.not()),
                 div(class_("indicator")), div(class_("progress")), div(class_("tick"), shown(complete)),
                 span(class_("percentage"), Bind.text(progress.map(p -> p.doubleValue() >= 1 ? "Done" : (int) (fraction() * 100) + "%")))),
-            div(class_("spinner"), shown(indeterminate), segments));
+            div(class_("spinner"), shown(indeterminate), segments, new OnAttach("spin", el -> Js.sheetOnce("luvmlfx-progress-indicator", SPIN))));
     }
 
     /** The root both kinds share: the role, the pseudo-classes and the fraction as --fx-progress. */

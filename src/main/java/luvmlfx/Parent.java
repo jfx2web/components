@@ -13,6 +13,15 @@ public abstract class Parent extends Node {
     final ObservableList<Node> children = FXCollections.observableArrayList();
     private JSObject childBox;
 
+    Parent() {
+        children.addListener((ListChangeListener<Node>) c -> {
+            while (c.next()) {
+                for (var gone : c.getRemoved()) if (gone.owner == this) gone.owner = null;
+                for (var child : c.getAddedSubList()) child.owner = this;
+            }
+        });
+    }
+
     protected ObservableList<Node> getChildren() { return children; }
 
     /** The children as they are now, plus the binding that keeps the element's children in step with the list. */
