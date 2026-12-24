@@ -67,6 +67,13 @@ final class StageWindow {
     @JSBody(params = {"el", "on"}, script = "if (on) { if (el.requestFullscreen) el.requestFullscreen().catch(function () { document.dispatchEvent(new Event('fullscreenchange')); }); } else if (document.fullscreenElement) document.exitFullscreen();")
     static native void fullScreen(JSObject el, boolean on);
 
+    /** In full screen the scene has exactly the screen, and no title bar, as in JavaFX. */
+    @JSBody(params = {"box", "on"}, script = "var parts = [box.children[0], box.children[1], box.children[1].children[0]]; if (!!box.__before === on) return; "
+        + "if (!on) { parts.forEach(function (part, index) { if (part) part.style.cssText = box.__before[index]; }); box.__before = null; return; } "
+        + "box.__before = parts.map(function (part) { return part ? part.style.cssText : ''; }); parts[0].style.display = 'none'; "
+        + "parts[1].style.cssText += ';flex:1;min-height:0;overflow:hidden;grid-template:minmax(0,1fr) / minmax(0,1fr)'; if (parts[2]) parts[2].style.cssText += ';width:100%;height:100%;grid-template:minmax(0,1fr) / minmax(0,1fr)';")
+    static native void fill(JSObject box, boolean on);
+
     @JSBody(params = {"el", "fn"}, script = "document.addEventListener('fullscreenchange', function () { fn(); });")
     static native void onFullScreenChange(JSObject el, Action fn);
 

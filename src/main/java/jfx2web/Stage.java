@@ -83,7 +83,11 @@ public class Stage extends StageState {
             box = StageWindow.create(decorated(), style == StageStyle.TRANSPARENT, this::requestClose);
             StageWindow.resizable(box, isResizable() && decorated());
             var shown = box;
-            StageWindow.onFullScreenChange(box, () -> fullScreen.set(StageWindow.isFull(shown)));
+            StageWindow.onFullScreenChange(box, () -> {
+                var full = StageWindow.isFull(shown);
+                StageWindow.fill(shown, full);
+                fullScreen.set(full);
+            });
         }
         StageWindow.open(box, modality != Modality.NONE);
         if (scene.host == null) {
