@@ -23,6 +23,12 @@ public abstract class Graphic extends Node {
     /** Who else follows the geometry: a node this one clips. */
     private List<InvalidationListener> watchers;
 
+    @Override double originX() { return originX; }
+    @Override double originY() { return originY; }
+    @Override boolean drawsItself() { return true; }
+    @Override double measuredWidth() { return element == null ? 0 : spanX - originX; }
+    @Override double measuredHeight() { return element == null ? 0 : spanY - originY; }
+
     /** Draws the node into its host element and records its bounds. */
     abstract void draw();
 

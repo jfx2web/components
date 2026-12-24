@@ -8,6 +8,8 @@ public abstract class Control extends Region {
     private ObjectProperty<ContextMenu> contextMenu;
     private ObjectProperty<Tooltip> tooltip;
 
+    @Override boolean traversableByDefault() { return true; }
+
     /** Opened by a right click or the context menu key on this control. */
     public final ObjectProperty<ContextMenu> contextMenuProperty() {
         if (contextMenu == null) {

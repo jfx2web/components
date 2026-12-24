@@ -35,6 +35,9 @@ public abstract class Shape extends Graphic {
     /** The bounds of the geometry, without the stroke. */
     double[] measure(JSObject shape) { return Gfx.bounds(shape); }
 
+    @Override String clipPath(double originX, double originY) { return Clips.css(this, originX, originY); }
+    @Override void watchOutline(javafx.beans.InvalidationListener listener, boolean on) { Clips.watch(this, listener, on); }
+
     private boolean painted() { return stroke.get() != null && strokeWidth.get() > 0; }
 
     private double[] widened(JSObject shape) {

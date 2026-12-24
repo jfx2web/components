@@ -61,8 +61,8 @@ public abstract class NodeMore extends NodeLayout {
             clip = new SimpleObjectProperty<>(this, "clip");
             reclip = o -> { if (element != null) applyClip(element); };
             clip.addListener((o, was, now) -> {
-                if (was != null) Clips.watch(was, reclip, false);
-                if (now != null) Clips.watch(now, reclip, true);
+                if (was != null) was.watchOutline(reclip, false);
+                if (now != null) now.watchOutline(reclip, true);
                 reclip.invalidated(o);
             });
             whenShown(this::applyClip);
@@ -70,7 +70,13 @@ public abstract class NodeMore extends NodeLayout {
         return clip;
     }
 
-    private void applyClip(JSObject el) { Dom.style(el, "clip-path", clip.get() == null ? null : Clips.css(clip.get(), self().originX(), self().originY())); }
+    /** Its outline as a CSS clip-path for a node whose own coordinates begin at (originX, originY) of its element. */
+    String clipPath(double originX, double originY) { throw new UnsupportedOperationException("a clip is a shape here"); }
+
+    /** Tells the listener whenever that outline changes. */
+    void watchOutline(javafx.beans.InvalidationListener listener, boolean on) { }
+
+    private void applyClip(JSObject el) { Dom.style(el, "clip-path", clip.get() == null ? null : clip.get().clipPath(self().originX(), self().originY())); }
 
     public final Node getClip() { return clip == null ? null : clip.get(); }
     public final void setClip(Node value) { clipProperty().set(value); }

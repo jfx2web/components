@@ -7,7 +7,7 @@ import org.teavm.jso.JSObject;
 final class EmptyRows {
     private final boolean striped, ruled;
     private JSObject room;
-    private List<? extends TableColumnBase<?, ?>> columns = List.of();
+    private List<Integer> columns = List.of();
     private boolean open;
 
     EmptyRows(boolean striped, boolean ruled) {
@@ -34,7 +34,7 @@ final class EmptyRows {
     }
 
     /** The last column has no edge where the columns fill the view. */
-    void columns(List<? extends TableColumnBase<?, ?>> shown, boolean filled) {
+    void columns(List<Integer> shown, boolean filled) {
         columns = shown;
         open = !filled;
         if (room != null) draw();
@@ -42,6 +42,6 @@ final class EmptyRows {
 
     private void draw() {
         Dom.clear(room);
-        for (var i = 0; i < columns.size(); i++) RowDom.columnLine(room, columns.get(i).number, open || i < columns.size() - 1);
+        for (var i = 0; i < columns.size(); i++) RowDom.columnLine(room, columns.get(i), open || i < columns.size() - 1);
     }
 }

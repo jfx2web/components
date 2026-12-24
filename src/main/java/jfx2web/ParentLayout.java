@@ -64,7 +64,7 @@ public abstract class ParentLayout extends Node {
         parent.set(child, "left", child.getLayoutX() + child.originX() - groupX + "px");
         parent.set(child, "top", child.getLayoutY() + child.originY() - groupY + "px");
         // an absolute element in a narrow box would wrap its text; JavaFX gives a child its preferred width
-        if (!autoSize || child.sizedByJava || (Object) child instanceof Graphic) return;
+        if (!autoSize || child.sizedByJava || child.drawsItself()) return;
         if (!((Object) child instanceof Region r)) {
             // a group has set its own size
             if (!((Object) child instanceof Parent)) parent.set(child, "width", "max-content");

@@ -24,6 +24,8 @@ public class ProgressIndicator extends Control {
     /** JavaFX's skin turns the twelve segments one step at a time. */
     private static final String SPIN = "@keyframes fx-spin{to{rotate:360deg}}.progress-indicator>.spinner{animation:fx-spin 1.2s steps(12) infinite}";
 
+    @Override boolean traversableByDefault() { return false; }
+
     public ProgressIndicator() { this(INDETERMINATE_PROGRESS); }
 
     public ProgressIndicator(double progress) {

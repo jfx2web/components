@@ -158,7 +158,7 @@ public abstract class ColumnView<R, C extends TableColumnBase<R, ?>> extends Con
 
     /** The columns' edges go on below the last row. */
     private void edges() {
-        if (flow.emptyRows != null) flow.emptyRows.columns(leaves, columnResizePolicy.get() != UNCONSTRAINED_RESIZE_POLICY);
+        if (flow.emptyRows != null) flow.emptyRows.columns(leaves.stream().map(c -> c.number).toList(), columnResizePolicy.get() != UNCONSTRAINED_RESIZE_POLICY);
     }
 
     void headers() {
