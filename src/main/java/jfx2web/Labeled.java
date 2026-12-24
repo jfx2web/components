@@ -44,13 +44,25 @@ public abstract class Labeled extends LabeledLook {
         if (Dom.bound(slot, "graphic")) return;
         Dom.markBound(slot, "graphic");
         graphic.addListener((o, was, now) -> show(slot, now));
+        text.addListener((o, was, now) -> apart(slot));
     }
 
-    private static void show(JSObject slot, Node node) {
+    private void show(JSObject slot, Node node) {
         Dom.clear(slot);
-        Dom.style(slot, "display", node == null ? "none" : null);
-        if (node != null) Dom.append(slot, Live.create(node));
+        Dom.style(slot, "display", node == null ? "none" : "inline-block");
+        if (node == null) return;
+        Dom.style(slot, "vertical-align", "middle");
+        apart(slot);
+        Dom.append(slot, Live.create(node));
     }
+
+    /** JavaFX's gap of 4 between graphic and text; a flex box has its own. */
+    private void apart(JSObject slot) {
+        if (graphic.get() != null) Dom.style(slot, "margin-right", flex() || getText() == null || getText().isEmpty() ? null : "4px");
+    }
+
+    /** Whether the element is a flex box with a gap. */
+    boolean flex() { return flex; }
 
     public final StringProperty textProperty() { return text; }
     public final String getText() { return text.get(); }

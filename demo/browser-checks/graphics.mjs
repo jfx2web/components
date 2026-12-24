@@ -34,15 +34,17 @@ const check = async (what, got, want) => {
 const click = async id => { await clickAt(`document.getElementById('${id}')`); await sleep(120); };
 const all = (s, f) => ev(`[...document.querySelectorAll(${JSON.stringify(s)})].map(e => ${f})`);
 const attr = (s, a) => ev(`document.querySelector(${JSON.stringify(s)}).getAttribute(${JSON.stringify(a)})`);
+/** What a shape is painted with, whether an attribute or its style says so. */
+const drawn = (s, p) => ev(`getComputedStyle(document.querySelector(${JSON.stringify(s)}))[${JSON.stringify(p)}]`);
 const count = s => ev(`document.querySelectorAll(${JSON.stringify(s)}).length`);
 const pixel = (x, y) => ev(`(() => { const c = document.querySelector('#canvas canvas'), k = window.devicePixelRatio; return [...c.getContext('2d').getImageData(${x} * k, ${y} * k, 1, 1).data]; })()`);
 /** Where an element is inside the drawing pane. */
 const placed = s => ev(`(() => { const a = document.querySelector('#drawing').getBoundingClientRect(), b = document.querySelector(${JSON.stringify(s)}).getBoundingClientRect(); return [b.x - a.x, b.y - a.y, b.width, b.height].map(Math.round); })()`);
 
 await check("rectangle: placed by its own x and y, with rounded corners", async () => [await placed("#rect"), await attr("#rect rect", "rx")], [[10, 10, 60, 40], "6"]);
-await check("rectangle: a proportional linear gradient", async () => [await count("#rect linearGradient stop"), (await attr("#rect rect", "fill")).startsWith("url(#")], [2, true]);
+await check("rectangle: a proportional linear gradient", async () => [await count("#rect linearGradient stop"), (await drawn("#rect rect", "fill")).startsWith('url("#')], [2, true]);
 await check("circle: centre, radius and stroke", () => placed("#circle"), [89, 9, 42, 42]);
-await check("polyline: not filled, dashed", async () => [await attr("#zigzag polyline", "fill"), (await attr("#zigzag polyline", "stroke-dasharray")).trim().split(" ").map(Number)], ["none", [8, 4]]);
+await check("polyline: not filled, dashed", async () => [await drawn("#zigzag polyline", "fill"), (await attr("#zigzag polyline", "stroke-dasharray")).trim().split(" ").map(Number)], ["none", [8, 4]]);
 await check("every shape is inline svg", () => all("#drawing > .shape > svg > :first-child", "e.tagName"), ["rect", "circle", "polyline", "line", "ellipse", "path", "polygon", "path", "path", "text"]);
 await check("the path's elements", () => ev(`document.querySelector('#drawing > .path path').getAttribute('d').replace(/\\.0\\b/g, '').replace(/[0-9 ]+/g, ' ').trim()`), "M L Q C A");
 await check("a plain pane reaches its furthest child", () => ev(`document.querySelector('#drawing').getBoundingClientRect().height > 80`), true);
@@ -98,8 +100,8 @@ await ev(`document.querySelector('#line-chart').style.width = '500px'`); await s
 await check("a resized chart draws itself again", () => ev(`Math.round(document.querySelector('#line-chart .chart-plot-background').getBoundingClientRect().width) > 400`), true);
 
 await click("move");
-await check("shapes follow their properties", async () => [await placed("#circle"), (await placed("#rect"))[1], await attr("#circle circle", "fill"), (await attr("#zigzag polyline", "points")).includes("210.0 50.0")],
-  [[79, -1, 62, 62], 15, "#008080", true]);
+await check("shapes follow their properties", async () => [await placed("#circle"), (await placed("#rect"))[1], await drawn("#circle circle", "fill"), (await attr("#zigzag polyline", "points")).includes("210.0 50.0")],
+  [[79, -1, 62, 62], 15, "rgb(0, 128, 128)", true]);
 console.log("errors in the page: " + (errors.length ? errors.join("\n") : "none"));
 console.log(fails ? fails + " FAILED, " + passes + " passed" : "ALL PASSED (" + passes + ")");
 process.exit(0);

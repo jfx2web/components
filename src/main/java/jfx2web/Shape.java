@@ -50,7 +50,10 @@ public abstract class Shape extends Graphic {
         Dom.clear(host);
         var svg = Gfx.svg(host, "svg");
         var shape = geometry(svg);
-        Gfx.set(shape, "fill", fill.get() == null ? "none" : fill.get().svg(svg));
+        // a stylesheet's -fx-fill, -fx-stroke and -fx-stroke-width win over what Java set, as in JavaFX
+        var css = "fill:var(--fx-fill," + (fill.get() == null ? "none" : fill.get().svg(svg)) + ")";
+        if (!painted()) css += ";stroke:var(--fx-stroke,none);stroke-width:var(--fx-stroke-width," + strokeWidth.get() + "px)";
+        Gfx.css(shape, css);
         if (!smooth.get()) Gfx.set(svg, "shape-rendering", "crispEdges");
         var b = widened(shape);
         originX = b[0];
@@ -94,8 +97,8 @@ public abstract class Shape extends Graphic {
     }
 
     private void stroked(JSObject svg, JSObject shape, double times) {
-        Gfx.set(shape, "stroke", stroke.get().svg(svg));
-        Gfx.set(shape, "stroke-width", strokeWidth.get() * times);
+        Gfx.css(shape, "stroke:var(--fx-stroke," + stroke.get().svg(svg) + ");stroke-width:"
+            + (times == 1 ? "var(--fx-stroke-width," + strokeWidth.get() + "px)" : strokeWidth.get() * times + "px"));
         Gfx.set(shape, "stroke-linecap", strokeLineCap.get().css);
         Gfx.set(shape, "stroke-linejoin", strokeLineJoin.get().css);
         Gfx.set(shape, "stroke-miterlimit", strokeMiterLimit.get());

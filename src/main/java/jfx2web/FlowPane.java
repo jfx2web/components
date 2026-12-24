@@ -42,6 +42,9 @@ public class FlowPane extends Pane {
     public final double getPrefWrapLength() { return prefWrapLength == null ? 400 : prefWrapLength.get(); }
     public final void setPrefWrapLength(double value) { prefWrapLengthProperty().set(value); }
 
+    @Override boolean ownWidth() { return prefWrapLength != null && getOrientation() == Orientation.HORIZONTAL || super.ownWidth(); }
+    @Override boolean ownHeight() { return prefWrapLength != null && getOrientation() == Orientation.VERTICAL || super.ownHeight(); }
+
     private void wrapAt() {
         if (element == null) return;
         var across = getOrientation() == Orientation.HORIZONTAL;

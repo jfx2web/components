@@ -1,5 +1,5 @@
 // node ensemble/build.mjs [text]: one page, target/ensemble/web/ensemble.html, with every Ensemble sample that compiles
-// unchanged (or only those whose path contains the text). A sample that javac or TeaVM refuses is left out, and named
+// unchanged (or only those whose path matches the regular expression). A sample that javac or TeaVM refuses is left out, and named
 // in target/ensemble/left-out.txt. Heavy (javac, TeaVM): about one or two minutes for all.
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, rmSync, mkdirSync, cpSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -10,7 +10,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const src = process.env.ENSEMBLE_SRC || "D:/user/github-mirror/openjdk/jfx/apps/samples/Ensemble8/src/samples";
 const luvsfx = process.env.LUVSFX_SRC || resolve(root, "../luvsfx/src/main/java");
 const out = join(root, "target/ensemble"), gen = join(out, "gen/java"), web = join(out, "web"), samples = join(gen, "ensemble/samples");
-const only = process.argv[2] || "";
+const only = new RegExp(process.argv[2] || ""), wanted = path => only.test(path);
 const started = Date.now();
 const all = d => readdirSync(d).flatMap(n => { const p = d + "/" + n; return statSync(p).isDirectory() ? all(p) : [p.replaceAll("\\", "/")]; });
 const run = (cmd, args, options = {}) => spawnSync(cmd, args, { cwd: root, encoding: "utf8", maxBuffer: 1 << 28, shell: cmd === "mvn", ...options });
@@ -27,8 +27,8 @@ const base = samples.replaceAll("\\", "/");
 let paths = all(base).filter(f => f.endsWith("App.java")).map(f => dirname(f).replaceAll("\\", "/").slice(base.length + 1)).sort();
 const leftOut = new Map();
 const leave = (path, why) => { if (!leftOut.has(path)) leftOut.set(path, why); rmSync(join(samples, path), { recursive: true, force: true }); };
-for (const p of paths) if (only && !p.includes(only)) rmSync(join(samples, p), { recursive: true, force: true });
-paths = paths.filter(p => !only || p.includes(only));
+for (const p of paths) if (!wanted(p)) rmSync(join(samples, p), { recursive: true, force: true });
+paths = paths.filter(wanted);
 
 /** The registry: what a sample declares decides what is called on it. */
 function registry() {

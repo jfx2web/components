@@ -141,6 +141,15 @@
                         </configuration>
                     </execution>
                     <execution>
+                        <id>rules</id>
+                        <goals><goal>compile</goal></goals>
+                        <configuration>
+                            <mainClass>jfx2web.demo.RulesMain</mainClass>
+                            <entryPointName>rules</entryPointName>
+                            <targetFileName>rules.js</targetFileName>
+                        </configuration>
+                    </execution>
+                    <execution>
                         <id>base</id>
                         <goals><goal>compile</goal></goals>
                         <configuration>

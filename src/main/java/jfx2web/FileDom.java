@@ -41,10 +41,10 @@ final class FileDom {
     @JSBody(params = {"f"}, script = "return f.lastModified;")
     static native double modified(JSObject f);
 
-    @JSBody(params = {"f", "done", "failed"}, script = "f.text().then(function (t) { done(t); }, function (e) { failed(String(e)); });")
+    @JSBody(params = {"f", "done", "failed"}, script = "f.text().then(function (found) { done(found); }, function (failure) { failed(String(failure)); });")
     static native void text(JSObject f, TextRead done, TextRead failed);
 
-    @JSBody(params = {"f", "done", "failed"}, script = "f.arrayBuffer().then(function (b) { done(b); }, function (e) { failed(String(e)); });")
+    @JSBody(params = {"f", "done", "failed"}, script = "f.arrayBuffer().then(function (found) { done(found); }, function (failure) { failed(String(failure)); });")
     static native void buffer(JSObject f, BufferRead done, TextRead failed);
 
     @JSBody(params = {"t"}, script = "return new Blob([t], {type: 'text/plain;charset=utf-8'});")

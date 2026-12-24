@@ -107,9 +107,13 @@ public abstract class NodeLook extends NodeMore {
     }
 
     /** JavaFX CSS declarations or web CSS; see {@link FxStyle}. */
+    /** The style changed: for what a stylesheet cannot reach. */
+    void styled(String style) { }
+
     public final StringProperty styleProperty() {
         if (style == null) {
             style = new SimpleStringProperty(this, "style", "");
+            style.addListener((o, was, now) -> styled(now));
             mirror(style, "", (el, v) -> Js.inlineStyle(el, FxStyle.css(v)));
         }
         return style;

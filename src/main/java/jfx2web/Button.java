@@ -26,6 +26,8 @@ public class Button extends ButtonBase {
         setGraphic(graphic);
     }
 
+    @Override Pos standardAlignment() { return Pos.CENTER; }
+
     @Override
     protected MutableElement_I<?> render() {
         return button(typeButton(), content(), onclick(this::fire), Pseudo.of("default", defaultButton),

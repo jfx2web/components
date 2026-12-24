@@ -20,6 +20,7 @@ public class TableView<S> extends ColumnView<S, TableColumn<S, ?>> {
     final ObjectProperty<ObservableList<S>> items = new SimpleObjectProperty<>(this, "items", FXCollections.observableArrayList());
     final ObjectProperty<Callback<TableView<S>, TableRow<S>>> rowFactory = new SimpleObjectProperty<>(this, "rowFactory");
     final ListChangeListener<S> follower = this::itemsChanged;
+    private ObservableList<S> followed;
 
     public TableView() { this(FXCollections.observableArrayList()); }
 
@@ -28,19 +29,24 @@ public class TableView<S> extends ColumnView<S, TableColumn<S, ?>> {
         getStyleClass().add("table-view");
         Theme.needs("table-view", TableViewCss::rules);
         items.addListener(follower);
-        this.items.addListener((o, was, now) -> {
-            if (was != null) was.removeListener(follower);
-            now.addListener(follower);
+        followed = items;
+        // not a change listener: that one is silent when an empty list replaces an empty list, as they are equal
+        this.items.addListener(o -> {
+            if (followed == getItems()) return;
+            if (followed != null) followed.removeListener(follower);
+            followed = getItems();
+            if (followed != null) followed.addListener(follower);
             selection.clearSelection();
             sorting.apply();
             flow.rebuild();
             emptied();
         });
+        flow.emptyRows = new EmptyRows(true, true);
         rowFactory.addListener((o, was, now) -> flow.rebuild());
         emptied();
     }
 
-    @Override ObservableList<S> rowItems() { return items.get(); }
+    @Override ObservableList<S> rowItems() { return items.get() == null ? FXCollections.emptyObservableList() : items.get(); }
     @Override String role() { return "grid"; }
 
     @Override
@@ -58,7 +64,7 @@ public class TableView<S> extends ColumnView<S, TableColumn<S, ?>> {
     @Override
     void applySort(Comparator<S> comparator) {
         var list = getItems();
-        if (comparator != null && !(list instanceof TransformationList<?, ?>)) FXCollections.sort(list, comparator);
+        if (comparator != null && list != null && !(list instanceof TransformationList<?, ?>)) FXCollections.sort(list, comparator);
     }
 
     private void itemsChanged(ListChangeListener.Change<? extends S> c) {

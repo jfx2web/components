@@ -149,9 +149,23 @@ public class GridPane extends Pane {
         return count;
     }
 
+    /** Whether a child ends in this track: JavaFX gives the room of a spanning child to the last track it spans. */
+    private boolean ends(boolean across, int track) {
+        for (var c : children) if (across ? c.at.column + c.at.columnSpan - 1 == track : c.at.row + c.at.rowSpan - 1 == track) return true;
+        return false;
+    }
+
+    private double percents(boolean across) {
+        var sum = 0.0;
+        if (across && columns != null) for (var c : columns) sum += Math.max(0, c.getPercentWidth());
+        if (!across && rows != null) for (var r : rows) sum += Math.max(0, r.getPercentHeight());
+        return sum;
+    }
+
     private String tracks(boolean columns) {
         var count = count(columns);
         var tracks = new StringBuilder();
+        var whole = percents(columns) == 100;
         for (var i = 0; i < count; i++) {
             var grows = false;
             for (var c : children) {
@@ -159,7 +173,8 @@ public class GridPane extends Pane {
                 if ((columns ? c.at.column : c.at.row) == i && priority != null && priority != Priority.NEVER) grows = true;
             }
             var constrained = columns ? this.columns != null && i < this.columns.size() : rows != null && i < rows.size();
-            tracks.append(constrained ? columns ? this.columns.get(i).track() : rows.get(i).track() : grows ? "minmax(auto,1fr)" : "auto").append(' ');
+            tracks.append(constrained ? columns ? this.columns.get(i).track(whole) : rows.get(i).track(whole)
+                : grows ? "minmax(auto,1fr)" : ends(columns, i) ? "auto" : "0px").append(' ');
         }
         return count == 0 ? null : tracks.toString().trim();
     }

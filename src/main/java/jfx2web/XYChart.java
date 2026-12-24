@@ -23,6 +23,7 @@ public abstract class XYChart<X, Y> extends Chart {
     final BooleanProperty alternativeRowFillVisible = observed(new SimpleBooleanProperty(this, "alternativeRowFillVisible", true));
     final BooleanProperty alternativeColumnFillVisible = observed(new SimpleBooleanProperty(this, "alternativeColumnFillVisible", true));
     private final BitSet colors = new BitSet(8);
+    private ObservableList<Series<X, Y>> shown;
     private final ListChangeListener<Series<X, Y>> follow = c -> {
         while (c.next()) {
             for (var gone : c.getRemoved()) leave(gone);
@@ -41,7 +42,12 @@ public abstract class XYChart<X, Y> extends Chart {
         if (yAxis.getSide() == null) yAxis.side.set(Side.LEFT);
         getStyleClass().add("xy-chart");
         Theme.needs("chart-plot", ChartPlotCss::rules);
-        data.addListener((o, was, now) -> {
+        // not a change listener: that one is silent when an empty list replaces an empty list, as they are equal
+        data.addListener(o -> {
+            var was = shown;
+            var now = getData();
+            if (was == now) return;
+            shown = now;
             if (was != null) {
                 was.removeListener(follow);
                 was.forEach(this::leave);

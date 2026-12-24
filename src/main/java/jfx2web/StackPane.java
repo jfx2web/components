@@ -33,6 +33,8 @@ public class StackPane extends Pane {
     protected void place(Node child) {
         var pos = child.at.alignment != null ? child.at.alignment : alignment.get();
         set(child, "grid-area", "1 / 1");
+        // an effect or opacity lifts an element over its later neighbours unless each is a layer of its own
+        set(child, "z-index", "0");
         Cells.align(this, child, pos.horizontal, pos.vertical);
     }
 

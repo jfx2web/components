@@ -52,6 +52,8 @@ public abstract class Chart extends Control {
 
     @Override protected boolean fillsWidth() { return true; }
     @Override protected boolean fillsHeight() { return true; }
+    @Override boolean ownWidth() { return true; }
+    @Override boolean ownHeight() { return true; }
     @Override List<? extends Node> inside() { return List.of(layer); }
 
     List<LegendItem> legendItems() { return List.of(); }

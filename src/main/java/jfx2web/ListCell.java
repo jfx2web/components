@@ -17,7 +17,10 @@ public class ListCell<T> extends IndexedCell<T> {
     @Override
     protected void updateItem(T item, boolean empty) {
         super.updateItem(item, empty);
-        if (getClass() == ListCell.class) setText(empty || item == null ? "" : String.valueOf(item));
+        if (getClass() != ListCell.class) return;
+        var node = !empty && item instanceof Node n ? n : null;
+        setText(empty || item == null || node != null ? "" : String.valueOf(item));
+        if (getGraphic() != node) setGraphic(node);
     }
 
     @Override

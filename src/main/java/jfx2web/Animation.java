@@ -71,6 +71,11 @@ public abstract class Animation {
             frame(0, 0);
             return;
         }
+        if (d == Double.POSITIVE_INFINITY) {
+            // an endless animation among a transition's children: one cycle that never ends
+            if (from != to) frame(from, to);
+            return;
+        }
         var count = getCycleCount() == INDEFINITE ? Integer.MAX_VALUE : getCycleCount();
         if (to >= from) {
             for (var c = (int) (from / d); c < count && c * d < to; c++) part(c, Math.max(from - c * d, 0), Math.min(to - c * d, d), d);
@@ -145,7 +150,7 @@ public abstract class Animation {
         if (d <= 0) return;
         var c = Math.floor(position / d);
         if (c > 0 && position == c * d) c--;
-        var at = position - c * d;
+        var at = c == 0 ? position : position - c * d;
         if (isAutoReverse() && c % 2 == 1) at = d - at;
         enter(null);
         frame(at, at);

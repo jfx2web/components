@@ -11,7 +11,7 @@ final class PopupDom {
     static native void listen(JSObject el, String type, PopupListener f);
 
     /** Once: every press anywhere (before the pressed thing sees it), and with null a resize of the window. */
-    @JSBody(params = {"f"}, script = "document.addEventListener('pointerdown', function (e) { f(e.target); }, true); window.addEventListener('resize', function () { f(null); });")
+    @JSBody(params = {"f"}, script = "document.addEventListener('pointerdown', function (press) { f(press.target); }, true); window.addEventListener('resize', function () { f(null); });")
     static native void watch(PopupListener f);
 
     @JSBody(params = {"e"}, script = "return e.key;")

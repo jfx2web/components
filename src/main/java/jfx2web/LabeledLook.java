@@ -16,7 +16,8 @@ public abstract class LabeledLook extends Control {
     private ObjectProperty<Pos> alignment;
     private ObjectProperty<TextAlignment> textAlignment;
     private ObjectProperty<OverrunStyle> textOverrun;
-    private boolean flex, listening;
+    boolean flex;
+    private boolean listening;
 
     LabeledLook() {}
 
@@ -56,11 +57,12 @@ public abstract class LabeledLook extends Control {
             default -> "row";
         };
         var stacked = how == ContentDisplay.TOP || how == ContentDisplay.BOTTOM;
-        var at = alignment == null ? Pos.CENTER_LEFT : alignment.get();
+        // graphic and text on top of each other are centred on each other
+        var at = alignment != null ? alignment.get() : stacked ? Pos.CENTER : standardAlignment();
         var across = how == ContentDisplay.RIGHT && !at.horizontal.equals("center") ? (at.horizontal.equals("flex-start") ? "flex-end" : "flex-start") : at.horizontal;
         var down = how == ContentDisplay.BOTTOM && !at.vertical.equals("center") && !at.vertical.equals("baseline")
             ? (at.vertical.equals("flex-start") ? "flex-end" : "flex-start") : at.vertical;
-        Dom.style(element, "display", isManaged() ? "inline-flex" : "none");
+        Dom.style(element, "display", !isManaged() ? "none" : how == ContentDisplay.CENTER ? "inline-grid" : "inline-flex");
         Dom.style(element, "flex-direction", direction);
         Dom.style(element, "justify-content", stacked ? down : across);
         Dom.style(element, "align-items", stacked ? across : down);
@@ -142,10 +144,13 @@ public abstract class LabeledLook extends Control {
     public final ObjectProperty<Pos> alignmentProperty() {
         if (alignment == null) {
             flexing();
-            alignment = followed(new SimpleObjectProperty<>(this, "alignment", Pos.CENTER_LEFT));
+            alignment = followed(new SimpleObjectProperty<>(this, "alignment", standardAlignment()));
         }
         return alignment;
     }
-    public final Pos getAlignment() { return alignment == null ? Pos.CENTER_LEFT : alignment.get(); }
+    /** Where a control of this kind has its text until told otherwise. */
+    Pos standardAlignment() { return Pos.CENTER_LEFT; }
+
+    public final Pos getAlignment() { return alignment == null ? standardAlignment() : alignment.get(); }
     public final void setAlignment(Pos value) { alignmentProperty().set(value); }
 }

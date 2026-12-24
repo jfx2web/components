@@ -29,6 +29,9 @@ public abstract class Effect {
         css = Bindings.createStringBinding(() -> join(below.getValue(), own()), all);
     }
 
+    /** How far it reaches below a node of this height, which a group counts as part of the node (a reflection; the rim of a blur or shadow does not count here). */
+    double below(double height) { return 0; }
+
     /** This effect's four lines. */
     abstract String own();
 

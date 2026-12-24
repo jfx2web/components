@@ -17,6 +17,8 @@ public class Reflection extends Effect {
         setBottomOpacity(bottomOpacity);
     }
 
+    @Override double below(double height) { return getTopOffset() + height * getFraction(); }
+
     @Override
     String own() {
         // the mask is mirrored with the copy: the node's bottom is the reflection's top

@@ -46,7 +46,10 @@ public abstract class ColumnView<R, C extends TableColumnBase<R, ?>> extends Con
         selection.changed = flow::mark;
         selection.reveal = flow::reveal;
         fixedCellSize.addListener((o, was, now) -> flow.fixedCellSize(now.doubleValue()));
-        columnResizePolicy.addListener((o, was, now) -> layoutColumns());
+        columnResizePolicy.addListener((o, was, now) -> {
+            layoutColumns();
+            edges();
+        });
         var standard = new Label("No content in table");
         placeholder.addListener((o, was, now) -> empty.show(now == null ? standard : now));
         empty.show(standard);
@@ -150,6 +153,12 @@ public abstract class ColumnView<R, C extends TableColumnBase<R, ?>> extends Con
         }
         flow.rebuild();
         layoutColumns();
+        edges();
+    }
+
+    /** The columns' edges go on below the last row. */
+    private void edges() {
+        if (flow.emptyRows != null) flow.emptyRows.columns(leaves, columnResizePolicy.get() != UNCONSTRAINED_RESIZE_POLICY);
     }
 
     void headers() {

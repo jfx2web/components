@@ -4,8 +4,9 @@ package jfx2web;
 final class Track {
     private Track() {}
 
-    static String of(double min, double pref, double max, double percent, Priority grow) {
-        if (percent >= 0) return percent + "%";
+    /** Percentages that make up the whole are shares: they also hold in a grid whose size follows from its content, as in JavaFX. */
+    static String of(double min, double pref, double max, double percent, boolean whole, Priority grow) {
+        if (percent >= 0) return whole ? "minmax(0," + percent + "fr)" : percent + "%";
         var grows = grow == Priority.ALWAYS || grow == Priority.SOMETIMES;
         var low = min >= 0 ? min + "px" : min == Region.USE_PREF_SIZE && pref >= 0 ? pref + "px" : null;
         var high = max >= 0 && max < Double.MAX_VALUE ? max + "px" : max == Region.USE_PREF_SIZE && pref >= 0 ? pref + "px" : null;

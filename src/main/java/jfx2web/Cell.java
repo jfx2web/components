@@ -28,6 +28,8 @@ public abstract class Cell<T> extends Labeled {
         });
     }
 
+    @Override boolean flex() { return true; }
+
     protected void updateItem(T item, boolean empty) {
         this.item.set(item);
         this.empty.set(empty);

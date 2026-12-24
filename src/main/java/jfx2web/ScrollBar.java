@@ -69,16 +69,16 @@ public class ScrollBar extends Control {
         }, () -> fraction(), to -> setValue(getMin() + Math.max(0, Math.min(1, to)) * (getMax() - getMin())));
     }
 
-    @JSBody(params = {"bar", "pressed", "start", "moved"}, script = "bar.addEventListener('pointerdown', function (e) {"
-        + " var part = e.target.closest('.thumb, .before, .after, .decrement-button, .increment-button'); if (!part || bar.hasAttribute('disabled') || e.button) return;"
-        + " e.preventDefault(); bar.focus(); var name = part.classList[0];"
+    @JSBody(params = {"bar", "pressed", "start", "moved"}, script = "bar.addEventListener('pointerdown', function (down) {"
+        + " var part = down.target.closest('.thumb, .before, .after, .decrement-button, .increment-button'); if (!part || bar.hasAttribute('disabled') || down.button) return;"
+        + " down.preventDefault(); bar.focus(); var name = part.classList[0];"
         + " if (name !== 'thumb') { pressed(name); return; }"
-        + " var across = bar.getAttribute('data-fx').indexOf('horizontal') >= 0; var from = start(); var origin = across ? e.clientX : e.clientY;"
+        + " var across = bar.getAttribute('data-fx').indexOf('horizontal') >= 0; var from = start(); var origin = across ? down.clientX : down.clientY;"
         + " var box = bar.getBoundingClientRect(); var handle = part.getBoundingClientRect(); var ends = bar.firstElementChild.getBoundingClientRect();"
         + " var room = across ? box.width - 2 * ends.width - handle.width : box.height - 2 * ends.height - handle.height;"
-        + " function dragged(ev) { if (room > 0) moved(from + ((across ? ev.clientX : ev.clientY) - origin) / room); }"
+        + " function dragged(motion) { if (room > 0) moved(from + ((across ? motion.clientX : motion.clientY) - origin) / room); }"
         + " function released() { part.removeEventListener('pointermove', dragged); part.removeEventListener('pointerup', released); part.removeEventListener('pointercancel', released); }"
-        + " part.setPointerCapture(e.pointerId); part.addEventListener('pointermove', dragged); part.addEventListener('pointerup', released); part.addEventListener('pointercancel', released); });")
+        + " part.setPointerCapture(down.pointerId); part.addEventListener('pointermove', dragged); part.addEventListener('pointerup', released); part.addEventListener('pointercancel', released); });")
     private static native void press(JSObject bar, ScrollPart pressed, ScrollStart start, Fraction moved);
 
     private void key(DomEvent e) {

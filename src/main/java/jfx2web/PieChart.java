@@ -27,10 +27,17 @@ public class PieChart extends Chart {
 
     public PieChart() { this(FXCollections.observableList(new ArrayList<Data>())); }
 
+    private ObservableList<Data> shown;
+
     public PieChart(ObservableList<Data> slices) {
         getStyleClass().add("pie-chart");
         Theme.needs("pie-chart", PieChartCss::rules);
-        data.addListener((o, was, now) -> {
+        // not a change listener: that one is silent when an empty list replaces an empty list, as they are equal
+        data.addListener(o -> {
+            var was = shown;
+            var now = getData();
+            if (was == now) return;
+            shown = now;
             if (was != null) {
                 was.removeListener(follow);
                 was.forEach(this::leave);

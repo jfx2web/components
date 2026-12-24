@@ -31,6 +31,7 @@ public class TreeTableView<S> extends ColumnView<TreeItem<S>, TreeTableColumn<S,
             emptied();
         }, flow::mark);
         root.addListener((o, was, now) -> sorting.apply());
+        flow.emptyRows = new EmptyRows(false, false);
         treeColumn.addListener((o, was, now) -> flow.rebuild());
         rowFactory.addListener((o, was, now) -> flow.rebuild());
         emptied();

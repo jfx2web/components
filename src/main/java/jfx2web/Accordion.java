@@ -55,6 +55,7 @@ public class Accordion extends Control {
     }
 
     @Override protected boolean fillsWidth() { return true; }
+    @Override protected boolean fillsHeight() { return true; }
     @Override protected String naturalDisplay() { return "flex"; }
 
     @Override

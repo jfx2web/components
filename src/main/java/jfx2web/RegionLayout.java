@@ -64,8 +64,8 @@ public abstract class RegionLayout extends Parent {
         return set == Region.USE_COMPUTED_SIZE ? computeMaxHeight(width) : set == Region.USE_PREF_SIZE ? prefHeight(width) : set;
     }
 
-    protected double computeMaxWidth(double height) { return absolute || fillsWidth() ? Double.MAX_VALUE : prefWidth(height); }
-    protected double computeMaxHeight(double width) { return absolute || fillsHeight() ? Double.MAX_VALUE : prefHeight(width); }
+    protected double computeMaxWidth(double height) { return probing ? PROBE : absolute || fillsWidth() ? Double.MAX_VALUE : prefWidth(height); }
+    protected double computeMaxHeight(double width) { return probing ? PROBE : absolute || fillsHeight() ? Double.MAX_VALUE : prefHeight(width); }
 
     public final Insets getInsets() { return region().getPadding(); }
     public double snappedTopInset() { return Math.ceil(getInsets().getTop()); }

@@ -25,6 +25,10 @@ final class Gfx {
     @JSBody(params = {"el", "n", "v"}, script = "el.setAttribute(n, v);")
     static native void set(JSObject el, String n, double v);
 
+    /** Adds declarations to the element's own style. */
+    @JSBody(params = {"el", "css"}, script = "el.style.cssText += ';' + css;")
+    static native void css(JSObject el, String css);
+
     @JSBody(params = {"el", "n"}, script = "return el.getAttribute(n);")
     static native String get(JSObject el, String n);
 

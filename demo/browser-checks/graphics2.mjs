@@ -84,7 +84,7 @@ const h = (await text("origin-baseline"))[1];
 await check("text origin: top, centre, bottom and baseline place the line box", async () => [h >= 33 && h <= 36, (await text("origin-baseline"))[0], (await text("origin-top"))[0], Math.abs((await text("origin-center"))[0] - (200 - h / 2)) <= 1, Math.abs((await text("origin-bottom"))[0] - (200 - h)) <= 1], [true, 173, 200, true, true]);
 await check("wrapping width: several right-aligned, underlined lines", () => ev(`(() => { const t = [...document.querySelectorAll('#wrapped tspan')], r = t.map(e => Math.round(+e.getAttribute('x') + e.getComputedTextLength())); return [t.length >= 3, t.every(e => e.getComputedTextLength() <= 90), Math.max(...r) - Math.min(...r) <= 1, getComputedStyle(t[0].parentNode).textDecorationLine]; })()`), [true, true, true, "underline"]);
 await check("wrapped bounds are the wrapping width", async () => (await placed("wrapped"))[2], 90);
-await check("gradient fill on text: a paint server", () => ev(`document.querySelector('#gradient text').getAttribute('fill').startsWith('url(#')`), true);
+await check("gradient fill on text: a paint server", () => ev(`getComputedStyle(document.querySelector('#gradient text')).fill.startsWith('url("#')`), true);
 await check("a font by its full name", () => ev(`(() => { const s = getComputedStyle(document.querySelector('#named text')); return [s.fontFamily.startsWith('Arial'), s.fontWeight, s.fontStyle]; })()`), [true, "700", "italic"]);
 await check("bounds of a text never shown: logical and visual", () => ev(`(() => { const p = document.querySelector('#early').textContent.split(' '); return [+p[0] > 80, +p[1] >= 22 && +p[1] <= 23, p[2]]; })()`), [true, true, "true"]);
 

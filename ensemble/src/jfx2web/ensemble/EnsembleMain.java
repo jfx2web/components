@@ -7,7 +7,10 @@ import org.teavm.jso.JSBody;
 public final class EnsembleMain extends Application {
     private Sample shown;
 
-    public static void main(String[] args) { launch(EnsembleMain::new, args); }
+    public static void main(String[] args) {
+        Waiting.allow();
+        launch(EnsembleMain::new, args);
+    }
 
     @Override
     public void start(Stage stage) {

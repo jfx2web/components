@@ -42,6 +42,9 @@ public abstract class Node extends NodeStates implements NodeDragEvents {
     /** Whether an HBox stretches this node to its height (panes, text areas, lists). */
     protected boolean fillsHeight() { return false; }
 
+    /** Whether the element has a width of its own (a preferred one, an input's), which a stretching parent has to overrule. */
+    boolean ownWidth() { return false; }
+    boolean ownHeight() { return false; }
     /** The CSS display of the element while it is managed; null for the element's own. */
     protected String naturalDisplay() { return null; }
 

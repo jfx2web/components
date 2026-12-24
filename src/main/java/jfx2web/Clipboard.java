@@ -46,6 +46,6 @@ public class Clipboard {
 
     @JSBody(params = {"type", "done", "refused"}, script = "if (!navigator.clipboard) { refused('no clipboard'); return; } "
         + "navigator.clipboard.read().then(function (items) { var i = items.find(function (x) { return x.types.includes(type); }); "
-        + "if (!i) done(null); else i.getType(type).then(function (b) { return b.text(); }).then(done); }, function (e) { refused(String(e.message || e)); });")
+        + "if (!i) done(null); else i.getType(type).then(function (b) { return b.text(); }).then(done); }, function (failure) { refused(String(failure.message || failure)); });")
     private static native void read(String type, Text done, Text refused);
 }

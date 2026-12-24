@@ -27,7 +27,7 @@ public class RowConstraints {
     }
 
     /** As a track of a CSS grid. */
-    String track() { return Track.of(minHeight, prefHeight, maxHeight, percentHeight, vgrow); }
+    String track(boolean whole) { return Track.of(minHeight, prefHeight, maxHeight, percentHeight, whole, vgrow); }
 
     public final double getMinHeight() { return minHeight; }
     public final void setMinHeight(double v) { minHeight = v; changed.run(); }

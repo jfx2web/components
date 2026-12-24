@@ -35,11 +35,12 @@ public class ListView<T> extends Control {
     final ObjectProperty<EventHandler<ListEditEvent<T>>> onEditCommit = new SimpleObjectProperty<>(this, "onEditCommit",
         e -> e.getListView().getItems().set(e.getIndex(), e.getNewValue()));
     final ObjectProperty<EventHandler<ListEditEvent<T>>> onEditCancel = new SimpleObjectProperty<>(this, "onEditCancel");
+    private ObservableList<T> followed;
     private ListCell<T> edited;
     private Slot empty;
     private JSObject box;
-    final MultipleSelectionModel<T> selection = new MultipleSelectionModel<>(items::get);
-    final VirtualFlow<T, ListCell<T>> flow = new VirtualFlow<>(items::get, this::newCell, (cell, item) -> cell.updateItem(item, false), this::mark, "li");
+    final MultipleSelectionModel<T> selection = new MultipleSelectionModel<>(this::rows);
+    final VirtualFlow<T, ListCell<T>> flow = new VirtualFlow<>(this::rows, this::newCell, (cell, item) -> cell.updateItem(item, false), this::mark, "li");
     final ListChangeListener<T> follower = this::itemsChanged;
 
     private ObjectProperty<Orientation> orientation;
@@ -51,9 +52,12 @@ public class ListView<T> extends Control {
         getStyleClass().add("list-view");
         Theme.needs("list-view", ListViewCss::rules);
         items.addListener(follower);
-        this.items.addListener((o, was, now) -> {
-            if (was != null) was.removeListener(follower);
-            now.addListener(follower);
+        // not a change listener: that one is silent when an empty list replaces an empty list, as they are equal
+        this.items.addListener(o -> {
+            if (followed == getItems()) return;
+            if (followed != null) followed.removeListener(follower);
+            followed = getItems();
+            if (followed != null) followed.addListener(follower);
             selection.clearSelection();
             flow.rebuild();
             emptied();
@@ -61,9 +65,13 @@ public class ListView<T> extends Control {
         placeholder.addListener((o, was, now) -> showPlaceholder());
         selection.changed = flow::mark;
         selection.reveal = flow::reveal;
+        flow.emptyRows = new EmptyRows(true, false);
         cellFactory.addListener((o, was, now) -> flow.rebuild());
         fixedCellSize.addListener((o, was, now) -> flow.fixedCellSize(now.doubleValue()));
     }
+
+    /** The items; none while they are null, as when bound to a value still to come. */
+    private ObservableList<T> rows() { return items.get() == null ? FXCollections.emptyObservableList() : items.get(); }
 
     @Override protected boolean fillsWidth() { return true; }
     @Override protected boolean fillsHeight() { return true; }
@@ -120,7 +128,7 @@ public class ListView<T> extends Control {
         emptied();
     }
 
-    private void emptied() { if (empty != null) empty.setManaged(getItems().isEmpty()); }
+    private void emptied() { if (empty != null) empty.setManaged(rows().isEmpty()); }
 
     private void pressed(DomEvent e) {
         if (isEditable() && (e.key().equals("Enter") || e.key().equals("F2"))) {
@@ -130,7 +138,7 @@ public class ListView<T> extends Control {
                 return;
             }
         }
-        RowInput.key(selection, getItems().size(), flow.page(), flow.across, e);
+        RowInput.key(selection, rows().size(), flow.page(), flow.across, e);
     }
 
     /** Only one cell is edited at a time. */

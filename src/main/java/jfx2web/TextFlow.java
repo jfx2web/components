@@ -18,7 +18,7 @@ public class TextFlow extends Pane {
     @Override
     protected void place(Node child) {
         if (child instanceof Text text && text.host != null) text.draw();
-        set(child, "display", "inline");
+        set(child, "display", child instanceof Text ? "inline" : "inline-block");
         set(child, "vertical-align", "baseline");
     }
 

@@ -10,7 +10,7 @@ final class CellDom {
     /** A text field in a cell keeps its clicks and keys from the row and view; Esc and the loss of focus are reported. */
     @JSBody(params = {"el", "escape", "lost"}, script = "el.addEventListener('click', function (e) { e.stopPropagation(); }); "
         + "el.addEventListener('dblclick', function (e) { e.stopPropagation(); }); "
-        + "el.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') e.preventDefault(); if (e.key === 'Escape') { e.preventDefault(); escape(); } }); "
+        + "el.addEventListener('keydown', function (typed) { typed.stopPropagation(); if (typed.key === 'Enter') typed.preventDefault(); if (typed.key === 'Escape') { typed.preventDefault(); escape(); } }); "
         + "el.addEventListener('blur', function () { setTimeout(lost, 0); });")
     static native void editor(JSObject el, Tick escape, Tick lost);
 

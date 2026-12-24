@@ -19,7 +19,12 @@ public abstract class ParentLayout extends Node {
     boolean absolute;
     /** Where a group's bounds begin. */
     private double groupX, groupY, groupWidth, groupHeight;
-    private boolean requested, laying, probing, autoSize = true;
+    /** A subclass's computeMaxWidth and computeMaxHeight, where it has them. */
+    double limitWidth = Double.MAX_VALUE, limitHeight = Double.MAX_VALUE;
+    boolean probing;
+    /** Its size is what computePrefWidth and computePrefHeight say. */
+    boolean computedWidth, computedHeight;
+    private boolean requested, laying, autoSize = true;
 
     ParentLayout() { }
 
@@ -59,8 +64,15 @@ public abstract class ParentLayout extends Node {
         parent.set(child, "left", child.getLayoutX() + child.originX() - groupX + "px");
         parent.set(child, "top", child.getLayoutY() + child.originY() - groupY + "px");
         // an absolute element in a narrow box would wrap its text; JavaFX gives a child its preferred width
-        if (autoSize && !child.sizedByJava && !((Object) child instanceof Graphic)
-            && !((Object) child instanceof Region r && r.getPrefWidth() != Region.USE_COMPUTED_SIZE)) parent.set(child, "width", "max-content");
+        if (!autoSize || child.sizedByJava || (Object) child instanceof Graphic) return;
+        if (!((Object) child instanceof Region r)) {
+            // a group has set its own size
+            if (!((Object) child instanceof Parent)) parent.set(child, "width", "max-content");
+            return;
+        }
+        if (r.getPrefWidth() == Region.USE_COMPUTED_SIZE) parent.set(child, "width", "max-content");
+        // "100%" would be of this box, which may have no size of its own
+        if (r.getMaxWidth() == Region.USE_COMPUTED_SIZE) parent.set(child, "max-width", "none");
     }
 
     /** The union of the visible children's bounds, translations, scales and rotations included. */
@@ -70,11 +82,24 @@ public abstract class ParentLayout extends Node {
             if (child.element == null || !child.isVisible() || !child.isManaged()) continue;
             double w = child.measuredWidth(), h = child.measuredHeight();
             var turn = Math.toRadians(child.getRotate());
+            double ox = child.originX(), oy = child.originY();
+            if (child.getClip() != null) {
+                // only what the clip leaves counts
+                var clip = child.getClip();
+                var cut = clip.getLayoutBounds();
+                double cx = clip.getLayoutX() + clip.getTranslateX() + cut.getMinX(), cy = clip.getLayoutY() + clip.getTranslateY() + cut.getMinY();
+                double x1 = Math.min(ox + w, cx + cut.getWidth()), y1 = Math.min(oy + h, cy + cut.getHeight());
+                ox = Math.max(ox, cx);
+                oy = Math.max(oy, cy);
+                w = Math.max(0, x1 - ox);
+                h = Math.max(0, y1 - oy);
+            }
+            if (child.getEffect() != null) h += child.getEffect().below(h);
             double sw = w * Math.abs(child.getScaleX()), sh = h * Math.abs(child.getScaleY());
             var wide = sw * Math.abs(Math.cos(turn)) + sh * Math.abs(Math.sin(turn));
             var high = sw * Math.abs(Math.sin(turn)) + sh * Math.abs(Math.cos(turn));
-            var x = child.getLayoutX() + child.originX() + child.getTranslateX() + (w - wide) / 2;
-            var y = child.getLayoutY() + child.originY() + child.getTranslateY() + (h - high) / 2;
+            var x = child.getLayoutX() + ox + child.getTranslateX() + (w - wide) / 2;
+            var y = child.getLayoutY() + oy + child.getTranslateY() + (h - high) / 2;
             left = Math.min(left, x);
             top = Math.min(top, y);
             right = Math.max(right, x + wide);
@@ -108,14 +133,17 @@ public abstract class ParentLayout extends Node {
     private void reach() {
         double width = 0, height = 0;
         for (var child : boxChildren()) {
-            if (child.element == null || !child.placed.contains("position") || !child.isManaged()) continue;
+            if (child.element == null || !child.placed.contains("position") || !child.isManaged() || child.sizedByJava) continue;
             width = Math.max(width, child.getLayoutX() + child.originX() + child.measuredWidth());
             height = Math.max(height, child.getLayoutY() + child.originY() + child.measuredHeight());
         }
         if (!((Object) this instanceof Region r)) return;
-        if (width > 0 && r.getMinWidth() == Region.USE_COMPUTED_SIZE && !sizedByJava) Dom.style(element, "min-width", width + "px");
-        if (height > 0 && r.getMinHeight() == Region.USE_COMPUTED_SIZE && !sizedByJava) Dom.style(element, "min-height", height + "px");
+        if (width > 0 && open(r.getMinWidth(), r.getPrefWidth()) && !sizedByJava) Dom.style(element, "min-width", width + "px");
+        if (height > 0 && open(r.getMinHeight(), r.getPrefHeight()) && !sizedByJava) Dom.style(element, "min-height", height + "px");
     }
+
+    /** Whether the content decides: no preferred size, and no least size but the preferred one. */
+    private static boolean open(double min, double pref) { return pref == Region.USE_COMPUTED_SIZE && (min == Region.USE_COMPUTED_SIZE || min == Region.USE_PREF_SIZE); }
 
     /** A subclass's computePrefWidth and computePrefHeight, where it has them, give the element its size. */
     private void computedSize(Region region) {
@@ -123,9 +151,26 @@ public abstract class ParentLayout extends Node {
         probing = true;
         var width = computePrefWidth(-1);
         var height = computePrefHeight(-1);
+        var most = region.computeMaxWidth(-1);
+        var highest = region.computeMaxHeight(-1);
         probing = false;
+        if (most != PROBE) most = region.computeMaxWidth(-1);
+        if (highest != PROBE) highest = region.computeMaxHeight(-1);
+        limits(most == PROBE || most < 0 ? Double.MAX_VALUE : most, highest == PROBE || highest < 0 ? Double.MAX_VALUE : highest);
+        if (width != PROBE != computedWidth || height != PROBE != computedHeight) {
+            computedWidth = width != PROBE;
+            computedHeight = height != PROBE;
+            constrained();
+        }
         if (width != PROBE && region.getPrefWidth() == Region.USE_COMPUTED_SIZE) Dom.style(element, "width", computePrefWidth(-1) + "px");
         if (height != PROBE && region.getPrefHeight() == Region.USE_COMPUTED_SIZE) Dom.style(element, "height", computePrefHeight(-1) + "px");
+    }
+
+    private void limits(double width, double height) {
+        if (width == limitWidth && height == limitHeight) return;
+        limitWidth = width;
+        limitHeight = height;
+        constrained();
     }
 
     protected double computePrefWidth(double height) { return probing ? PROBE : contentWidth(); }

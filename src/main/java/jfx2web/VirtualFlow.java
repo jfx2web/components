@@ -29,6 +29,8 @@ final class VirtualFlow<E, C extends IndexedCell<?>> {
     private JSObject box, before, after;
     private double measured, fixed, viewport, top;
     private int from;
+    /** Draws JavaFX's empty rows below the last one; made when asked for. */
+    EmptyRows emptyRows;
     /** Rows side by side: then every row is in the page. */
     boolean across;
 
@@ -147,6 +149,7 @@ final class VirtualFlow<E, C extends IndexedCell<?>> {
         }
         if (windowed) RowDom.place(box, after, lead + cells.size());
         else Dom.remove(after);
+        if (emptyRows != null) emptyRows.show(box, across ? 0 : rowHeight(), n, lead + cells.size() + (windowed ? 1 : 0));
         Dom.style(box, "overflow-anchor", windowed ? "none" : null);
     }
 

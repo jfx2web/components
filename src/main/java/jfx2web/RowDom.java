@@ -12,6 +12,20 @@ final class RowDom {
         + "e.style.cssText = 'display:block;margin:0;padding:0;border:0;list-style:none'; return e;")
     static native JSObject spacer(String tag);
 
+    /** The room below the last row, behind nothing and in nobody's way. */
+    @JSBody(params = {"box"}, script = "var made = document.createElement('div'); made.className = 'fx-empty-rows'; made.setAttribute('aria-hidden', 'true'); "
+        + "made.style.cssText = 'position:absolute;left:0;right:0;bottom:0;display:flex;pointer-events:none'; if (getComputedStyle(box).position === 'static') box.style.position = 'relative'; box.__fxPad = parseFloat(getComputedStyle(box).paddingTop) || 0; return made;")
+    static native JSObject emptyRows(JSObject box);
+
+    /** From the box's top, below its padding. */
+    @JSBody(params = {"box", "room", "below"}, script = "room.style.top = (below + box.__fxPad) + 'px';")
+    static native void emptyFrom(JSObject box, JSObject room, double below);
+
+    /** A column's edge in the room below the rows. */
+    @JSBody(params = {"into", "number", "line"}, script = "var made = document.createElement('div'); made.style.cssText = 'box-sizing:border-box;flex:0 0 auto;width:var(--fx-column-' + number + ')' "
+        + "+ (line ? ';border-right:1px solid var(--fx-table-cell-border-color)' : ''); into.appendChild(made);")
+    static native void columnLine(JSObject into, int number, boolean line);
+
     /** Puts the child at this place, touching nothing when it is there already (a move would drop the focus inside it). */
     @JSBody(params = {"parent", "child", "i"}, script = "var at = parent.children[i] || null; if (at !== child) parent.insertBefore(child, at);")
     static native void place(JSObject parent, JSObject child, int i);

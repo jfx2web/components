@@ -3,14 +3,16 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { join, dirname, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { serve } from "./serve.mjs";
 import { openPage } from "../demo/browser-checks/open.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), ".."), out = join(root, "target/ensemble"), shots = join(out, "shots");
 const port = +(process.env.PORT || 9341), started = Date.now(), sleep = ms => new Promise(r => setTimeout(r, ms));
 const lines = f => existsSync(join(out, f)) ? readFileSync(join(out, f), "utf8").split("\n").filter(Boolean) : [];
-const paths = lines("built.txt").filter(p => p.includes(process.argv[2] || ""));
-rmSync(shots, { recursive: true, force: true });
+const paths = lines("built.txt").filter(p => new RegExp(process.argv[2] || "").test(p));
+const web = await serve(join(out, "web"));
+if (!process.argv[2]) rmSync(shots, { recursive: true, force: true });
 mkdirSync(shots, { recursive: true });
 const chrome = spawn(process.env.CHROME || "C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", `--user-data-dir=${join(out, "chrome")}`,
   `--remote-debugging-port=${port}`, "--no-first-run", "--disable-gpu", "--allow-file-access-from-files", "--autoplay-policy=no-user-gesture-required", "about:blank"], { stdio: "ignore" });
@@ -38,7 +40,7 @@ async function look(path) {
   await send("Runtime.enable");
   await send("Page.enable");
   await send("Emulation.setDeviceMetricsOverride", { width: 800, height: 600, deviceScaleFactor: 1, mobile: false });
-  await send("Page.navigate", { url: pathToFileURL(join(out, "web/ensemble.html")).href + "?sample=" + path });
+  await send("Page.navigate", { url: web + "/ensemble.html?sample=" + path });
   let state;
   for (let i = 0; i < 100; i++, await sleep(100)) {
     state = await ev(`document.body && (document.body.dataset.error || document.body.dataset.playing)`);

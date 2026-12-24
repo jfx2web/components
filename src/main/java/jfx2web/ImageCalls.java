@@ -17,11 +17,17 @@ final class ImageCalls {
     @JSBody(params = {"url", "ok", "failed"}, script = "var picture = new Image(); picture.onload = function () { ok(); }; picture.onerror = function () { failed(); }; picture.src = url; return picture;")
     static native JSObject load(String url, Done ok, Done failed);
 
-    /** The file's first bytes, one per character, read before returning; null on a file: page, another origin or a failure. */
+    /** The file's first bytes, enough for an image's header; null as for {@link #read}. */
+    static String head(String url) {
+        var all = read(url);
+        return all == null || all.length() < 200000 ? all : all.substring(0, 200000);
+    }
+
+    /** The file's bytes, one per character, read before returning; null on a file: page, another origin or a failure. */
     @JSBody(params = {"url"}, script = "if (location.protocol !== 'http:' && location.protocol !== 'https:' || url.indexOf('data:') === 0 || url.indexOf('blob:') === 0) return null; "
         + "try { var asked = new XMLHttpRequest(); asked.open('GET', url, false); asked.overrideMimeType('text/plain; charset=x-user-defined'); asked.send(); "
-        + "return asked.status === 200 ? asked.responseText.substring(0, 200000) : null; } catch (e) { return null; }")
-    static native String head(String url);
+        + "return asked.status === 200 ? asked.responseText : null; } catch (e) { return null; }")
+    static native String read(String url);
 
     @JSBody(params = {"bytes", "type"}, script = "return URL.createObjectURL(new Blob([bytes], {type: type}));")
     static native String blobUrl(@JSByRef byte[] bytes, String type);

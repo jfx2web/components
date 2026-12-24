@@ -27,7 +27,7 @@ public class ColumnConstraints {
     }
 
     /** As a track of a CSS grid. */
-    String track() { return Track.of(minWidth, prefWidth, maxWidth, percentWidth, hgrow); }
+    String track(boolean whole) { return Track.of(minWidth, prefWidth, maxWidth, percentWidth, whole, hgrow); }
 
     public final double getMinWidth() { return minWidth; }
     public final void setMinWidth(double v) { minWidth = v; changed.run(); }

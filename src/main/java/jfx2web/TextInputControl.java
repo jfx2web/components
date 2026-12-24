@@ -18,6 +18,8 @@ public abstract class TextInputControl extends Control {
     }
 
     boolean isMultiline() { return false; }
+    @Override boolean ownWidth() { return true; }
+    @Override boolean ownHeight() { return isMultiline() || super.ownHeight(); }
 
     /** What the input or textarea holds after the user changed it. */
     void typed(String value) {
