@@ -21,6 +21,7 @@ public class MenuItem {
     final ObjectProperty<EventHandler<ActionEvent>> onAction = new SimpleObjectProperty<>(this, "onAction");
     final ObservableList<String> styleClass = FXCollections.observableArrayList("menu-item");
     private Object userData;
+    ObjectProperty<KeyCombination> accelerator;
 
     public MenuItem() { this(""); }
 
@@ -33,8 +34,18 @@ public class MenuItem {
 
     public void fire() {
         var handler = onAction.get();
-        if (handler != null && !isDisable()) handler.handle(new ActionEvent(this, null));
+        if (handler != null && !isDisable()) Waiting.run(() -> handler.handle(new ActionEvent(this, null)));
     }
+
+    /** The keys that fire this item anywhere in the window, once the menu bar holding it is shown. */
+    public final ObjectProperty<KeyCombination> acceleratorProperty() {
+        if (accelerator == null) accelerator = new SimpleObjectProperty<>(this, "accelerator");
+        return accelerator;
+    }
+    public final KeyCombination getAccelerator() { return accelerator == null ? null : accelerator.get(); }
+    public final void setAccelerator(KeyCombination value) { acceleratorProperty().set(value); }
+    /** Accepted and without effect: underscores are shown as written. */
+    public final void setMnemonicParsing(boolean value) {}
 
     public final StringProperty idProperty() { return id; }
     public final String getId() { return id.get(); }

@@ -15,6 +15,7 @@ import luvsfx.modena.ChoiceBoxCss;
 public class ChoiceBox<T> extends Control {
     final ObservableList<T> items;
     final ObjectProperty<T> value = new SimpleObjectProperty<>(this, "value");
+    private SingleSelectionModel<T> selection;
 
     public ChoiceBox() { this(FXCollections.observableArrayList()); }
 
@@ -33,6 +34,10 @@ public class ChoiceBox<T> extends Control {
             onchange(e -> value.set(items.get(Integer.parseInt(e.value())))));
     }
 
+    public final SingleSelectionModel<T> getSelectionModel() {
+        if (selection == null) selection = SingleSelectionModel.of(() -> items, value);
+        return selection;
+    }
     public final ObservableList<T> getItems() { return items; }
     public final ObjectProperty<T> valueProperty() { return value; }
     public final T getValue() { return value.get(); }

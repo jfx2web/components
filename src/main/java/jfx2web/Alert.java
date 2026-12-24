@@ -2,6 +2,9 @@ package jfx2web;
 
 /** A dialog that says or asks one thing. Its result is the pressed {@link ButtonType}. */
 public class Alert extends Dialog<ButtonType> {
+    /** What an alert is about: it decides title, header, picture and buttons. */
+    public enum AlertType { NONE, INFORMATION, WARNING, CONFIRMATION, ERROR }
+
     public Alert(AlertType type) { this(type, ""); }
 
     public Alert(AlertType type, String contentText, ButtonType... buttons) {

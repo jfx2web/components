@@ -28,6 +28,28 @@ public class FlowPane extends Pane {
         getChildren().addAll(children);
     }
 
+    private DoubleProperty prefWrapLength;
+
+    /** Where the pane would like to wrap: its preferred width (height when vertical), if none is set. */
+    public final DoubleProperty prefWrapLengthProperty() {
+        if (prefWrapLength == null) {
+            prefWrapLength = new SimpleDoubleProperty(this, "prefWrapLength", 400);
+            prefWrapLength.addListener((o, was, now) -> wrapAt());
+            whenShown(el -> wrapAt());
+        }
+        return prefWrapLength;
+    }
+    public final double getPrefWrapLength() { return prefWrapLength == null ? 400 : prefWrapLength.get(); }
+    public final void setPrefWrapLength(double value) { prefWrapLengthProperty().set(value); }
+
+    private void wrapAt() {
+        if (element == null) return;
+        var across = getOrientation() == Orientation.HORIZONTAL;
+        if ((across ? getPrefWidth() : getPrefHeight()) != USE_COMPUTED_SIZE) return;
+        Dom.style(element, across ? "width" : "height", prefWrapLength.get() + "px");
+        Dom.style(element, across ? "max-width" : "max-height", "100%");
+    }
+
     public static void setMargin(Node child, Insets value) {
         child.at.margin = value;
         child.constrained();

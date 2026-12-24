@@ -11,6 +11,23 @@ import javafx.util.Callback;
  * (a click on the header) and how it is edited.
  */
 public class TableColumn<S, T> extends TableColumnBase<S, T> {
+    /** What a column's cellValueFactory is given; JavaFX's TableColumn.CellDataFeatures. */
+    public static final class CellDataFeatures<S, T> {
+        final TableView<S> tableView;
+        final TableColumn<S, T> tableColumn;
+        final S value;
+
+        CellDataFeatures(TableView<S> tableView, TableColumn<S, T> tableColumn, S value) {
+            this.tableView = tableView;
+            this.tableColumn = tableColumn;
+            this.value = value;
+        }
+
+        public S getValue() { return value; }
+        public TableColumn<S, T> getTableColumn() { return tableColumn; }
+        public TableView<S> getTableView() { return tableView; }
+    }
+
     final ObjectProperty<Callback<CellDataFeatures<S, T>, ObservableValue<T>>> cellValueFactory = new SimpleObjectProperty<>(this, "cellValueFactory");
     final ObjectProperty<Callback<TableColumn<S, T>, TableCell<S, T>>> cellFactory = new SimpleObjectProperty<>(this, "cellFactory");
 

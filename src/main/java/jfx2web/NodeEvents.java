@@ -7,7 +7,7 @@ import javafx.event.EventTarget;
 import javafx.event.EventType;
 
 /** JavaFX's event handling on a node or a scene. */
-public interface NodeEvents extends EventTarget {
+public interface NodeEvents extends GestureHandlers {
     /** Where the handlers are kept, made on first use. */
     Handlers handlers();
 

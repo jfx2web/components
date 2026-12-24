@@ -20,6 +20,9 @@ public class Tab {
     final ReadOnlyBooleanWrapper selected = new ReadOnlyBooleanWrapper(this, "selected");
     final ObjectProperty<EventHandler<Event>> onClosed = new SimpleObjectProperty<>(this, "onClosed");
 
+    final ObjectProperty<Node> graphic = new SimpleObjectProperty<>(this, "graphic");
+    private ObjectProperty<Tooltip> tooltip;
+
     public Tab() { this(""); }
 
     public Tab(String text) { this.text.set(text); }
@@ -32,6 +35,15 @@ public class Tab {
     public final StringProperty textProperty() { return text; }
     public final String getText() { return text.get(); }
     public final void setText(String value) { text.set(value); }
+    public final ObjectProperty<Node> graphicProperty() { return graphic; }
+    public final Node getGraphic() { return graphic.get(); }
+    public final void setGraphic(Node value) { graphic.set(value); }
+    public final ObjectProperty<Tooltip> tooltipProperty() {
+        if (tooltip == null) tooltip = new SimpleObjectProperty<>(this, "tooltip");
+        return tooltip;
+    }
+    public final Tooltip getTooltip() { return tooltip == null ? null : tooltip.get(); }
+    public final void setTooltip(Tooltip value) { tooltipProperty().set(value); }
     public final ObjectProperty<Node> contentProperty() { return content; }
     public final Node getContent() { return content.get(); }
     public final void setContent(Node value) { content.set(value); }

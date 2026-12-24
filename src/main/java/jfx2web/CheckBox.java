@@ -26,6 +26,11 @@ public class CheckBox extends ButtonBase {
         Theme.needs("check-box", CheckBoxCss::rules);
     }
 
+    public CheckBox(String text, Node graphic) {
+        this(text);
+        setGraphic(graphic);
+    }
+
     @Override
     protected MutableElement_I<?> render() {
         return label(input(typeCheckbox(), class_("fx-native"), Bind.disabled(disable), new OnAttach("box", el -> box = el),

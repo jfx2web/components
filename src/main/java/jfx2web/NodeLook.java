@@ -95,21 +95,13 @@ public abstract class NodeLook extends NodeBase {
         return p;
     }
 
-    /** Plain web CSS declarations ({@code "color: red; padding: 4px"}). JavaFX's -fx- properties are refused. */
+    /** JavaFX CSS declarations or web CSS; see {@link FxStyle}. */
     public final StringProperty styleProperty() {
         if (style == null) {
             style = new SimpleStringProperty(this, "style", "");
-            mirror(style, "", (el, v) -> Js.inlineStyle(el, checked(v)));
+            mirror(style, "", (el, v) -> Js.inlineStyle(el, FxStyle.css(v)));
         }
         return style;
-    }
-
-    private static String checked(String css) {
-        if (css == null) return "";
-        for (var declaration : css.split(";"))
-            if (declaration.strip().startsWith("-fx-"))
-                throw new IllegalArgumentException("setStyle takes web CSS here, not JavaFX CSS: " + declaration.strip());
-        return css;
     }
 
     public final ObjectProperty<Effect> effectProperty() {
@@ -155,7 +147,7 @@ public abstract class NodeLook extends NodeBase {
     public final void setLayoutY(double v) { layoutYProperty().set(v); }
     public void relocate(double x, double y) { setLayoutX(x); setLayoutY(y); }
     public final String getStyle() { return style == null ? "" : style.get(); }
-    public final void setStyle(String v) { styleProperty().set(checked(v)); }
+    public final void setStyle(String v) { styleProperty().set(v); }
     public final Effect getEffect() { return effect == null ? null : effect.get(); }
     public final void setEffect(Effect v) { effectProperty().set(v); }
     public final Cursor getCursor() { return cursor == null ? null : cursor.get(); }

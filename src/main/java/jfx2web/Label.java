@@ -15,6 +15,11 @@ public class Label extends Labeled {
         Theme.needs("label", LabelCss::rules);
     }
 
+    public Label(String text, Node graphic) {
+        this(text);
+        setGraphic(graphic);
+    }
+
     @Override
     protected MutableElement_I<?> render() { return span(content()); }
 }

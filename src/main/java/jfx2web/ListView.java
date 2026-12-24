@@ -42,6 +42,8 @@ public class ListView<T> extends Control {
     final VirtualFlow<T, ListCell<T>> flow = new VirtualFlow<>(items::get, this::newCell, (cell, item) -> cell.updateItem(item, false), this::mark, "li");
     final ListChangeListener<T> follower = this::itemsChanged;
 
+    private ObjectProperty<Orientation> orientation;
+
     public ListView() { this(FXCollections.observableArrayList()); }
 
     public ListView(ObservableList<T> items) {
@@ -71,8 +73,34 @@ public class ListView<T> extends Control {
         return ul(attr("tabindex", "0"), styleAttr("overflow:auto"), onkeydown(this::pressed), onscroll(() -> flow.scrolled()), new OnAttach("items", this::viewShown));
     }
 
+    /** HORIZONTAL lays the rows side by side. */
+    public final ObjectProperty<Orientation> orientationProperty() {
+        if (orientation == null) {
+            orientation = new SimpleObjectProperty<>(this, "orientation", Orientation.VERTICAL);
+            orientation.addListener((o, was, now) -> turn());
+        }
+        return orientation;
+    }
+    public final Orientation getOrientation() { return orientation == null ? Orientation.VERTICAL : orientation.get(); }
+    public final void setOrientation(Orientation value) { orientationProperty().set(value); }
+
+    private void turn() {
+        flow.across = getOrientation() == Orientation.HORIZONTAL;
+        if (box != null) lay(box);
+        flow.rebuild();
+    }
+
+    private void lay(JSObject el) {
+        Dom.style(el, "display", !isManaged() ? "none" : flow.across ? "flex" : null);
+        Dom.word(el, "data-fx", "horizontal", flow.across);
+        Dom.word(el, "data-fx", "vertical", !flow.across);
+    }
+
+    @Override protected String naturalDisplay() { return flow.across ? "flex" : null; }
+
     private void viewShown(JSObject el) {
         box = el;
+        if (orientation != null) lay(el);
         showPlaceholder();
         flow.attach(el);
     }
@@ -102,7 +130,7 @@ public class ListView<T> extends Control {
                 return;
             }
         }
-        RowInput.key(selection, getItems().size(), flow.page(), e);
+        RowInput.key(selection, getItems().size(), flow.page(), flow.across, e);
     }
 
     /** Only one cell is edited at a time. */

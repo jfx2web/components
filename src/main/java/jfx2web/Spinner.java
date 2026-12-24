@@ -54,30 +54,30 @@ public class Spinner<T> extends Control {
     @SuppressWarnings("unchecked")
     public Spinner(int min, int max, int initialValue) {
         this();
-        setValueFactory((SpinnerValueFactory<T>) new IntegerSpinnerValueFactory(min, max, initialValue));
+        setValueFactory((SpinnerValueFactory<T>) new SpinnerValueFactory.IntegerSpinnerValueFactory(min, max, initialValue));
     }
 
     @SuppressWarnings("unchecked")
     public Spinner(int min, int max, int initialValue, int amountToStepBy) {
         this();
-        setValueFactory((SpinnerValueFactory<T>) new IntegerSpinnerValueFactory(min, max, initialValue, amountToStepBy));
+        setValueFactory((SpinnerValueFactory<T>) new SpinnerValueFactory.IntegerSpinnerValueFactory(min, max, initialValue, amountToStepBy));
     }
 
     @SuppressWarnings("unchecked")
     public Spinner(double min, double max, double initialValue) {
         this();
-        setValueFactory((SpinnerValueFactory<T>) new DoubleSpinnerValueFactory(min, max, initialValue));
+        setValueFactory((SpinnerValueFactory<T>) new SpinnerValueFactory.DoubleSpinnerValueFactory(min, max, initialValue));
     }
 
     @SuppressWarnings("unchecked")
     public Spinner(double min, double max, double initialValue, double amountToStepBy) {
         this();
-        setValueFactory((SpinnerValueFactory<T>) new DoubleSpinnerValueFactory(min, max, initialValue, amountToStepBy));
+        setValueFactory((SpinnerValueFactory<T>) new SpinnerValueFactory.DoubleSpinnerValueFactory(min, max, initialValue, amountToStepBy));
     }
 
     public Spinner(ObservableList<T> items) {
         this();
-        setValueFactory(new ListSpinnerValueFactory<>(items));
+        setValueFactory(new SpinnerValueFactory.ListSpinnerValueFactory<>(items));
     }
 
     public Spinner(SpinnerValueFactory<T> valueFactory) {

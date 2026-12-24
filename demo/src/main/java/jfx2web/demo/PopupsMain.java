@@ -67,9 +67,9 @@ public final class PopupsMain {
         tip.setShowDelay(Duration.millis(100));
         tipped.setTooltip(tip);
 
-        var ask = opener("ask", "Ask", () -> new Alert(AlertType.CONFIRMATION, "Delete the file?").show(r -> last.setText("answer " + r.getText())));
+        var ask = opener("ask", "Ask", () -> new Alert(Alert.AlertType.CONFIRMATION, "Delete the file?").show(r -> last.setText("answer " + r.getText())));
         var tell = opener("tell", "Tell", () -> {
-            var alert = new Alert(AlertType.INFORMATION, "Saved.");
+            var alert = new Alert(Alert.AlertType.INFORMATION, "Saved.");
             alert.resultProperty().addListener((o, was, now) -> { if (now != null) last.setText("told " + now.getText()); });
             alert.show();
         });

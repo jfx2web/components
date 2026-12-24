@@ -63,6 +63,10 @@ final class PopupDom {
     @JSBody(params = {"el", "from"}, script = "var host = (from && from.closest('dialog, .root')) || document.querySelector('.root') || document.body; host.appendChild(el); el.showModal();")
     static native void modal(JSObject el, JSObject from);
 
+    /** A dialog element that leaves the page usable. */
+    @JSBody(params = {"el"}, script = "(document.querySelector('.root') || document.body).appendChild(el); el.show();")
+    static native void modeless(JSObject el);
+
     @JSBody(params = {"el"}, script = "el.close(); el.remove();")
     static native void unmodal(JSObject el);
 

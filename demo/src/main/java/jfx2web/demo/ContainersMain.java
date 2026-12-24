@@ -97,7 +97,7 @@ public final class ContainersMain {
             border.setLeft(null);
             split.getItems().add(id(new VBox(new Label("three")), "p3"));
             tile.setPrefTileWidth(150);
-            tabs.setTabClosingPolicy(TabClosingPolicy.ALL_TABS);
+            tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.ALL_TABS);
             status.setText("changed");
         });
 
