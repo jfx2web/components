@@ -11,7 +11,15 @@ public final class Out {
 
     Out(CharSequence selector) { this.selector = selector; }
 
-    public void set(String property, String value) { properties.add(new CssProperty(property, value)); }
+    final Map<String, String> latest = new HashMap<>();
+
+    public void set(String property, String value) { latest.put(property, value); properties.add(new CssProperty(property, value)); }
+
+    /** One more layer on top of a comma separated property such as background-image. */
+    void over(String property, String value) {
+        var below = latest.get(property);
+        set(property, below == null ? value : value + ", " + below);
+    }
 
     /** A property of a pseudo-element of this rule's elements: part("::placeholder", "color", "red"). */
     public void part(String pseudoElement, String property, String value) {

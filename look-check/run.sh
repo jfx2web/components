@@ -35,7 +35,7 @@ if curl -s -m 2 "http://127.0.0.1:$port/json/version" >/dev/null; then echo "por
 rm -rf "$t/web" "$t/out"
 "C:/Program Files/Google/Chrome/Application/chrome.exe" --headless=new --remote-debugging-port=$port \
   --user-data-dir="$t/chrome-profile" --no-first-run --no-default-browser-check --disable-gpu \
-  --force-device-scale-factor=1 --force-color-profile=srgb --hide-scrollbars about:blank >"$t/chrome.log" 2>&1 &
+  --force-device-scale-factor=1 --force-color-profile=srgb about:blank >"$t/chrome.log" 2>&1 &
 chrome=$!
 winpid=$(cat /proc/$chrome/winpid)
 trap 'taskkill //PID $winpid //T //F >/dev/null 2>&1 || true' EXIT

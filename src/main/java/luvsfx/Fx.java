@@ -58,4 +58,13 @@ public final class Fx {
         for (var i = 0; i < b.length; i++) b[i] = Box.box(all[i]);
         return b;
     }
+
+    // shapes, borders and drawn images
+    /** -fx-shape with the bounds of its path; the web masks the element with it. */
+    public static Decl shape(String path, double x, double y, double width, double height) { return new Svg.Shape(path, x, y, width, height); }
+    /** Web only: the path painted in {@code fill} at a background position and size, above the other layers. */
+    public static Decl web_image(String path, double x, double y, double width, double height, Paint fill, String at, String size) {
+        return new Svg.Image(path, x, y, width, height, fill, at, size);
+    }
+    public static Decl border_color(Paint paint) { return new Painted("-fx-border-color", null, "border-color", paint); }
 }

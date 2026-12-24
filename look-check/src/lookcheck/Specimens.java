@@ -4,6 +4,8 @@ import java.util.*;
 import java.util.function.BiConsumer;
 import javafx.collections.FXCollections;
 import javafx.css.PseudoClass;
+import javafx.geometry.Orientation;
+import javafx.scene.layout.*;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 
@@ -13,6 +15,23 @@ interface Specimens {
     static <N extends Node> N forced(N node, String state) {
         node.pseudoClassStateChanged(PseudoClass.getPseudoClass(state), true);
         return node;
+    }
+
+    static <N extends Region> N sized(N node, double width, double height) {
+        node.setPrefSize(width, height);
+        return node;
+    }
+
+    static TitledPane titled(String title) {
+        var pane = new TitledPane(title, new Label("Content"));
+        pane.setAnimated(false);
+        return pane;
+    }
+
+    static TabPane tabs(TabPane.TabClosingPolicy closing) {
+        var tabs = new TabPane(new Tab("First", new Label("Content")), new Tab("Second", new Label("Content")));
+        tabs.setTabClosingPolicy(closing);
+        return tabs;
     }
 
     static List<Specimen> all() {
@@ -84,6 +103,43 @@ interface Specimens {
         area.setPrefSize(160, 80);
         add.accept("text-area", area);
         add.accept("tool-bar", new ToolBar(new Button("One"), new Button("Two")));
+        var focusedRows = new ListView<>(FXCollections.observableArrayList("One", "Two", "Three", "Four", "Five"));
+        focusedRows.setPrefSize(160, 130);
+        focusedRows.getSelectionModel().select(2);
+        focusedRows.getFocusModel().focus(1);
+        add.accept("list-view-focused", forced(focusedRows, "focused"));
+
+        var scroll = new ScrollPane(sized(new Label("Content"), 300, 200));
+        scroll.setPrefSize(160, 100);
+        add.accept("scroll-pane", scroll);
+
+        var split = sized(new SplitPane(new StackPane(new Label("Left")), new StackPane(new Label("Right"))), 160, 60);
+        add.accept("split-pane", split);
+        var stacked = sized(new SplitPane(new StackPane(new Label("Top")), new StackPane(new Label("Bottom"))), 100, 80);
+        stacked.setOrientation(Orientation.VERTICAL);
+        add.accept("split-pane-vertical", stacked);
+
+        var shut = titled("Title");
+        shut.setExpanded(false);
+        add.accept("titled-pane-collapsed", shut);
+        add.accept("titled-pane-focused", forced(titled("Title"), "focused"));
+
+        var first = titled("First");
+        var accordion = new Accordion(first, titled("Second"));
+        accordion.setExpandedPane(first);
+        add.accept("accordion", accordion);
+
+        add.accept("tab-pane-closable", tabs(TabPane.TabClosingPolicy.ALL_TABS));
+        add.accept("tab-pane-focused", forced(tabs(TabPane.TabClosingPolicy.UNAVAILABLE), "focused"));
+
+        var upright = new ToolBar(new Button("One"), new Button("Two"));
+        upright.setOrientation(Orientation.VERTICAL);
+        add.accept("tool-bar-vertical", upright);
+
+        var keyedChoice = new ChoiceBox<>(FXCollections.observableArrayList("Choice"));
+        keyedChoice.setValue("Choice");
+        add.accept("choice-box-focused", forced(keyedChoice, "focused"));
+
         add.accept("menu-bar", new MenuBar(new Menu("File"), new Menu("Edit")));
         return list;
     }

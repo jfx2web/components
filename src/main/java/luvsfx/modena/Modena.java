@@ -12,6 +12,7 @@ public final class Modena {
     private Modena() {}
 
     public static Sheet everything() {
-        return Sheet.sheet(LabelCss.rules(), ButtonCss.rules(), TextInputCss.rules());
+        return Sheet.sheet(LabelCss.rules(), ButtonCss.rules(), TextInputCss.rules(), ChoiceBoxCss.rules(), ScrollBarCss.rules(),
+            ScrollPaneCss.rules(), ListViewCss.rules(), SplitPaneCss.rules(), TabPaneCss.rules(), TitledPaneCss.rules(), AccordionCss.rules(), ToolBarCss.rules());
     }
 }
