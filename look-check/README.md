@@ -23,6 +23,8 @@ button, button-hover, button-armed, button-focused, button-disabled, button-defa
 
 table-view (200x122, columns Name 100 and City 70, four rows, the third selected; -focused with the second focused; -sorted by Name, ascending), tree-view (160x130, Root, an open branch with two leaves, a closed one; Leaf 1 selected; -focused with Open focused).
 
+tree-table-view (200x150, columns Name 120 and Size 60, the tree of tree-view with sizes; -focused), table-view-constrained (the table with the constrained resize policy), table-view-check (a CheckBoxTableCell column), table-view-editing (a TextFieldTableCell being edited). Their web HTML is what the components produce: `demo/browser-checks/more.mjs` of luvmlfx writes it with `LOOKDUMP=<folder>`.
+
 Charts (320x240, `ChartSpecimens`): line-chart, area-chart, bar-chart, pie-chart, scatter-chart, bubble-chart; their pages are the HTML of jfx2web's graphics demo.
 
 `specimens.json` in the reference folder has the picture size of each, margin included.

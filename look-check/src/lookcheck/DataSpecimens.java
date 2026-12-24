@@ -57,5 +57,6 @@ interface DataSpecimens {
         treeFocused.getSelectionModel().select(2);
         treeFocused.getFocusModel().focus(1);
         add.accept("tree-view-focused", Specimens.forced(treeFocused, "focused"));
+        TableSpecimens.add(add);
     }
 }
