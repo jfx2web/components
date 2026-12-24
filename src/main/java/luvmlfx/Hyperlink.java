@@ -1,0 +1,36 @@
+package luvmlfx;
+
+import static luvml.A.*;
+import static luvml.E.*;
+
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
+import luvx.mutable.MutableElement_I;
+
+/** A link that runs its onAction handler. It has no address, so it is a button, styled as a link. */
+public class Hyperlink extends ButtonBase {
+    final BooleanProperty visited = new SimpleBooleanProperty(this, "visited", false);
+
+    public Hyperlink() { this(""); }
+
+    public Hyperlink(String text) {
+        super(text);
+        getStyleClass().add("hyperlink");
+    }
+
+    @Override
+    protected MutableElement_I<?> render() {
+        return button(typeButton(), content(), onclick(this::fire), Pseudo.of("visited", visited));
+    }
+
+    @Override
+    public void fire() {
+        if (isDisable()) return;
+        if (!visited.isBound()) setVisited(true);
+        super.fire();
+    }
+
+    public final BooleanProperty visitedProperty() { return visited; }
+    public final boolean isVisited() { return visited.get(); }
+    public final void setVisited(boolean value) { visited.set(value); }
+}

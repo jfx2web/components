@@ -8,6 +8,8 @@ public abstract class TextInputControl extends Control {
     final StringProperty text = new SimpleStringProperty(this, "text", "");
     final StringProperty promptText = new SimpleStringProperty(this, "promptText", "");
 
+    protected TextInputControl() { getStyleClass().add("text-input"); }
+
     public final StringProperty textProperty() { return text; }
     public final String getText() { return text.get(); }
     public final void setText(String value) { text.set(value); }

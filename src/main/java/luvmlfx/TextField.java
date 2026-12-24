@@ -7,6 +7,7 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
+import luvml.EnumAttribute;
 import luvx.mutable.MutableElement_I;
 
 /** A one-line text input. Enter runs its onAction handler. */
@@ -22,9 +23,12 @@ public class TextField extends TextInputControl {
 
     @Override protected boolean fillsWidth() { return true; }
 
+    /** The input type a subclass shows. */
+    protected EnumAttribute inputType() { return typeText(); }
+
     @Override
     protected MutableElement_I<?> render() {
-        return input(typeText(), Bind.attr("placeholder", promptText), Bind.value(text), oninput(e -> text.set(e.value())),
+        return input(inputType(), Bind.attr("placeholder", promptText), Bind.value(text), oninput(e -> text.set(e.value())),
             onkeydown(e -> { if ("Enter".equals(e.key())) fire(); }));
     }
 

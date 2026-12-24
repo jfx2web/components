@@ -3,15 +3,14 @@ package luvmlfx;
 import static luvml.A.*;
 import static luvml.E.*;
 
-import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.SimpleObjectProperty;
-import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import luvx.mutable.MutableElement_I;
 
-/** A button: runs its onAction handler when clicked. */
-public class Button extends Labeled {
-    final ObjectProperty<EventHandler<ActionEvent>> onAction = new SimpleObjectProperty<>(this, "onAction");
+/** A button: runs its onAction handler when clicked. The default button also on Enter, the cancel button on Esc, from anywhere in the page. */
+public class Button extends ButtonBase {
+    final BooleanProperty defaultButton = new SimpleBooleanProperty(this, "defaultButton", false);
+    final BooleanProperty cancelButton = new SimpleBooleanProperty(this, "cancelButton", false);
 
     public Button() { this(""); }
 
@@ -21,14 +20,15 @@ public class Button extends Labeled {
     }
 
     @Override
-    protected MutableElement_I<?> render() { return button(typeButton(), content(), onclick(this::fire)); }
-
-    public void fire() {
-        var handler = onAction.get();
-        if (handler != null && !isDisable()) handler.handle(new ActionEvent(this, null));
+    protected MutableElement_I<?> render() {
+        return button(typeButton(), content(), onclick(this::fire), Pseudo.of("default", defaultButton),
+            Pseudo.of("cancel", cancelButton), new OnAttach("keys", el -> Dom.sceneKeys()));
     }
 
-    public final ObjectProperty<EventHandler<ActionEvent>> onActionProperty() { return onAction; }
-    public final EventHandler<ActionEvent> getOnAction() { return onAction.get(); }
-    public final void setOnAction(EventHandler<ActionEvent> value) { onAction.set(value); }
+    public final BooleanProperty defaultButtonProperty() { return defaultButton; }
+    public final boolean isDefaultButton() { return defaultButton.get(); }
+    public final void setDefaultButton(boolean value) { defaultButton.set(value); }
+    public final BooleanProperty cancelButtonProperty() { return cancelButton; }
+    public final boolean isCancelButton() { return cancelButton.get(); }
+    public final void setCancelButton(boolean value) { cancelButton.set(value); }
 }

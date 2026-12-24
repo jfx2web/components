@@ -26,3 +26,31 @@ h1 { font-size: 1.3rem; margin: 0 0 1rem; }
 .text-area { font: inherit; color: #1d1d1f; background: #ffffff; border: 1px solid #b5b5b5; border-radius: 4px; padding: 0.3rem 0.5rem; resize: vertical; }
 .detail .label { color: #555555; font-size: 0.9rem; margin-top: 0.3rem; }
 .none { color: #777777; padding: 0.8rem; }
+
+/* Structure the controls need until a skin styles them: the native input invisible, the visible parts drawn. */
+.check-box, .radio-button { display: inline-flex; gap: 0.4rem; align-items: center; cursor: pointer; position: relative; }
+.fx-native { position: absolute; left: 0; margin: 0; width: 1em; height: 1em; opacity: 0; }
+.box, .radio { display: inline-grid; place-items: center; width: 1em; height: 1em; border: 1px solid #888888; }
+.radio { border-radius: 50%; }
+.mark, .dot { width: 0.6em; height: 0.6em; }
+.dot { border-radius: 50%; }
+.check-box[data-fx~="selected"] .mark, .radio-button[data-fx~="selected"] .dot { background: #1d1d1f; }
+.check-box[data-fx~="indeterminate"] .mark { height: 0.15em; background: #1d1d1f; }
+.fx-native:focus-visible + .box, .fx-native:focus-visible + .radio { outline: 2px solid #3d8fd9; }
+.toggle-button[data-fx~="selected"] { background: #c8c8c8; }
+.separator .line { border-top: 1px solid #c0c0c0; }
+.separator[data-fx~="vertical"] .line { border-top: none; border-left: 1px solid #c0c0c0; height: 100%; }
+.slider { position: relative; width: 12rem; height: 1rem; }
+.slider .fx-native { width: 100%; height: 100%; z-index: 1; }
+.slider .track { position: absolute; left: 0; right: 0; top: 0.4rem; height: 0.2rem; background: #c0c0c0; }
+.slider .thumb { position: absolute; width: 1rem; height: 1rem; border-radius: 50%; background: #3d8fd9; left: calc(var(--fx-value) * (100% - 1rem)); }
+.slider[data-fx~="vertical"] { width: 1rem; height: 8rem; }
+.slider[data-fx~="vertical"] .track { left: 0.4rem; right: auto; top: 0; bottom: 0; width: 0.2rem; height: auto; }
+.slider[data-fx~="vertical"] .thumb { left: 0; top: calc((1 - var(--fx-value)) * (100% - 1rem)); }
+.progress-bar { position: relative; width: 10rem; height: 0.6rem; }
+.progress-bar .track { position: absolute; inset: 0; background: #dddddd; }
+.progress-bar .bar { position: relative; height: 100%; background: #3d8fd9; }
+.progress-bar[data-fx~="indeterminate"] .bar { width: 30%; }
+.progress-indicator .determinate-indicator .progress { width: 1.5rem; height: 1.5rem; border-radius: 50%; background: conic-gradient(#3d8fd9 calc(var(--fx-progress) * 360deg), #dddddd 0); }
+.spinner { display: flex; gap: 1px; }
+.segment { width: 0.25rem; height: 0.25rem; background: #3d8fd9; }

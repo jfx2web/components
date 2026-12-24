@@ -75,6 +75,15 @@
                             <targetFileName>tasks.js</targetFileName>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>controls</id>
+                        <goals><goal>compile</goal></goals>
+                        <configuration>
+                            <mainClass>luvmlfx.demo.ControlsMain</mainClass>
+                            <entryPointName>controls</entryPointName>
+                            <targetFileName>controls.js</targetFileName>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
             <plugin>

@@ -6,10 +6,14 @@ import static luvml.E.*;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import luvx.mutable.MutableElement_I;
+import org.teavm.jso.JSObject;
 
-/** A box the user ticks, with its text beside it: a label around a checkbox input. */
-public class CheckBox extends Labeled {
+/** A box the user ticks, with its text beside it: a label around a hidden native checkbox and the box that shows it. */
+public class CheckBox extends ButtonBase {
     final BooleanProperty selected = new SimpleBooleanProperty(this, "selected", false);
+    final BooleanProperty indeterminate = new SimpleBooleanProperty(this, "indeterminate", false);
+    final BooleanProperty allowIndeterminate = new SimpleBooleanProperty(this, "allowIndeterminate", false);
+    private JSObject box;
 
     public CheckBox() { this(""); }
 
@@ -20,13 +24,43 @@ public class CheckBox extends Labeled {
 
     @Override
     protected MutableElement_I<?> render() {
-        return label(input(typeCheckbox(), Bind.disabled(disable),
+        return label(input(typeCheckbox(), class_("fx-native"), Bind.disabled(disable), new OnAttach("box", el -> box = el),
                 new Binding("checked", selected, (el, v) -> Dom.flag(el, "checked", Boolean.TRUE.equals(v))),
-                onchange(e -> selected.set(e.checked()))),
-            content());
+                new Binding("indeterminate", indeterminate, (el, v) -> Dom.flag(el, "indeterminate", Boolean.TRUE.equals(v))),
+                onclick(this::fire)),
+            span(class_("box"), span(class_("mark"))), content(),
+            Pseudo.of("selected", selected), Pseudo.of("indeterminate", indeterminate), Pseudo.of("determinate", indeterminate.not()));
     }
+
+    /** As in JavaFX: with allowIndeterminate, unticked, then indeterminate, then ticked. */
+    @Override
+    public void fire() {
+        if (isDisable()) return;
+        if (!isAllowIndeterminate()) {
+            setSelected(!isSelected());
+            setIndeterminate(false);
+        } else if (isIndeterminate()) {
+            setSelected(true);
+            setIndeterminate(false);
+        } else if (isSelected()) setSelected(false);
+        else setIndeterminate(true);
+        // the click already changed the native box by its own rule; put back what the properties say
+        if (box != null) {
+            Dom.flag(box, "checked", isSelected());
+            Dom.flag(box, "indeterminate", isIndeterminate());
+        }
+        super.fire();
+    }
+
+    @Override public void requestFocus() { if (box != null) Dom.focus(box); }
 
     public final BooleanProperty selectedProperty() { return selected; }
     public final boolean isSelected() { return selected.get(); }
     public final void setSelected(boolean value) { selected.set(value); }
+    public final BooleanProperty indeterminateProperty() { return indeterminate; }
+    public final boolean isIndeterminate() { return indeterminate.get(); }
+    public final void setIndeterminate(boolean value) { indeterminate.set(value); }
+    public final BooleanProperty allowIndeterminateProperty() { return allowIndeterminate; }
+    public final boolean isAllowIndeterminate() { return allowIndeterminate.get(); }
+    public final void setAllowIndeterminate(boolean value) { allowIndeterminate.set(value); }
 }

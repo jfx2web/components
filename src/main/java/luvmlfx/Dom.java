@@ -45,4 +45,19 @@ final class Dom {
 
     @JSBody(params = {"el", "n"}, script = "(el.__luvb || (el.__luvb = {}))[n] = true;")
     static native void markBound(JSObject el, String n);
+
+    /** Adds or removes one word of a space-separated attribute; the attribute goes when no word is left. */
+    @JSBody(params = {"el", "n", "w", "on"}, script = "var s = new Set((el.getAttribute(n) || '').split(' ').filter(Boolean)); "
+        + "if (on) s.add(w); else s.delete(w); if (s.size) el.setAttribute(n, Array.from(s).join(' ')); else el.removeAttribute(n);")
+    static native void word(JSObject el, String n, String w, boolean on);
+
+    /** Once per page: Enter clicks the default button, Esc the cancel button, unless the key was already used. A focused button or text area keeps its Enter. */
+    @JSBody(script = "if (document.__luvKeys) return; document.__luvKeys = true; document.addEventListener('keydown', function (e) { "
+        + "var state = e.key === 'Enter' ? 'default' : e.key === 'Escape' ? 'cancel' : null; "
+        + "if (!state || e.defaultPrevented || e.repeat || e.isComposing || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return; "
+        + "if (state === 'default' && e.target.closest && e.target.closest('button, a[href], textarea, [contenteditable]')) return; "
+        + "var b = Array.from(document.querySelectorAll('button[data-fx~=' + state + ']')).find(function (x) { "
+        + "return !x.disabled && x.checkVisibility({checkVisibilityCSS: true, visibilityProperty: true}); }); "
+        + "if (b) { e.preventDefault(); b.click(); } });")
+    static native void sceneKeys();
 }
