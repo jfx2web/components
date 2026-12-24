@@ -21,7 +21,7 @@ public abstract class Application {
         running = app.get();
         try {
             running.init();
-            running.start(new Stage());
+            running.start(Stage.ofPage());
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

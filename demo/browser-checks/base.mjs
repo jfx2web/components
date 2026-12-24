@@ -165,7 +165,7 @@ await click("#change");
 await check("a new style takes the old back; inner shadow replaces the filter", async () => [...await look("color", "outline-style", "padding-top", "filter"), (await look("box-shadow"))[0].includes("inset")],
   ["rgb(0, 128, 0)", "none", "0px", "none", true]);
 await click("#fx");
-await check("-fx- is refused and says why", () => text("found"), /^setStyle takes web CSS here, not JavaFX CSS: -fx-background-color/);
+await check("-fx- is refused and says why", () => text("found"), /^setStyle takes web CSS here, not JavaFX CSS: -fx-effect/);
 await check("a Pane places by layoutX and layoutY", () => ev(`(() => { const p = ${$("#free")}.getBoundingClientRect(), b = ${$("#b")}.getBoundingClientRect(); return [Math.round(b.x - p.x), Math.round(b.y - p.y)]; })()`), [35, 10]);
 await click("#order");
 await check("toFront, layout again, bounds, getParent, lookup", () => text("found"), "order a x=100 parent=free lookup=true 3");

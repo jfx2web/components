@@ -1,5 +1,8 @@
 package jfx2web;
 
+import static luvml.A.*;
+import static luvml.E.*;
+
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.ObjectProperty;
@@ -10,8 +13,12 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import luvx.mutable.MutableElement_I;
 
-/** A parent with padding and min, preferred and maximum sizes, mapped to the CSS properties of the same meaning. Nothing is measured. */
-public abstract class Region extends Parent {
+/**
+ * A parent with padding and min, preferred and maximum sizes, mapped to the CSS properties of the same meaning. The
+ * browser lays it out; Java measures only what is asked for. A subclass of its own places its children like a
+ * {@link Pane}, and can position them in {@link #layoutChildren}.
+ */
+public class Region extends RegionLayout {
     public static final double USE_COMPUTED_SIZE = -1;
     public static final double USE_PREF_SIZE = Double.NEGATIVE_INFINITY;
 
@@ -22,15 +29,26 @@ public abstract class Region extends Parent {
 
     private ReadOnlyDoubleWrapper width, height;
 
-    protected Region() {
+    public Region() {
         maxWidth.addListener((o, was, now) -> constrained());
         maxHeight.addListener((o, was, now) -> constrained());
     }
 
     private DoubleProperty size(String name) { return new SimpleDoubleProperty(this, name, USE_COMPUTED_SIZE); }
 
-    @Override protected boolean fillsWidth() { return maxWidth.get() == Double.MAX_VALUE; }
-    @Override protected boolean fillsHeight() { return maxHeight.get() == Double.MAX_VALUE; }
+    @Override protected boolean fillsWidth() { return maxWidth.get() == Double.MAX_VALUE || absolute && maxWidth.get() == USE_COMPUTED_SIZE; }
+    @Override protected boolean fillsHeight() { return maxHeight.get() == Double.MAX_VALUE || absolute && maxHeight.get() == USE_COMPUTED_SIZE; }
+
+    @Override
+    protected MutableElement_I<?> render() {
+        absolute = true;
+        return div(styleAttr("position:relative"), childrenFragment());
+    }
+
+    @Override protected String naturalDisplay() { return null; }
+
+    @Override
+    protected void place(Node child) { if (absolute) absolutely(child); }
 
     @Override
     void decorate(MutableElement_I<?> el) {
@@ -53,8 +71,8 @@ public abstract class Region extends Parent {
     /** The laid-out size, followed from the first time it is asked for (0 until then, and until shown). */
     public final ReadOnlyDoubleProperty widthProperty() { measure(); return width.getReadOnlyProperty(); }
     public final ReadOnlyDoubleProperty heightProperty() { measure(); return height.getReadOnlyProperty(); }
-    public final double getWidth() { return width != null ? width.get() : element == null ? 0 : Js.rect(element).getWidth(); }
-    public final double getHeight() { return height != null ? height.get() : element == null ? 0 : Js.rect(element).getHeight(); }
+    public final double getWidth() { return element != null ? Layouts.width(element) : width != null ? width.get() : 0; }
+    public final double getHeight() { return element != null ? Layouts.height(element) : height != null ? height.get() : 0; }
 
     private void measure() {
         if (width != null) return;

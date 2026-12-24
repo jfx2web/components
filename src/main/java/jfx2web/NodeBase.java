@@ -120,18 +120,6 @@ public abstract class NodeBase {
         Js.refocus(focused);
     }
 
-    public Bounds getBoundsInParent() {
-        if (element == null) return new Bounds(0, 0, 0, 0);
-        var mine = Js.rect(element);
-        var from = owner == null || owner.element == null ? null : Js.rect(owner.element);
-        return new Bounds(mine.getX() - (from == null ? 0 : from.getX()), mine.getY() - (from == null ? 0 : from.getY()), mine.getWidth(), mine.getHeight());
-    }
-
-    public Bounds getBoundsInLocal() {
-        var b = getBoundsInParent();
-        return new Bounds(0, 0, b.getWidth(), b.getHeight());
-    }
-
     public Point2D localToScene(double x, double y) {
         if (element == null) return new Point2D(x, y);
         var r = Js.rect(element);

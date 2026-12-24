@@ -36,7 +36,23 @@ public class Scene implements NodeEvents {
 
     public Scene(Parent root) { this(root, -1, -1); }
 
-    /** The size is the least the scene takes: a page cannot size the window. */
+    public Scene(Parent root, Paint fill) {
+        this(root, -1, -1);
+        setFill(fill);
+    }
+
+    public Scene(Parent root, double width, double height, Paint fill) {
+        this(root, width, height);
+        setFill(fill);
+    }
+
+    /** depthBuffer is accepted and without effect: there is no 3D here. */
+    public Scene(Parent root, double width, double height, boolean depthBuffer) { this(root, width, height); }
+
+    /** depthBuffer and antiAliasing are accepted and without effect. */
+    public Scene(Parent root, double width, double height, boolean depthBuffer, SceneAntialiasing antiAliasing) { this(root, width, height); }
+
+    /** The size is the least the scene takes on the page (a page cannot size the window), and the size of an in-page window. */
     public Scene(Parent root, double width, double height) {
         prefWidth = width;
         prefHeight = height;
@@ -61,20 +77,39 @@ public class Scene implements NodeEvents {
     private void attached(JSObject el) {
         if (host != null) return;
         host = el;
-        stylesheets.forEach(Scene::addSheet);
-        stylesheets.addListener((ListChangeListener<String>) c -> {
-            while (c.next()) {
-                c.getRemoved().forEach(Js::removeSheet);
-                c.getAddedSubList().forEach(Scene::addSheet);
-            }
-        });
+        if (fill != null) paint();
+        follow(stylesheets);
         // on the html element: after the scene's own handlers (body), before the default and cancel buttons (document)
         Js.listen(Js.documentElement(), "keydown", false, this::accelerate);
         pending.forEach(action -> action.accept(Js.body()));
         pending = null;
     }
 
+    /** The background: a Color; a gradient is refused. */
+    public final void setFill(Paint value) {
+        if (value != null && !(value instanceof Color)) throw new UnsupportedOperationException("a scene's fill is a Color here");
+        fill = value;
+        if (host != null) paint();
+    }
+
+    public final Paint getFill() { return fill; }
+
+    private void paint() { Dom.style(host, "background", fill instanceof Color c ? c.css() : null); }
+
+    private Paint fill;
+
     private static void addSheet(String sheet) { Js.addSheet(sheet, sheet.indexOf('{') >= 0); }
+
+    /** Keeps the page's style sheets in step with a list of URLs or CSS texts. */
+    static void follow(ObservableList<String> sheets) {
+        sheets.forEach(Scene::addSheet);
+        sheets.addListener((ListChangeListener<String>) c -> {
+            while (c.next()) {
+                c.getRemoved().forEach(Js::removeSheet);
+                c.getAddedSubList().forEach(Scene::addSheet);
+            }
+        });
+    }
 
     private void accelerate(JsEvent e) {
         if (accelerators.isEmpty()) return;

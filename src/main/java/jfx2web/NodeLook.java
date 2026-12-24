@@ -11,7 +11,7 @@ import javafx.collections.ObservableMap;
 import org.teavm.jso.JSObject;
 
 /** Opacity, transforms, style, effect, cursor and user data. Each property is made when it is first asked for. */
-public abstract class NodeLook extends NodeBase {
+public abstract class NodeLook extends NodeMore {
     private DoubleProperty opacity, rotate, scaleX, scaleY, translateX, translateY;
     DoubleProperty layoutX, layoutY;
     private StringProperty style;
@@ -95,21 +95,13 @@ public abstract class NodeLook extends NodeBase {
         return p;
     }
 
-    /** Plain web CSS declarations ({@code "color: red; padding: 4px"}). JavaFX's -fx- properties are refused. */
+    /** Web CSS declarations ({@code "color: red; padding: 4px"}), and the common JavaFX ones, translated; other -fx- declarations are refused. */
     public final StringProperty styleProperty() {
         if (style == null) {
             style = new SimpleStringProperty(this, "style", "");
-            mirror(style, "", (el, v) -> Js.inlineStyle(el, checked(v)));
+            mirror(style, "", (el, v) -> Js.inlineStyle(el, FxStyle.css(v)));
         }
         return style;
-    }
-
-    private static String checked(String css) {
-        if (css == null) return "";
-        for (var declaration : css.split(";"))
-            if (declaration.strip().startsWith("-fx-"))
-                throw new IllegalArgumentException("setStyle takes web CSS here, not JavaFX CSS: " + declaration.strip());
-        return css;
     }
 
     public final ObjectProperty<Effect> effectProperty() {
@@ -153,9 +145,11 @@ public abstract class NodeLook extends NodeBase {
     public final void setLayoutX(double v) { layoutXProperty().set(v); }
     public final double getLayoutY() { return layoutY == null ? 0 : layoutY.get(); }
     public final void setLayoutY(double v) { layoutYProperty().set(v); }
-    public void relocate(double x, double y) { setLayoutX(x); setLayoutY(y); }
     public final String getStyle() { return style == null ? "" : style.get(); }
-    public final void setStyle(String v) { styleProperty().set(checked(v)); }
+    public final void setStyle(String v) {
+        FxStyle.css(v);
+        styleProperty().set(v);
+    }
     public final Effect getEffect() { return effect == null ? null : effect.get(); }
     public final void setEffect(Effect v) { effectProperty().set(v); }
     public final Cursor getCursor() { return cursor == null ? null : cursor.get(); }
