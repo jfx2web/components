@@ -35,6 +35,16 @@ public final class Bind {
         return new Binding("style:" + property, value, (el, v) -> Dom.style(el, property, v == null ? null : String.valueOf(v)));
     }
 
+    /** As {@link #style}, but a null value leaves the property alone until a value has been written, so it keeps what the element already has. */
+    static Binding styleIfSet(String property, ObservableValue<?> value) {
+        var wrote = new boolean[1];
+        return new Binding("style:" + property, value, (el, v) -> {
+            if (v == null && !wrote[0]) return;
+            wrote[0] = true;
+            Dom.style(el, property, v == null ? null : String.valueOf(v));
+        });
+    }
+
     /** An input's value follows the value. The other way, typing, is the input's oninput. */
     public static Binding value(ObservableValue<?> value) {
         return new Binding("value", value, (el, v) -> Dom.value(el, v == null ? "" : String.valueOf(v)));

@@ -75,6 +75,15 @@
                             <targetFileName>tasks.js</targetFileName>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>containers</id>
+                        <goals><goal>compile</goal></goals>
+                        <configuration>
+                            <mainClass>luvmlfx.demo.ContainersMain</mainClass>
+                            <entryPointName>containers</entryPointName>
+                            <targetFileName>containers.js</targetFileName>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
             <plugin>

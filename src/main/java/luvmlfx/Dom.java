@@ -45,4 +45,12 @@ final class Dom {
 
     @JSBody(params = {"el", "n"}, script = "(el.__luvb || (el.__luvb = {}))[n] = true;")
     static native void markBound(JSObject el, String n);
+
+    /** Follows the pointer from this pointerdown until it is released, as a fraction of the box of the divider's parent. */
+    @JSBody(params = {"down", "across", "at"}, script = "var handle = down.currentTarget || down.target.closest('.split-pane-divider'); var owner = handle.parentNode;"
+        + "function dragged(ev) { var area = owner.getBoundingClientRect(); at(across ? (ev.clientX - area.left) / area.width : (ev.clientY - area.top) / area.height); }"
+        + "function released() { handle.removeEventListener('pointermove', dragged); handle.removeEventListener('pointerup', released); handle.removeEventListener('pointercancel', released); }"
+        + "handle.setPointerCapture(down.pointerId); handle.addEventListener('pointermove', dragged); handle.addEventListener('pointerup', released); handle.addEventListener('pointercancel', released);"
+        + "down.preventDefault(); handle.focus();")
+    static native void drag(JSObject down, boolean across, Fraction at);
 }

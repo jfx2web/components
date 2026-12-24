@@ -22,16 +22,22 @@ public class VBox extends Pane {
     public VBox(double spacing, Node... children) {
         this.spacing.set(spacing);
         getStyleClass().add("vbox");
+        fillWidth.addListener((o, was, now) -> relayoutAll());
         getChildren().addAll(children);
     }
 
     public static void setVgrow(Node child, Priority value) { child.grow.set(value); }
 
+    public static void setMargin(Node child, Insets value) {
+        child.at.margin = value;
+        child.constrained();
+    }
+
     @Override protected String naturalDisplay() { return "flex"; }
 
     @Override
     protected void place(Node child) {
-        if (child.element != null) Dom.style(child.element, "align-self", fillWidth.get() && child.fillsWidth() ? "stretch" : null);
+        set(child, "align-self", fillWidth.get() && child.fillsWidth() ? "stretch" : null);
     }
 
     @Override
