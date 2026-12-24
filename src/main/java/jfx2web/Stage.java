@@ -64,6 +64,8 @@ public class Stage extends StageState {
         else showWindow();
         showTitle();
         showIcon();
+        // asked for before there was a window
+        if (box != null && fullScreen.get() && !StageWindow.isFull(box)) StageWindow.fullScreen(box, true);
         showing.set(true);
         send(onShown, WindowEvent.WINDOW_SHOWN);
     }

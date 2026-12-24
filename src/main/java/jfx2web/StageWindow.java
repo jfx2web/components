@@ -64,7 +64,7 @@ final class StageWindow {
     @JSBody(params = {"box", "axis"}, script = "return box.getBoundingClientRect()[axis];")
     static native double measure(JSObject box, String axis);
 
-    @JSBody(params = {"el", "on"}, script = "if (on) { if (el.requestFullscreen) el.requestFullscreen().catch(function () {}); } else if (document.fullscreenElement) document.exitFullscreen();")
+    @JSBody(params = {"el", "on"}, script = "if (on) { if (el.requestFullscreen) el.requestFullscreen().catch(function () { document.dispatchEvent(new Event('fullscreenchange')); }); } else if (document.fullscreenElement) document.exitFullscreen();")
     static native void fullScreen(JSObject el, boolean on);
 
     @JSBody(params = {"el", "fn"}, script = "document.addEventListener('fullscreenchange', function () { fn(); });")
