@@ -85,7 +85,7 @@ public abstract class NodeLook extends NodeMore {
 
     private DoubleProperty translate(String name) {
         var p = number(name, 0);
-        mirror(p, 0.0, (el, v) -> transform(el, "translate", getTranslateX() + "px " + getTranslateY() + "px"));
+        mirror(p, 0.0, (el, v) -> transform(el, "translate", Dom.px(getTranslateX()) + " " + Dom.px(getTranslateY())));
         return p;
     }
 

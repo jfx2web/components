@@ -59,17 +59,17 @@ const rising = await tall("#bar .plot-content .chart-bar.series1.data0");
 await pause(900);
 await check("added bars rise from zero", async () => { const full = await tall("#bar .plot-content .chart-bar.series1.data0"); return [full > 20, rising < full - 5]; }, [true, true]);
 
-await click("append");
-await pause(150);
+// the page notes every frame itself: on a loaded machine a look from outside comes too late
 const line = "#line .chart-series-line path";
-const half = await ev(`document.querySelector('${line}').getAttribute('d')`);
-await pause(900);
-const done = await ev(`document.querySelector('${line}').getAttribute('d')`);
-await check("an appended point travels from the line's end", async () => [half.split("L").length, done.split("L").length, half !== done], [4, 4, true]);
+await ev(`window.seen = []; (function note() { seen.push(document.querySelector('${line}')?.getAttribute('d')); window.noting = requestAnimationFrame(note); })()`);
+await click("append");
+await pause(1050);
+const lines = JSON.parse(await ev("cancelAnimationFrame(noting); JSON.stringify([...new Set(seen)].filter(d => d && d.split('L').length === 4))"));
+await check("an appended point travels from the line's end", async () => [lines.length > 1, lines.at(-1) === await ev(`document.querySelector('${line}').getAttribute('d')`)], [true, true]);
+await ev(`window.fading = 0; (function note() { const all = [...document.querySelectorAll('#line .plot-content .chart-line-symbol')]; if (all.length === 4 && all.filter(e => +getComputedStyle(e).opacity < 0.95).length === 1) fading++; window.noting = requestAnimationFrame(note); })()`);
 await click("drop");
-await pause(150);
-await check("a removed point's symbol fades before it goes", () => ev(`(() => { const all = [...document.querySelectorAll('#line .plot-content .chart-line-symbol')]; return [all.length, all.filter(e => +getComputedStyle(e).opacity < 0.95).length]; })()`), [4, 1]);
-await pause(800);
+await pause(950);
+await check("a removed point's symbol fades before it goes", () => ev("cancelAnimationFrame(noting); fading > 0"), true);
 await check("and is gone then", () => count("#line .plot-content .chart-line-symbol"), 3);
 
 const slice = "#pie .chart-content .chart-pie.data0";

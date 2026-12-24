@@ -98,7 +98,7 @@ final class Areas {
         if (t > 0 && t < 1 && Math.abs(px * dy - py * dx) / Math.sqrt(square) < 1e-4) cuts.add(new double[] { point[0], point[1], t });
     }
 
-    private static String key(double[] p) { return Math.round(p[0] * 1000) + "," + Math.round(p[1] * 1000) + ";"; }
+    private static String key(double[] p) { return Gfx.thousandths(p[0]) + "," + Gfx.thousandths(p[1]) + ";"; }
 
     private static List<List<double[]>> join(List<double[][]> pieces) {
         var from = new HashMap<String, List<double[][]>>();
