@@ -11,5 +11,6 @@ Build the demos (`mvn package` in `demo`), start a Chromium with a throwaway pro
     node detail.mjs  9340 file:///<path to demo>/target/web/tasks.html
     node containers.mjs 9340 file:///<path to demo>/target/web/containers.html
     node data.mjs 9340 file:///<path to demo>/target/web/data.html
+    node popups.mjs 9340 file:///<path to demo>/target/web/popups.html
 
-`detail.mjs`, `containers.mjs` and `data.mjs` use real mouse clicks and keys (the Input domain; `data.mjs` also the wheel); the others set values and dispatch events.
+`detail.mjs`, `containers.mjs`, `data.mjs` and `popups.mjs` use real mouse clicks and keys (the Input domain; `data.mjs` also the wheel); the others set values and dispatch events. `all.sh` runs them all.
