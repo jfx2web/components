@@ -10,5 +10,6 @@ Build the demos (`mvn package` in `demo`), start a Chromium with a throwaway pro
     node tasks.mjs   9340 file:///<path to demo>/target/web/tasks.html
     node detail.mjs  9340 file:///<path to demo>/target/web/tasks.html
     node containers.mjs 9340 file:///<path to demo>/target/web/containers.html
+    node popups.mjs 9340 file:///<path to demo>/target/web/popups.html
 
-`detail.mjs` and `containers.mjs` use real mouse clicks and keys (the Input domain); the others set values and dispatch events.
+`detail.mjs`, `containers.mjs` and `popups.mjs` use real mouse clicks and keys (the Input domain); the others set values and dispatch events.

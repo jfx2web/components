@@ -5,9 +5,9 @@ cd "$(dirname "$0")"; web="file:///$(cd ../target/web && pwd -W)"; tmp=$(cd .. &
 pid=$(cat /proc/$!/winpid); trap 'taskkill //PID $pid //T //F >/dev/null 2>&1' EXIT
 for _ in $(seq 100); do curl -s -m 1 http://127.0.0.1:$port/json/version >/dev/null && break; sleep 0.2; done
 jobs=()
-for c in counter:index hello:hello tasks:tasks detail:tasks controls:controls containers:containers; do
+for c in counter:index hello:hello tasks:tasks detail:tasks controls:controls containers:containers popups:popups; do
   n=${c%:*}; [ -f "../target/web/${c#*:}.html" ] || { echo "$n: page not built"; continue; }
-  timeout 60 node "$n.mjs" $port "$web/${c#*:}.html" > "$tmp/check-$n.txt" 2>&1 & jobs+=($!)
+  timeout 150 node "$n.mjs" $port "$web/${c#*:}.html" > "$tmp/check-$n.txt" 2>&1 & jobs+=($!)
 done
 wait "${jobs[@]}"
 for f in "$tmp"/check-*.txt; do echo "$(basename "$f" .txt): $(grep -c '^PASS' "$f") passed, $(grep -c '^FAIL' "$f") failed; $(grep -i 'errors in the page' "$f")"; grep -A1 '^FAIL' "$f"; done

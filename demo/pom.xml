@@ -111,6 +111,15 @@
                             <targetFileName>containers.js</targetFileName>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>popups</id>
+                        <goals><goal>compile</goal></goals>
+                        <configuration>
+                            <mainClass>luvmlfx.demo.PopupsMain</mainClass>
+                            <entryPointName>popups</entryPointName>
+                            <targetFileName>popups.js</targetFileName>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
             <plugin>

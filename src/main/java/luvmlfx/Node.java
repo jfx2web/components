@@ -1,7 +1,10 @@
 package luvmlfx;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.*;
 import javafx.collections.FXCollections;
@@ -28,6 +31,10 @@ public abstract class Node {
     final Constraints at = new Constraints();
     final Set<String> placed = new HashSet<>();
     private Frag_I<?> built;
+    private List<Consumer<JSObject>> waiting;
+    /** The tooltip shown over this node, if one is installed. */
+    Tooltip tip;
+    boolean tipListening;
 
     /** The luvml element of this node, built once. */
     protected abstract MutableElement_I<?> render();
@@ -49,10 +56,27 @@ public abstract class Node {
                 Bind.style("visibility", visible.map(v -> v ? null : "hidden")),
                 Bind.style("display", Bindings.createStringBinding(() -> managed.get() ? naturalDisplay() : "none", managed)),
                 Bind.styleIfSet("flex-grow", grow.map(p -> p == Priority.ALWAYS ? "1" : null)),
-                new OnAttach("node", el -> element = el));
+                new OnAttach("node", this::attached));
             decorate(built0);
         }
         return built;
+    }
+
+    private void attached(JSObject el) {
+        element = el;
+        if (waiting == null) return;
+        var now = waiting;
+        waiting = null;
+        now.forEach(action -> action.accept(el));
+    }
+
+    /** Runs this with the element: now if it exists, else as soon as it is built. */
+    void whenShown(Consumer<JSObject> action) {
+        if (element != null) action.accept(element);
+        else {
+            if (waiting == null) waiting = new ArrayList<>();
+            waiting.add(action);
+        }
     }
 
     /** Adds what a subclass of Node binds on every element of its kind (Region: padding and sizes). */
