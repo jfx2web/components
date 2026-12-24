@@ -38,7 +38,7 @@ public abstract class Node {
     public final Frag_I<?> fragment() {
         if (built == null) {
             var classes = Bindings.createStringBinding(() -> styleClass.isEmpty() ? null : String.join(" ", styleClass), styleClass);
-            built = render().addAttributes(Bind.attr("id", id), Bind.attr("class", classes), Bind.disabled(disable),
+            built = render().addAttributes(Bind.attr("id", id), Bind.attr("class", classes), Bind.disabled(disable), Pseudo.of("disabled", disable),
                 Bind.style("visibility", visible.map(v -> v ? null : "hidden")),
                 Bind.style("display", Bindings.createStringBinding(() -> managed.get() ? naturalDisplay() : "none", managed)),
                 Bind.style("flex-grow", grow.map(p -> p == Priority.ALWAYS ? "1" : null)),

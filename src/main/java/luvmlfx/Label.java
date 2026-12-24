@@ -2,6 +2,7 @@ package luvmlfx;
 
 import static luvml.E.*;
 
+import luvsfx.modena.LabelCss;
 import luvx.mutable.MutableElement_I;
 
 /** A text: a span. */
@@ -11,6 +12,7 @@ public class Label extends Labeled {
     public Label(String text) {
         super(text);
         getStyleClass().add("label");
+        Theme.needs("label", LabelCss::rules);
     }
 
     @Override

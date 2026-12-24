@@ -5,6 +5,7 @@ import static luvml.E.*;
 
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
+import luvsfx.modena.ButtonCss;
 import luvx.mutable.MutableElement_I;
 
 /** A button: runs its onAction handler when clicked. The default button also on Enter, the cancel button on Esc, from anywhere in the page. */
@@ -17,6 +18,7 @@ public class Button extends ButtonBase {
     public Button(String text) {
         super(text);
         getStyleClass().add("button");
+        Theme.needs("button", ButtonCss::rules);
     }
 
     @Override

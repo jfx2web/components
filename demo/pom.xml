@@ -67,6 +67,15 @@
                         </configuration>
                     </execution>
                     <execution>
+                        <id>modena</id>
+                        <goals><goal>compile</goal></goals>
+                        <configuration>
+                            <mainClass>luvmlfx.demo.ModenaMain</mainClass>
+                            <entryPointName>modena</entryPointName>
+                            <targetFileName>modena.js</targetFileName>
+                        </configuration>
+                    </execution>
+                    <execution>
                         <id>tasks</id>
                         <goals><goal>compile</goal></goals>
                         <configuration>

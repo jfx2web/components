@@ -23,7 +23,9 @@ public final class Live {
     /** Shows the node inside the element with this id. */
     public static void mount(String elementId, Node root) {
         SHOWING.add(root);
-        DomRenderer.render(HTMLDocument.current().getElementById(elementId), root.fragment());
+        var host = HTMLDocument.current().getElementById(elementId);
+        Dom.word(host, "class", "root", true);
+        DomRenderer.render(host, root.fragment());
     }
 
     /** Shows a plain luvml tree (with {@link Bind} bindings in it) inside an element. */

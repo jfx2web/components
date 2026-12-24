@@ -46,6 +46,11 @@ final class Dom {
     @JSBody(params = {"el", "n"}, script = "(el.__luvb || (el.__luvb = {}))[n] = true;")
     static native void markBound(JSObject el, String n);
 
+    /** The theme's style element, first in the head so that the page's own sheets come after it. */
+    @JSBody(params = {"css", "fresh"}, script = "var s = document.getElementById('luvsfx'); if (!s) { s = document.createElement('style'); s.id = 'luvsfx'; "
+        + "document.head.insertBefore(s, document.head.firstChild); } if (fresh) s.textContent = css; else s.textContent += css;")
+    static native void sheet(String css, boolean fresh);
+
     /** Adds or removes one word of a space-separated attribute; the attribute goes when no word is left. */
     @JSBody(params = {"el", "n", "w", "on"}, script = "var s = new Set((el.getAttribute(n) || '').split(' ').filter(Boolean)); "
         + "if (on) s.add(w); else s.delete(w); if (s.size) el.setAttribute(n, Array.from(s).join(' ')); else el.removeAttribute(n);")
