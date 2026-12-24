@@ -28,6 +28,9 @@ public final class Live {
         DomRenderer.render(host, root.fragment());
     }
 
+    /** Shows a scene inside the element with this id, instead of a stage. */
+    public static void mount(String elementId, Scene scene) { scene.show(elementId); }
+
     /** Shows a plain luvml tree (with {@link Bind} bindings in it) inside an element. */
     public static void mount(org.teavm.jso.dom.xml.Node parent, Frag_I<?> tree) {
         SHOWING.add(tree);

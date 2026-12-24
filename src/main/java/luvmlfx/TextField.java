@@ -32,10 +32,7 @@ public class TextField extends TextInputControl {
             onkeydown(e -> { if ("Enter".equals(e.key())) fire(); }));
     }
 
-    public void fire() {
-        var handler = onAction.get();
-        if (handler != null && !isDisable()) handler.handle(new ActionEvent(this, null));
-    }
+    public void fire() { act(onAction.get()); }
 
     public final ObjectProperty<EventHandler<ActionEvent>> onActionProperty() { return onAction; }
     public final EventHandler<ActionEvent> getOnAction() { return onAction.get(); }

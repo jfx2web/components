@@ -11,10 +11,7 @@ public abstract class ButtonBase extends Labeled {
 
     protected ButtonBase(String text) { super(text); }
 
-    public void fire() {
-        var handler = onAction.get();
-        if (handler != null && !isDisable()) handler.handle(new ActionEvent(this, null));
-    }
+    public void fire() { act(onAction.get()); }
 
     public final ObjectProperty<EventHandler<ActionEvent>> onActionProperty() { return onAction; }
     public final EventHandler<ActionEvent> getOnAction() { return onAction.get(); }

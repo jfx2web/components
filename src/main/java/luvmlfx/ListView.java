@@ -3,6 +3,7 @@ package luvmlfx;
 import static luvml.A.*;
 import static luvml.E.*;
 
+import java.util.List;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleDoubleProperty;
@@ -59,8 +60,11 @@ public class ListView<T> extends Control {
         var factory = cellFactory.get();
         var cell = factory == null ? new ListCell<T>() : factory.call(this);
         cell.listView = this;
+        cell.owner = this;
         return cell;
     }
+
+    @Override List<? extends Node> inside() { return flow.cells; }
 
     private void mark(ListCell<T> cell) {
         cell.selected.set(selection.isSelected(cell.getIndex()));

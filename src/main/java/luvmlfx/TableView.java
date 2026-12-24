@@ -71,7 +71,7 @@ public class TableView<S> extends Control {
     @Override
     protected MutableElement_I<?> render() {
         return div(attr("tabindex", "0"), attr("role", "grid"), styleAttr("flex-direction:column;min-width:0;min-height:0"),
-            new OnAttach("table", this::attached),
+            new OnAttach("table", this::tableShown),
             div(class_("column-header-background"), styleAttr("overflow:hidden;flex:0 0 auto"),
                 div(class_("header-track"), styleAttr("display:flex;width:max-content;min-width:100%"), new OnAttach("headers", this::followHeaders),
                     div(class_("filler"), styleAttr("flex:1 0 0;box-sizing:border-box")))),
@@ -88,7 +88,7 @@ public class TableView<S> extends Control {
         Dom.style(track, "transform", "translateX(" + -RowDom.scrollLeft(body) + "px)");
     }
 
-    private void attached(JSObject el) {
+    private void tableShown(JSObject el) {
         root = el;
         widths();
     }
@@ -127,8 +127,11 @@ public class TableView<S> extends Control {
         var factory = rowFactory.get();
         var row = factory == null ? new TableRow<S>() : factory.call(this);
         row.columns(this);
+        row.owner = this;
         return row;
     }
+
+    @Override List<? extends Node> inside() { return flow.cells; }
 
     private void mark(TableRow<S> row) {
         row.selected.set(selection.isSelected(row.getIndex()));

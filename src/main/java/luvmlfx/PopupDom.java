@@ -8,11 +8,11 @@ final class PopupDom {
     private PopupDom() {}
 
     @JSBody(params = {"el", "type", "f"}, script = "el.addEventListener(type, f);")
-    static native void listen(JSObject el, String type, JsListener f);
+    static native void listen(JSObject el, String type, PopupListener f);
 
     /** Once: every press anywhere (before the pressed thing sees it), and with null a resize of the window. */
     @JSBody(params = {"f"}, script = "document.addEventListener('pointerdown', function (e) { f(e.target); }, true); window.addEventListener('resize', function () { f(null); });")
-    static native void watch(JsListener f);
+    static native void watch(PopupListener f);
 
     @JSBody(params = {"e"}, script = "return e.key;")
     static native String key(JSObject e);

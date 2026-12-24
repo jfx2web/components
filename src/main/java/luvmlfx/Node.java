@@ -1,37 +1,34 @@
 package luvmlfx;
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
-import java.util.function.Consumer;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.event.Event;
+import javafx.event.EventDispatchChain;
 import luvx.Frag_I;
 import luvx.mutable.MutableElement_I;
-import org.teavm.jso.JSObject;
 
 /**
  * A node of the scene: JavaFX-style properties outside, a luvml element inside. The element is built once, when the
  * node is first shown, and its bindings keep it current: id, style classes, disable, visible (hidden but keeping its
  * room, as in JavaFX) and managed (false takes it out of the layout) on every node.
  */
-public abstract class Node {
+public abstract class Node extends NodeStates implements NodeDragEvents {
     final StringProperty id = new SimpleStringProperty(this, "id");
     final BooleanProperty disable = new SimpleBooleanProperty(this, "disable", false);
     final BooleanProperty visible = new SimpleBooleanProperty(this, "visible", true);
     final BooleanProperty managed = new SimpleBooleanProperty(this, "managed", true);
     final ObjectProperty<Priority> grow = new SimpleObjectProperty<>(this, "grow");
     final ObservableList<String> styleClass = FXCollections.observableArrayList();
-    JSObject element;
+    private Handlers handlers;
     /** The parent that laid this node out, what it wants from that parent, and the CSS properties the parent set on it. */
     Parent container;
     final Constraints at = new Constraints();
     final Set<String> placed = new HashSet<>();
     private Frag_I<?> built;
-    private List<Consumer<JSObject>> waiting;
     /** The tooltip shown over this node, if one is installed. */
     Tooltip tip;
     boolean tipListening;
@@ -62,28 +59,26 @@ public abstract class Node {
         return built;
     }
 
-    private void attached(JSObject el) {
-        element = el;
-        if (waiting == null) return;
-        var now = waiting;
-        waiting = null;
-        now.forEach(action -> action.accept(el));
-    }
-
-    /** Runs this with the element: now if it exists, else as soon as it is built. */
-    void whenShown(Consumer<JSObject> action) {
-        if (element != null) action.accept(element);
-        else {
-            if (waiting == null) waiting = new ArrayList<>();
-            waiting.add(action);
-        }
-    }
-
     /** Adds what a subclass of Node binds on every element of its kind (Region: padding and sizes). */
     void decorate(MutableElement_I<?> el) { }
 
     /** A layout constraint of this node changed: its parent lays it out again. */
     void constrained() { if (container != null) container.relayout(this); }
+
+    @Override
+    public final Handlers handlers() {
+        if (handlers == null) handlers = new Handlers(this, self(), this::whenShown);
+        return handlers;
+    }
+
+    /** For {@link Event#fireEvent}: filters from the root down, then handlers from this node up. */
+    @Override
+    public EventDispatchChain buildEventDispatchChain(EventDispatchChain tail) {
+        for (Node n = self(); n != null; n = n.getParent()) if (n.handlers() != null) tail = tail.prepend(new Dispatcher(n.handlers()));
+        return tail;
+    }
+
+    public final void fireEvent(Event event) { Event.fireEvent(this, event); }
 
     public void requestFocus() { if (element != null) Dom.focus(element); }
 

@@ -120,8 +120,11 @@ public class TreeView<T> extends Control {
         var factory = cellFactory.get();
         var cell = factory == null ? new TreeCell<T>() : factory.call(this);
         cell.treeView = this;
+        cell.owner = this;
         return cell;
     }
+
+    @Override List<? extends Node> inside() { return flow.cells; }
 
     private void mark(TreeCell<T> cell) {
         cell.selected.set(selection.isSelected(cell.getIndex()));

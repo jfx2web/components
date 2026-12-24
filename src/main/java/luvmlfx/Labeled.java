@@ -8,6 +8,8 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
+import java.util.ArrayList;
+import java.util.List;
 import luvx.Frag_I;
 import org.teavm.jso.JSObject;
 
@@ -16,7 +18,21 @@ public abstract class Labeled extends Control {
     final StringProperty text = new SimpleStringProperty(this, "text", "");
     final ObjectProperty<Node> graphic = new SimpleObjectProperty<>(this, "graphic");
 
-    protected Labeled(String text) { this.text.set(text); }
+    protected Labeled(String text) {
+        this.text.set(text);
+        graphic.addListener((o, was, now) -> {
+            if (was != null && was.owner == this) was.owner = null;
+            if (now != null) now.owner = this;
+        });
+    }
+
+    @Override
+    List<? extends Node> inside() {
+        if (graphic.get() == null) return children;
+        var all = new ArrayList<Node>(children);
+        all.add(graphic.get());
+        return all;
+    }
 
     /** The graphic and the text, for a subclass's element. */
     protected final Frag_I<?> content() {

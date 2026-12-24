@@ -129,6 +129,15 @@
                             <targetFileName>popups.js</targetFileName>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>base</id>
+                        <goals><goal>compile</goal></goals>
+                        <configuration>
+                            <mainClass>luvmlfx.demo.BaseMain</mainClass>
+                            <entryPointName>base</entryPointName>
+                            <targetFileName>base.js</targetFileName>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
             <plugin>
