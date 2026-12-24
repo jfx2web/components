@@ -15,6 +15,6 @@ public final class Modena {
         return Sheet.sheet(LabelCss.rules(), ButtonCss.rules(), TextInputCss.rules(), FxNativeCss.rules(), CheckBoxCss.rules(), RadioButtonCss.rules(),
             ToggleButtonCss.rules(), HyperlinkCss.rules(), SeparatorCss.rules(), ProgressBarCss.rules(), ProgressIndicatorCss.rules(), SliderCss.rules(),
             ChoiceBoxCss.rules(), ScrollBarCss.rules(), ScrollPaneCss.rules(), TextAreaCss.rules(), ListViewCss.rules(), SplitPaneCss.rules(),
-            TabPaneCss.rules(), TitledPaneCss.rules(), AccordionCss.rules(), ToolBarCss.rules(), TableViewCss.rules(), TreeViewCss.rules());
+            TabPaneCss.rules(), TitledPaneCss.rules(), AccordionCss.rules(), ToolBarCss.rules(), TableViewCss.rules(), TreeViewCss.rules(), TreeTableViewCss.rules());
     }
 }

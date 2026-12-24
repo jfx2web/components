@@ -14,25 +14,25 @@ import static luvsfx.modena.CommonBox.*;
 
 import luvsfx.*;
 
-/** A table's column headers, filler and sort marks, and what its placeholder, resizing and column dragging look like. */
+/** A table's and a tree table's column headers, filler and sort marks, and what its placeholder, resizing and column dragging look like. */
 final class TableHeaderCss {
     private TableHeaderCss() {}
 
-    static Rule[] rules() {
-        var t = ".table-view ";
+    static Rule[] rules(String view) {
+        var t = view + " ";
         var header = t + ".column-header";
         var sorted = header + "[data-fx~=\"ascending\"] > .arrow, " + header + "[data-fx~=\"descending\"] > .arrow";
         return new Rule[] {
             rule(t + ".column-resize-line", background(ACCENT), background_color(BACKGROUND), padding(0, 0.0416667, 0, 0.0416667)),
             rule(t + ".column-header-background", background_color(INNER_BORDER, BODY_COLOR), background_insets(0, 1)),
-            rule(header + ", " + t + ".filler, .table-view > .column-header-background > .show-hide-columns-button, .table-view:constrained-resize .filler",
+            rule(header + ", " + t + ".filler, " + view + " > .column-header-background > .show-hide-columns-button, " + view + ":constrained-resize .filler",
                 background_color(BOX_BORDER, INNER_BORDER, BODY_COLOR), background_insets(box(0), box(0, 1, 1, 0), box(1, 2, 2, 1)),
                 both("-fx-font-weight", "font-weight", "bold"), only_fx("-fx-size", "2em"), only_web("height", "2em"),
                 only_fx("-fx-text-fill", "-fx-selection-bar-text"), padding(0.166667)),
-            rule(header + " .context-menu, .table-view > .column-header-background > .show-hide-columns-button .context-menu",
+            rule(header + " .context-menu, " + view + " > .column-header-background > .show-hide-columns-button .context-menu",
                 only_fx("-fx-font-weight", "null")),
-            rule(t + ".filler, .table-view:constrained-resize .filler", background_insets(box(0), box(0, 0, 1, 0), box(1, 1, 2, 1))),
-            rule(".table-view > .column-header-background > .show-hide-columns-button", background_insets(box(0), box(0, 0, 1, 1), box(1, 1, 2, 2))),
+            rule(t + ".filler, " + view + ":constrained-resize .filler", background_insets(box(0), box(0, 0, 1, 0), box(1, 1, 2, 1))),
+            rule(view + " > .column-header-background > .show-hide-columns-button", background_insets(box(0), box(0, 0, 1, 1), box(1, 1, 2, 2))),
             rule(null, header, only_web("display", "flex"), only_web("align-items", "center"), only_web("white-space", "nowrap")),
             rule(header + " .sort-order-dots-container", only_fx("-fx-padding", "2 0 2 0"), only_web("padding", "2px 0"), only_web("display", "none"),
                 only_web("position", "absolute"), only_web("right", "4px"), only_web("bottom", "0"), only_web("gap", "1px")),

@@ -24,7 +24,7 @@ fi
 jrun() { java -Xmx512m -Dglass.win.uiScale=1 -cp "$t/classes" --module-path "$mp" --add-modules javafx.controls --enable-native-access=javafx.graphics "$@"; }
 
 # the key also covers the specimen sources, so changing a specimen redraws the references
-hash=$( { [ -z "$css" ] || cat "$css"; echo "|$base|"; cat "$here"/src/lookcheck/{Specimen,Specimens,DataSpecimens,Reference}.java; } | sha1sum | cut -c1-12)
+hash=$( { [ -z "$css" ] || cat "$css"; echo "|$base|"; cat "$here"/src/lookcheck/{Specimen,Specimens,DataSpecimens,TableSpecimens,Reference}.java; } | sha1sum | cut -c1-12)
 ref=$t/ref-$hash
 [ -f "$ref/specimens.json" ] || { rm -rf "$ref"; jrun lookcheck.Reference "$ref" "$css" "$base"; }
 

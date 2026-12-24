@@ -51,11 +51,12 @@ public final class TableViewCss {
                 background_color(BACKGROUND, derive(SELECTION_BAR, 0.3), BACKGROUND), background_insets(0, 1, 2)),
             rule(".table-view" + sheet + ".table-row-cell .table-cell:selected", background_color(border, BACKGROUND),
                 background_insets(box(0), box(0, 0, 1, 0))),
-            rule(".table-view:constrained-resize" + sheet + ".table-row-cell > .table-cell:last-visible", only_fx("-fx-border-color", "transparent"),
+            rule(".table-view:constrained-resize" + sheet + ".table-row-cell > .table-cell:last-visible",
+                ".table-view[data-fx~=\"constrained-resize\"] > .virtual-flow > .table-row-cell > .table-cell:last-child", only_fx("-fx-border-color", "transparent"),
                 only_web("border-color", "transparent")),
             disabled(".table-view:disabled"),
             disabled(".table-row-cell:selected:disabled, .table-cell:selected:disabled")
-        }, TableHeaderCss.rules(), TableCellCss.rules(), CellViewCss.scrollBars(".table-view"), nested(".table-view"));
+        }, TableHeaderCss.rules(".table-view"), TableCellCss.rules(".table-view", ".table-row-cell"), CellViewCss.scrollBars(".table-view"), nested(".table-view"));
     }
 
     static Decl cellBorder(Paint paint) { return paint(CELL_BORDER, "-" + CELL_BORDER, paint); }
