@@ -43,8 +43,7 @@ final class Slot extends Pane {
     static Slot filled(String styleClass, Attr_I<?>... attrs) {
         return new Slot(styleClass, attrs).display("grid").placing((slot, child) -> {
             slot.set(child, "grid-area", "1 / 1");
-            slot.set(child, "justify-self", child.fillsWidth() ? "stretch" : "start");
-            slot.set(child, "align-self", child.fillsHeight() ? "stretch" : "start");
+            Cells.align(slot, child, "start", "start");
         });
     }
 }

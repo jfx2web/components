@@ -79,6 +79,10 @@ for (let round = 0; ; round++) {
 }
 
 cpSync(join(src, "resources/ensemble"), join(web, "ensemble"), { recursive: true });
+// the samples' own stylesheets are JavaFX CSS: written as web CSS over the copies; what has no web form is listed
+const css = run("java", ["-Xmx256m", "-cp", join(out, "classes") + ";" + cp, "luvsfx.FxCssFiles", join(src, "resources/ensemble"), join(web, "ensemble")]);
+writeFileSync(join(out, "css.log"), (css.stdout || "") + (css.stderr || ""));
+if (css.status !== 0) console.log("stylesheets not converted, see target/ensemble/css.log");
 writeFileSync(join(web, "ensemble.html"), `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Ensemble</title>\n<link rel="icon" href="data:,">\n</head>\n<body style="margin:0;font:13px system-ui,sans-serif">\n<script src="ensemble.js"></script>\n<script>ensemble([]);</script>\n</body>\n</html>\n`);
 const built = paths.filter(p => !leftOut.has(p));
 writeFileSync(join(out, "built.txt"), built.join("\n") + "\n");

@@ -20,7 +20,8 @@ public enum KeyCode {
     NUM_LOCK(144, "Num Lock"), SCROLL_LOCK(145, "Scroll Lock"),
     SEMICOLON(186, "Semicolon"), EQUALS(187, "Equals"), COMMA(188, "Comma"), MINUS(189, "Minus"), PERIOD(190, "Period"), SLASH(191, "Slash"),
     BACK_QUOTE(192, "Back Quote"), OPEN_BRACKET(219, "Open Bracket"), BACK_SLASH(220, "Back Slash"), CLOSE_BRACKET(221, "Close Bracket"),
-    QUOTE(222, "Quote"), META(224, "Meta"), ALT_GRAPH(225, "Alt Graph"), UNDEFINED(0, "Undefined");
+    QUOTE(222, "Quote"), META(224, "Meta"), POWER(0x199, "Power"), TRACK_PREV(177, "Previous Track"), TRACK_NEXT(176, "Next Track"), PLAY(179, "Play"),
+    STOP(178, "Stop"), MUTE(173, "Mute"), VOLUME_DOWN(174, "Volume Down"), VOLUME_UP(175, "Volume Up"), ALT_GRAPH(225, "Alt Graph"), UNDEFINED(0, "Undefined");
 
     final int code;
     private final String name;

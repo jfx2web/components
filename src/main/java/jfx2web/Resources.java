@@ -26,6 +26,7 @@ public final class Resources {
     /** What {@code getResource} answers: only what code does with it in JavaFX. */
     public record Url(String address) {
         public String toExternalForm() { return address; }
+        public java.net.URI toURI() throws java.net.URISyntaxException { return new java.net.URI(address); }
         @Override public String toString() { return address; }
     }
 }

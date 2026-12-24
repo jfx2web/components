@@ -20,6 +20,8 @@ final class CoreNodes {
         var split = new Split(label("one", "one"), label("two", "two"));
         split.setId("split");
         split.setPrefSize(200, 40);
+        // without this it fills the VBox, as in JavaFX
+        split.setMaxWidth(Region.USE_PREF_SIZE);
         var sized = new Sized();
         sized.setId("sized");
         var own = new Own();

@@ -37,7 +37,9 @@ public class HBox extends Pane {
 
     @Override
     protected void place(Node child) {
-        set(child, "align-self", fillHeight.get() && child.fillsHeight() ? "stretch" : null);
+        var high = fillHeight.get() && Cells.high(child);
+        set(child, "align-self", high ? "stretch" : null);
+        Cells.grow(this, child, false, high);
     }
 
     @Override

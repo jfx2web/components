@@ -7,6 +7,33 @@ import org.teavm.jso.JSObject;
 final class MediaDom {
     private MediaDom() {}
 
+    /** The browser's analyser on the element's sound, read some times a second; the element keeps its one audio source. */
+    @JSBody(params = {"m", "interval", "bands", "threshold", "told"}, script = "var state = m.fxSound; if (!state) { var context = new AudioContext(); "
+        + "state = m.fxSound = {context: context, source: context.createMediaElementSource(m)}; state.source.connect(context.destination); m.addEventListener('playing', function () { context.resume(); }); } "
+        + "var analyser = state.context.createAnalyser(), size = 32; while (size < bands * 2 && size < 32768) size *= 2; analyser.fftSize = size; analyser.smoothingTimeConstant = 0; "
+        + "state.source.connect(analyser); var data = new Float32Array(analyser.frequencyBinCount); var timer = setInterval(function () { if (m.paused) return; analyser.getFloatFrequencyData(data); "
+        + "var loud = new Float32Array(bands); for (var band = 0; band < bands; band++) { var from = Math.floor(band * data.length / bands); loud[band] = Math.max(threshold, isFinite(data[from]) ? data[from] : threshold); } "
+        + "told(m.currentTime, loud); }, interval * 1000); return {timer: timer, analyser: analyser, source: state.source};")
+    static native JSObject listen(JSObject m, double interval, int bands, int threshold, SpectrumTold told);
+
+    @JSBody(params = {"spectrum"}, script = "clearInterval(spectrum.timer); spectrum.source.disconnect(spectrum.analyser);")
+    static native void unlisten(JSObject spectrum);
+
+    /** A sound of its own for each play, so that the same clip can sound several times at once. */
+    @JSBody(params = {"source", "volume", "rate", "cycles", "playing"}, script = "var a = new Audio(source), left = cycles; a.volume = Math.max(0, Math.min(1, volume)); a.playbackRate = Math.max(0.125, Math.min(8, rate)); "
+        + "a.onended = function () { if (left < 0 || --left > 0) { a.currentTime = 0; a.play(); } else playing.delete(a); }; playing.add(a); "
+        + "a.play().catch(function (e) { playing.delete(a); console.error('AudioClip: ' + e.message); });")
+    static native void clip(String source, double volume, double rate, int cycles, JSObject playing);
+
+    @JSBody(script = "return new Set();")
+    static native JSObject clips();
+
+    @JSBody(params = {"playing"}, script = "playing.forEach(function (a) { a.pause(); }); playing.clear();")
+    static native void stop(JSObject playing);
+
+    @JSBody(params = {"playing"}, script = "return playing.size > 0;")
+    static native boolean any(JSObject playing);
+
 
     @JSBody(params = {"source", "events"}, script = "var m = document.createElement('video'); m.preload = 'auto'; m.playsInline = true; "
         + "['loadedmetadata', 'timeupdate', 'playing', 'pause', 'ended', 'waiting'].forEach(function (n) { m.addEventListener(n, function () { events(n, ''); }); }); "

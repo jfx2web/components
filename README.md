@@ -23,3 +23,9 @@ JavaFX's Ensemble samples: `node ensemble/build.mjs [text]` builds `target/ensem
 It is young: version 0.1, not released.
 
 Build it with `mvn install`, then `mvn package` in `demo`, and open `demo/target/web/gallery.html`. `demo/browser-checks/all.sh` runs the checks in Chrome.
+
+## Licence
+
+Apache License 2.0. Two parts are under OpenJFX's licence, the GPL 2 with the Classpath exception, which lets you link them into a program under any licence: the file `ColorPalette.java`, whose colour grid comes from OpenJFX, and the separate library `luvsfx`, JavaFX's modena theme converted to Java. The `javafx.base` library that every page contains has the same licence.
+
+jfx2web is not affiliated with Oracle or OpenJFX. Java is a trademark of Oracle.

@@ -8,7 +8,7 @@ import javafx.util.Duration;
 
 /** What a {@link MediaPlayer} tells: its status, times, error and handlers. */
 public abstract class MediaPlayerState {
-    final ReadOnlyObjectWrapper<MediaStatus> status = new ReadOnlyObjectWrapper<>(this, "status", MediaStatus.UNKNOWN);
+    final ReadOnlyObjectWrapper<MediaPlayer.Status> status = new ReadOnlyObjectWrapper<>(this, "status", MediaPlayer.Status.UNKNOWN);
     final ReadOnlyObjectWrapper<Duration> currentTime = new ReadOnlyObjectWrapper<>(this, "currentTime", Duration.ZERO);
     final ReadOnlyObjectWrapper<Duration> totalDuration = new ReadOnlyObjectWrapper<>(this, "totalDuration", Duration.UNKNOWN);
     final ReadOnlyObjectWrapper<MediaException> error = new ReadOnlyObjectWrapper<>(this, "error");
@@ -21,8 +21,8 @@ public abstract class MediaPlayerState {
 
     static void run(ObjectProperty<Runnable> handler) { if (handler.get() != null) handler.get().run(); }
 
-    public final ReadOnlyObjectProperty<MediaStatus> statusProperty() { return status.getReadOnlyProperty(); }
-    public final MediaStatus getStatus() { return status.get(); }
+    public final ReadOnlyObjectProperty<MediaPlayer.Status> statusProperty() { return status.getReadOnlyProperty(); }
+    public final MediaPlayer.Status getStatus() { return status.get(); }
     public final ReadOnlyObjectProperty<Duration> currentTimeProperty() { return currentTime.getReadOnlyProperty(); }
     public final Duration getCurrentTime() { return currentTime.get(); }
     public final ReadOnlyObjectProperty<Duration> totalDurationProperty() { return totalDuration.getReadOnlyProperty(); }

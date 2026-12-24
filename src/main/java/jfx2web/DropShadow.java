@@ -2,14 +2,17 @@ package jfx2web;
 
 import javafx.beans.property.*;
 
-/** A shadow behind the node's shape: CSS drop-shadow. */
+/** A shadow behind the node's shape: CSS drop-shadow, and with a spread an SVG filter. */
 public class DropShadow extends Effect {
     final DoubleProperty radius = new SimpleDoubleProperty(this, "radius", 10);
     final DoubleProperty offsetX = new SimpleDoubleProperty(this, "offsetX", 0);
     final DoubleProperty offsetY = new SimpleDoubleProperty(this, "offsetY", 0);
+    final DoubleProperty spread = new SimpleDoubleProperty(this, "spread", 0);
+    final ObjectProperty<BlurType> blurType = new SimpleObjectProperty<>(this, "blurType", BlurType.THREE_PASS_BOX);
+    private final SvgFilter svg = new SvgFilter();
     final ObjectProperty<Color> color = new SimpleObjectProperty<>(this, "color", Color.BLACK);
 
-    public DropShadow() { follow(radius, offsetX, offsetY, color); }
+    public DropShadow() { follow(radius, offsetX, offsetY, spread, color); }
 
     public DropShadow(double radius, Color color) {
         this();
@@ -23,11 +26,40 @@ public class DropShadow extends Effect {
         setOffsetY(offsetY);
     }
 
-    @Override String own() { return filter("drop-shadow(" + getOffsetX() + "px " + getOffsetY() + "px " + sigma(getRadius()) + "px " + getColor().css() + ")"); }
+    public DropShadow(BlurType blurType, Color color, double radius, double spread, double offsetX, double offsetY) {
+        this(radius, offsetX, offsetY, color);
+        setBlurType(blurType);
+        setSpread(spread);
+    }
+
+    @Override
+    String own() { return getSpread() <= 0 ? shadow() : spreading(); }
+
+    /** The part of the radius that is full shadow: the soft edge is made steeper by as much. */
+    private String spreading() {
+        var f = svg.make(true);
+        var steep = 1 / Math.max(0.01, 1 - Math.min(1, getSpread()));
+        SvgFilter.primitive(f, "feGaussianBlur", "in", "SourceAlpha", "stdDeviation", "" + sigma(getRadius()), "result", "soft");
+        SvgFilter.primitive(f, "feColorMatrix", "in", "soft", "type", "matrix", "values", "1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 " + steep + " 0", "result", "steep");
+        SvgFilter.primitive(f, "feFlood", "flood-color", getColor().css(), "result", "color");
+        SvgFilter.primitive(f, "feComposite", "in", "color", "in2", "steep", "operator", "in", "result", "shade");
+        SvgFilter.primitive(f, "feOffset", "in", "shade", "dx", "" + getOffsetX(), "dy", "" + getOffsetY(), "result", "moved");
+        SvgFilter.primitive(f, "feComposite", "in", "SourceGraphic", "in2", "moved", "operator", "over");
+        return filter(svg.url());
+    }
+
+    private String shadow() { return filter("drop-shadow(" + getOffsetX() + "px " + getOffsetY() + "px " + sigma(getRadius()) + "px " + getColor().css() + ")"); }
 
     public final DoubleProperty radiusProperty() { return radius; }
     public final double getRadius() { return radius.get(); }
     public final void setRadius(double v) { radius.set(v); }
+    public final DoubleProperty spreadProperty() { return spread; }
+    public final double getSpread() { return spread.get(); }
+    public final void setSpread(double v) { spread.set(v); }
+    /** Without effect on the web, see {@link BlurType}. */
+    public final ObjectProperty<BlurType> blurTypeProperty() { return blurType; }
+    public final BlurType getBlurType() { return blurType.get(); }
+    public final void setBlurType(BlurType v) { blurType.set(v); }
     public final DoubleProperty offsetXProperty() { return offsetX; }
     public final double getOffsetX() { return offsetX.get(); }
     public final void setOffsetX(double v) { offsetX.set(v); }

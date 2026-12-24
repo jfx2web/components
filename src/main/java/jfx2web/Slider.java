@@ -4,6 +4,8 @@ import static luvml.A.*;
 import static luvml.E.*;
 
 import javafx.beans.binding.Bindings;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleDoubleProperty;
@@ -38,6 +40,19 @@ public class Slider extends Control {
         Theme.needs("slider", SliderCss::rules);
     }
 
+    /** True while the user drags the thumb. */
+    final BooleanProperty valueChanging = new SimpleBooleanProperty(this, "valueChanging");
+
+    private void shown(JSObject el) {
+        range = el;
+        PopupDom.listen(el, "pointerdown", e -> valueChanging.set(true));
+        for (var end : new String[] {"pointerup", "pointercancel", "change"}) PopupDom.listen(el, end, e -> valueChanging.set(false));
+    }
+
+    public final BooleanProperty valueChangingProperty() { return valueChanging; }
+    public final boolean isValueChanging() { return valueChanging.get(); }
+    public final void setValueChanging(boolean v) { valueChanging.set(v); }
+
     private void clamp() {
         if (value.isBound()) return;
         var v = Math.max(getMin(), Math.min(getMax(), getValue()));
@@ -53,7 +68,7 @@ public class Slider extends Control {
         var shown = Bindings.createStringBinding(() -> String.valueOf(getValue()), value, min, max);
         var fraction = Bindings.createObjectBinding(() -> getMax() > getMin() ? (getValue() - getMin()) / (getMax() - getMin()) : 0.0, value, min, max);
         return div(
-            input(typeRange(), class_("fx-native"), step("any"), Bind.disabled(disable), new OnAttach("range", el -> range = el),
+            input(typeRange(), class_("fx-native"), step("any"), Bind.disabled(disable), new OnAttach("range", this::shown),
                 Bind.attr("min", min), Bind.attr("max", max), Bind.value(shown),
                 Bind.attr("aria-orientation", orientation.map(o -> o.name().toLowerCase())),
                 Bind.style("writing-mode", vertical.map(v -> v ? "vertical-lr" : null)),

@@ -37,7 +37,9 @@ public class VBox extends Pane {
 
     @Override
     protected void place(Node child) {
-        set(child, "align-self", fillWidth.get() && child.fillsWidth() ? "stretch" : null);
+        var wide = fillWidth.get() && Cells.wide(child);
+        set(child, "align-self", wide ? "stretch" : null);
+        Cells.grow(this, child, wide, false);
     }
 
     @Override

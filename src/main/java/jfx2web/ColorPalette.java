@@ -1,3 +1,8 @@
+/*
+ * The colour grid in this file (STANDARD) is taken from javafx.scene.control.skin.ColorPalette of OpenJFX 25.
+ * Copyright (c) 2010, 2025, Oracle and/or its affiliates. All rights reserved.
+ * GNU General Public License version 2 only, with the "Classpath" exception as provided by Oracle.
+ */
 package jfx2web;
 
 import static luvml.A.*;

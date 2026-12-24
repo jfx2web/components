@@ -12,11 +12,13 @@ import org.teavm.jso.JSObject;
 
 /**
  * Plays a {@link Media}, shown or not; a {@link MediaView} shows the video. A browser may refuse to start sound before the
- * user has done something on the page: onError is then run and {@link #getError} says why. No balance, spectrum, markers,
- * start or stop time.
+ * user has done something on the page: onError is then run and {@link #getError} says why. No balance or markers; it
+ * plays the whole media: getStartTime and getStopTime are its ends.
  */
 public final class MediaPlayer extends MediaPlayerState {
     public static final int INDEFINITE = -1;
+
+    public enum Status { UNKNOWN, READY, PAUSED, PLAYING, STOPPED, STALLED, HALTED, DISPOSED }
 
     private final Media media;
     final JSObject element;
@@ -33,22 +35,22 @@ public final class MediaPlayer extends MediaPlayerState {
         volume.addListener((o, was, now) -> MediaDom.volume(element, Math.max(0, Math.min(1, now.doubleValue()))));
         mute.addListener((o, was, now) -> MediaDom.mute(element, now));
         rate.addListener((o, was, now) -> MediaDom.rate(element, now.doubleValue() <= 0 ? 0 : Math.max(0.0625, Math.min(8, now.doubleValue()))));
-        autoPlay.addListener((o, was, now) -> { if (now && getStatus() == MediaStatus.READY) play(); });
+        autoPlay.addListener((o, was, now) -> { if (now && getStatus() == Status.READY) play(); });
     }
 
-    public void play() { if (getStatus() != MediaStatus.DISPOSED) MediaDom.play(element); }
+    public void play() { if (getStatus() != Status.DISPOSED) MediaDom.play(element); }
 
     public void pause() {
         var now = getStatus();
-        if (now == MediaStatus.DISPOSED || now == MediaStatus.STOPPED) return;
+        if (now == Status.DISPOSED || now == Status.STOPPED) return;
         MediaDom.pause(element);
-        if (now != MediaStatus.UNKNOWN) paused();
+        if (now != Status.UNKNOWN) paused();
     }
 
     /** Stops and goes back to the start. */
     public void stop() {
-        if (getStatus() == MediaStatus.DISPOSED) return;
-        status.set(MediaStatus.STOPPED);
+        if (getStatus() == Status.DISPOSED) return;
+        status.set(Status.STOPPED);
         MediaDom.pause(element);
         MediaDom.time(element, 0);
         currentTime.set(Duration.ZERO);
@@ -57,38 +59,38 @@ public final class MediaPlayer extends MediaPlayerState {
     }
 
     public void seek(Duration to) {
-        if (getStatus() == MediaStatus.DISPOSED || to == null || to.isUnknown()) return;
+        if (getStatus() == Status.DISPOSED || to == null || to.isUnknown()) return;
         MediaDom.time(element, to.isIndefinite() ? MediaDom.duration(element) : Math.max(0, to.toSeconds()));
     }
 
     public void dispose() {
-        status.set(MediaStatus.DISPOSED);
+        status.set(Status.DISPOSED);
         MediaDom.release(element);
     }
 
     private void paused() {
-        if (getStatus() == MediaStatus.PAUSED) return;
-        status.set(MediaStatus.PAUSED);
+        if (getStatus() == Status.PAUSED) return;
+        status.set(Status.PAUSED);
         run(onPaused);
     }
 
     private void told(String name, String detail) {
-        if (getStatus() == MediaStatus.DISPOSED) return;
+        if (getStatus() == Status.DISPOSED) return;
         switch (name) {
             case "loadedmetadata" -> ready();
             case "timeupdate" -> currentTime.set(Duration.seconds(MediaDom.time(element)));
             case "playing" -> {
                 if (MediaDom.paused(element)) return;
-                status.set(MediaStatus.PLAYING);
+                status.set(Status.PLAYING);
                 run(onPlaying);
             }
             // the browser pauses at the end, which JavaFX does not
-            case "pause" -> { if (getStatus() != MediaStatus.STOPPED && MediaDom.paused(element) && !MediaDom.ended(element)) paused(); }
+            case "pause" -> { if (getStatus() != Status.STOPPED && MediaDom.paused(element) && !MediaDom.ended(element)) paused(); }
             case "ended" -> ended();
-            case "waiting" -> { if (getStatus() == MediaStatus.PLAYING) status.set(MediaStatus.STALLED); }
+            case "waiting" -> { if (getStatus() == Status.PLAYING) status.set(Status.STALLED); }
             default -> {
                 error.set(new MediaException(detail));
-                if (!detail.startsWith("the browser refused")) status.set(MediaStatus.HALTED);
+                if (!detail.startsWith("the browser refused")) status.set(Status.HALTED);
                 run(onError);
             }
         }
@@ -101,8 +103,8 @@ public final class MediaPlayer extends MediaPlayerState {
         media.width.set(MediaDom.width(element));
         media.height.set(MediaDom.height(element));
         totalDuration.set(length);
-        if (getStatus() != MediaStatus.UNKNOWN) return;
-        status.set(MediaStatus.READY);
+        if (getStatus() != Status.UNKNOWN) return;
+        status.set(Status.READY);
         run(onReady);
         if (autoPlay.get()) play();
     }
@@ -116,6 +118,34 @@ public final class MediaPlayer extends MediaPlayerState {
         play();
     }
 
+    private AudioSpectrumListener listener;
+    private double interval = 0.1;
+    private int bands = 128, threshold = -60;
+    private JSObject spectrum;
+
+    /**
+     * Told the loudness of each frequency band (in decibels, never below the threshold) while playing. The browser gives no
+     * phases: they are 0. Sound from another site is measured only if that site allows it (CORS); without that it is silence.
+     */
+    public void setAudioSpectrumListener(AudioSpectrumListener value) {
+        listener = value;
+        if (spectrum != null) MediaDom.unlisten(spectrum);
+        spectrum = value == null ? null : MediaDom.listen(element, interval, bands, threshold, (time, loud) -> {
+            if (listener != null && getStatus() == Status.PLAYING) listener.spectrumDataUpdate(time, interval, loud, new float[loud.length]);
+        });
+    }
+
+    private void relisten() { if (listener != null) setAudioSpectrumListener(listener); }
+    public AudioSpectrumListener getAudioSpectrumListener() { return listener; }
+    public double getAudioSpectrumInterval() { return interval; }
+    public void setAudioSpectrumInterval(double seconds) { interval = seconds; relisten(); }
+    public int getAudioSpectrumNumBands() { return bands; }
+    public void setAudioSpectrumNumBands(int value) { bands = Math.max(2, value); relisten(); }
+    public int getAudioSpectrumThreshold() { return threshold; }
+    public void setAudioSpectrumThreshold(int decibels) { threshold = Math.min(0, decibels); relisten(); }
+
+    public Duration getStartTime() { return Duration.ZERO; }
+    public Duration getStopTime() { return getTotalDuration(); }
     public Media getMedia() { return media; }
     public DoubleProperty volumeProperty() { return volume; }
     public double getVolume() { return volume.get(); }
