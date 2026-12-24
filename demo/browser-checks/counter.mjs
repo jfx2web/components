@@ -1,8 +1,9 @@
 // node counter.mjs <port> <fileUrl>: opens the counter page, clicks, and checks the label and the buttons' disabled state.
+import { openPage } from "./open.mjs";
 const [port, url] = process.argv.slice(2);
 const base = `http://127.0.0.1:${port}`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const tab = await (await fetch(`${base}/json/new?${url}`, { method: "PUT" })).json();
+const tab = await openPage(port, url);
 const ws = new WebSocket(tab.webSocketDebuggerUrl);
 await new Promise(r => ws.onopen = r);
 let id = 0;

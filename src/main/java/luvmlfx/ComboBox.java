@@ -96,10 +96,11 @@ public class ComboBox<T> extends Control {
         if (element == null || isDisable()) return;
         popup.open(this, true, el -> {
             var rows = Math.max(1, getVisibleRowCount());
-            var row = list.cells.isEmpty() ? 0 : PopupDom.height(list.cells.get(0).element);
+            var row = list.flow.cells.isEmpty() ? 0 : PopupDom.height(list.flow.cells.get(0).element);
             if (row > 0) list.setMaxHeight(row * rows + 2);
             PopupDom.placeBy(el, element, "BOTTOM", 0, 0, true);
-            if (list.getSelectionModel().getSelectedItem() != null) Dom.scrollIntoView(list.cells.get(list.getSelectionModel().getSelectedIndex()).element);
+            list.flow.resized();
+            list.flow.reveal(list.getSelectionModel().getSelectedIndex());
         });
     }
 

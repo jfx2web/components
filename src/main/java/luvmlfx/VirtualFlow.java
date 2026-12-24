@@ -47,7 +47,8 @@ final class VirtualFlow<E, C extends IndexedCell<?>> {
         update();
     }
 
-    private void resized() {
+    /** Reads the size of the view again: when the browser reports a change, and when a popup has just opened. */
+    void resized() {
         var height = RowDom.viewport(box);
         if (height <= 0) return;
         viewport = height;

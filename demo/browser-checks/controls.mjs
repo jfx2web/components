@@ -1,7 +1,8 @@
 // node controls.mjs <port> <fileUrl>: every luvmlfx simple control, with real mouse and keyboard input.
+import { openPage } from "./open.mjs";
 const [port, url] = process.argv.slice(2);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const tab = await (await fetch(`http://127.0.0.1:${port}/json/new?${url}`, { method: "PUT" })).json();
+const tab = await openPage(port, url);
 const ws = new WebSocket(tab.webSocketDebuggerUrl);
 await new Promise(r => ws.onopen = r);
 let id = 0; const waiting = new Map(); const errors = [];
