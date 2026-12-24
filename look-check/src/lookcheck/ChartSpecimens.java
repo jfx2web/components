@@ -6,7 +6,7 @@ import javafx.collections.FXCollections;
 import javafx.scene.Node;
 import javafx.scene.chart.*;
 
-/** The charts of luvmlfx's GraphicsCharts, with the same data, at 320 x 240 and without animation. */
+/** The charts of jfx2web's GraphicsCharts, with the same data, at 320 x 240 and without animation. */
 interface ChartSpecimens {
     String[] MONTHS = {"Jan", "Feb", "Mar", "Apr", "May"};
 
