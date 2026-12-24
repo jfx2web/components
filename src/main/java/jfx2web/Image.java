@@ -34,8 +34,10 @@ public class Image {
         this.requestedWidth = requestedWidth;
         this.requestedHeight = requestedHeight;
         this.preserveRatio = preserveRatio;
-        var start = ImageCalls.head(url);
-        if (start != null) {
+        var known = ImageCalls.size(url);
+        var start = known == null ? ImageCalls.head(url) : null;
+        if (known != null) size(known[0], known[1]);
+        else if (start != null) {
             var bytes = new byte[start.length()];
             for (var i = 0; i < bytes.length; i++) bytes[i] = (byte) start.charAt(i);
             var header = ImageCalls.header(bytes);

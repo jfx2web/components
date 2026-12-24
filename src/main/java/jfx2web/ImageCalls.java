@@ -17,6 +17,16 @@ final class ImageCalls {
     @JSBody(params = {"url", "ok", "failed"}, script = "var picture = new Image(); picture.onload = function () { ok(); }; picture.onerror = function () { failed(); }; picture.src = url; return picture;")
     static native JSObject load(String url, Done ok, Done failed);
 
+    private static java.util.Map<String, int[]> sizes;
+
+    static void size(String url, int width, int height) {
+        if (sizes == null) sizes = new java.util.HashMap<>();
+        sizes.put(url, new int[] { width, height });
+    }
+
+    /** Null when nobody told it. */
+    static int[] size(String url) { return sizes == null ? null : sizes.get(url); }
+
     /** The file's first bytes, enough for an image's header; null as for {@link #read}. */
     static String head(String url) {
         var all = read(url);

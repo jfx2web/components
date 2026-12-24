@@ -19,6 +19,12 @@ public final class Resources {
 
     public static Url url(Class<?> type, String name) { return new Url(address(type, name)); }
 
+    /**
+     * The size of a picture, told by a build that knows its files. An {@link Image} of this address has its width and
+     * height at once; without this the page stands still while the file is read for them.
+     */
+    public static void picture(String address, int width, int height) { ImageCalls.size(address, width, height); }
+
     /** The same as a string, for {@code new Image(...)}. */
     public static String address(Class<?> type, String name) {
         if (name.startsWith("/")) return root + name.substring(1);
