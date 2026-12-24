@@ -5,6 +5,10 @@ final class ColorNames {
     private ColorNames() {}
 
     static int rgb(String name) {
+        // the values stand in the same text: 008000 is a colour, not the name of one
+        var hex = true;
+        for (var i = 0; i < name.length(); i++) hex &= Character.digit(name.charAt(i), 16) >= 0;
+        if (hex) return -1;
         var at = (" " + ALL).indexOf(" " + name + " ");
         return at < 0 ? -1 : Integer.parseInt(ALL.substring(at + name.length() + 1, at + name.length() + 7), 16);
     }

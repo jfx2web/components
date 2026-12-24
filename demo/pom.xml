@@ -147,6 +147,15 @@
                             <targetFileName>graphics.js</targetFileName>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>fields</id>
+                        <goals><goal>compile</goal></goals>
+                        <configuration>
+                            <mainClass>luvmlfx.demo.FieldsMain</mainClass>
+                            <entryPointName>fields</entryPointName>
+                            <targetFileName>fields.js</targetFileName>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
             <plugin>
