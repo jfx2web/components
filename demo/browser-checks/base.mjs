@@ -56,7 +56,7 @@ const check = async (what, got, want) => {
 const until = async (expr, ms = 8000) => { for (const end = Date.now() + ms; Date.now() < end; await sleep(20)) if (await ev(expr)) return true; return false; };
 
 // the application and its window
-await check("title from the stage", () => ev("document.title"), "Foundation: luvmlfx");
+await check("title from the stage", () => ev("document.title"), "Foundation: jfx2web");
 await check("the scene's stylesheet is in the page", () => ev(`getComputedStyle(${$("#outer")}).borderTopStyle`), "solid");
 await check("Platform.runLater ran, getScene", () => text("later"), "ran later true true");
 await check("scene width binding", () => text("size"), /^scene \d{3,4}$/);

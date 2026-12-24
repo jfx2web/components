@@ -1,4 +1,4 @@
-// node containers.mjs <port> <fileUrl>: the layout containers of luvmlfx, measured in the browser and driven with real mouse and keyboard input.
+// node containers.mjs <port> <fileUrl>: the layout containers of jfx2web, measured in the browser and driven with real mouse and keyboard input.
 import { openPage } from "./open.mjs";
 const [port, url] = process.argv.slice(2);
 const sleep = ms => new Promise(r => setTimeout(r, ms));

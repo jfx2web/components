@@ -1,4 +1,4 @@
-// node tasks.mjs <port> <fileUrl>: drives the luvmlfx task list and checks rows, ticks, styles and the count after each step.
+// node tasks.mjs <port> <fileUrl>: drives the jfx2web task list and checks rows, ticks, styles and the count after each step.
 import { openPage } from "./open.mjs";
 const [port, url] = process.argv.slice(2);
 const sleep = ms => new Promise(r => setTimeout(r, ms));

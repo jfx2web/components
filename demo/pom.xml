@@ -2,9 +2,9 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>io.github.luvml</groupId>
-    <artifactId>luvmlfx-demo</artifactId>
-    <version>2.6-SNAPSHOT</version>
-    <name>luvmlfx-demo</name>
+    <artifactId>jfx2web-demo</artifactId>
+    <version>0.1-SNAPSHOT</version>
+    <name>jfx2web-demo</name>
     <description>A counter: a label and buttons bound to a JavaFX property, in the browser.</description>
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
@@ -13,7 +13,7 @@
         <web.dir>${project.build.directory}/web</web.dir>
     </properties>
     <dependencies>
-        <dependency><groupId>io.github.luvml</groupId><artifactId>luvmlfx</artifactId><version>2.6-SNAPSHOT</version></dependency>
+        <dependency><groupId>io.github.luvml</groupId><artifactId>jfx2web</artifactId><version>0.1-SNAPSHOT</version></dependency>
         <dependency><groupId>org.teavm</groupId><artifactId>teavm-classlib</artifactId><version>${teavm.version}</version><scope>provided</scope></dependency>
         <dependency><groupId>org.teavm</groupId><artifactId>teavm-jso</artifactId><version>${teavm.version}</version><scope>provided</scope></dependency>
         <dependency><groupId>org.teavm</groupId><artifactId>teavm-jso-apis</artifactId><version>${teavm.version}</version><scope>provided</scope></dependency>
@@ -52,7 +52,7 @@
                         <id>counter</id>
                         <goals><goal>compile</goal></goals>
                         <configuration>
-                            <mainClass>luvmlfx.demo.CounterMain</mainClass>
+                            <mainClass>jfx2web.demo.CounterMain</mainClass>
                             <entryPointName>counter</entryPointName>
                             <targetFileName>counter.js</targetFileName>
                         </configuration>
@@ -61,7 +61,7 @@
                         <id>hello</id>
                         <goals><goal>compile</goal></goals>
                         <configuration>
-                            <mainClass>luvmlfx.demo.HelloMain</mainClass>
+                            <mainClass>jfx2web.demo.HelloMain</mainClass>
                             <entryPointName>hello</entryPointName>
                             <targetFileName>hello.js</targetFileName>
                         </configuration>
@@ -70,7 +70,7 @@
                         <id>modena</id>
                         <goals><goal>compile</goal></goals>
                         <configuration>
-                            <mainClass>luvmlfx.demo.ModenaMain</mainClass>
+                            <mainClass>jfx2web.demo.ModenaMain</mainClass>
                             <entryPointName>modena</entryPointName>
                             <targetFileName>modena.js</targetFileName>
                         </configuration>
@@ -79,7 +79,7 @@
                         <id>gallery</id>
                         <goals><goal>compile</goal></goals>
                         <configuration>
-                            <mainClass>luvmlfx.demo.GalleryMain</mainClass>
+                            <mainClass>jfx2web.demo.GalleryMain</mainClass>
                             <entryPointName>gallery</entryPointName>
                             <targetFileName>gallery.js</targetFileName>
                         </configuration>
@@ -88,7 +88,7 @@
                         <id>tasks</id>
                         <goals><goal>compile</goal></goals>
                         <configuration>
-                            <mainClass>luvmlfx.demo.TaskListMain</mainClass>
+                            <mainClass>jfx2web.demo.TaskListMain</mainClass>
                             <entryPointName>tasks</entryPointName>
                             <targetFileName>tasks.js</targetFileName>
                         </configuration>
@@ -97,7 +97,7 @@
                         <id>controls</id>
                         <goals><goal>compile</goal></goals>
                         <configuration>
-                            <mainClass>luvmlfx.demo.ControlsMain</mainClass>
+                            <mainClass>jfx2web.demo.ControlsMain</mainClass>
                             <entryPointName>controls</entryPointName>
                             <targetFileName>controls.js</targetFileName>
                         </configuration>
@@ -106,7 +106,7 @@
                         <id>containers</id>
                         <goals><goal>compile</goal></goals>
                         <configuration>
-                            <mainClass>luvmlfx.demo.ContainersMain</mainClass>
+                            <mainClass>jfx2web.demo.ContainersMain</mainClass>
                             <entryPointName>containers</entryPointName>
                             <targetFileName>containers.js</targetFileName>
                         </configuration>
@@ -115,7 +115,7 @@
                         <id>data</id>
                         <goals><goal>compile</goal></goals>
                         <configuration>
-                            <mainClass>luvmlfx.demo.DataMain</mainClass>
+                            <mainClass>jfx2web.demo.DataMain</mainClass>
                             <entryPointName>data</entryPointName>
                             <targetFileName>data.js</targetFileName>
                         </configuration>
@@ -124,7 +124,7 @@
                         <id>popups</id>
                         <goals><goal>compile</goal></goals>
                         <configuration>
-                            <mainClass>luvmlfx.demo.PopupsMain</mainClass>
+                            <mainClass>jfx2web.demo.PopupsMain</mainClass>
                             <entryPointName>popups</entryPointName>
                             <targetFileName>popups.js</targetFileName>
                         </configuration>
@@ -133,7 +133,7 @@
                         <id>base</id>
                         <goals><goal>compile</goal></goals>
                         <configuration>
-                            <mainClass>luvmlfx.demo.BaseMain</mainClass>
+                            <mainClass>jfx2web.demo.BaseMain</mainClass>
                             <entryPointName>base</entryPointName>
                             <targetFileName>base.js</targetFileName>
                         </configuration>
@@ -142,7 +142,7 @@
                         <id>graphics</id>
                         <goals><goal>compile</goal></goals>
                         <configuration>
-                            <mainClass>luvmlfx.demo.GraphicsMain</mainClass>
+                            <mainClass>jfx2web.demo.GraphicsMain</mainClass>
                             <entryPointName>graphics</entryPointName>
                             <targetFileName>graphics.js</targetFileName>
                         </configuration>
@@ -151,7 +151,7 @@
                         <id>fields</id>
                         <goals><goal>compile</goal></goals>
                         <configuration>
-                            <mainClass>luvmlfx.demo.FieldsMain</mainClass>
+                            <mainClass>jfx2web.demo.FieldsMain</mainClass>
                             <entryPointName>fields</entryPointName>
                             <targetFileName>fields.js</targetFileName>
                         </configuration>

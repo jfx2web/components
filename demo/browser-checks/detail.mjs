@@ -1,4 +1,4 @@
-// node detail.mjs <port> <fileUrl>: selection and the detail pane of the luvmlfx task list, with real mouse and keyboard input.
+// node detail.mjs <port> <fileUrl>: selection and the detail pane of the jfx2web task list, with real mouse and keyboard input.
 import { openPage } from "./open.mjs";
 const [port, url] = process.argv.slice(2);
 const sleep = ms => new Promise(r => setTimeout(r, ms));

@@ -1,4 +1,4 @@
-// node controls.mjs <port> <fileUrl>: every luvmlfx simple control, with real mouse and keyboard input.
+// node controls.mjs <port> <fileUrl>: every jfx2web simple control, with real mouse and keyboard input.
 import { openPage } from "./open.mjs";
 const [port, url] = process.argv.slice(2);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
