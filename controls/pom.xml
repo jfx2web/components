@@ -5,6 +5,10 @@
     <artifactId>jfx2web-controls</artifactId>
     <name>jfx2web-controls</name>
     <description>Buttons, texts, lists, trees, menus, dialogs, pickers.</description>
+    <licenses>
+        <license><name>Apache License, Version 2.0</name><url>https://www.apache.org/licenses/LICENSE-2.0.txt</url><distribution>repo</distribution></license>
+        <license><name>GPL-2.0-only WITH Classpath-exception-2.0</name><url>https://openjdk.org/legal/gplv2+ce.html</url><distribution>repo</distribution><comments>ColorPalette.java</comments></license>
+    </licenses>
     <dependencies>
         <dependency><groupId>io.github.jfx2web</groupId><artifactId>jfx2web-graphics</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>io.github.jfx2web</groupId><artifactId>jfx2web-modena</artifactId><version>${project.version}</version></dependency>
