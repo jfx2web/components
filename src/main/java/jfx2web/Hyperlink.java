@@ -20,6 +20,11 @@ public class Hyperlink extends ButtonBase {
         Theme.needs("hyperlink", HyperlinkCss::rules);
     }
 
+    public Hyperlink(String text, Node graphic) {
+        this(text);
+        setGraphic(graphic);
+    }
+
     @Override
     protected MutableElement_I<?> render() {
         return button(typeButton(), content(), onclick(this::fire), Pseudo.of("visited", visited));

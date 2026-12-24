@@ -35,6 +35,38 @@ public class TilePane extends Pane {
         getChildren().addAll(children);
     }
 
+    private IntegerProperty prefRows;
+    private ObjectProperty<Orientation> orientation;
+
+    /** VERTICAL fills column by column, prefRows tiles each. */
+    public final ObjectProperty<Orientation> orientationProperty() {
+        if (orientation == null) {
+            orientation = new SimpleObjectProperty<>(this, "orientation", Orientation.HORIZONTAL);
+            orientation.addListener((o, was, now) -> turn());
+            whenShown(el -> turn());
+        }
+        return orientation;
+    }
+    public final Orientation getOrientation() { return orientation == null ? Orientation.HORIZONTAL : orientation.get(); }
+    public final void setOrientation(Orientation value) { orientationProperty().set(value); }
+    public final IntegerProperty prefRowsProperty() {
+        if (prefRows == null) {
+            prefRows = new SimpleIntegerProperty(this, "prefRows", 5);
+            prefRows.addListener((o, was, now) -> turn());
+        }
+        return prefRows;
+    }
+    public final int getPrefRows() { return prefRows == null ? 5 : prefRows.get(); }
+    public final void setPrefRows(int value) { prefRowsProperty().set(value); }
+
+    private void turn() {
+        if (element == null) return;
+        var down = getOrientation() == Orientation.VERTICAL;
+        Dom.style(element, "grid-auto-flow", down ? "column" : null);
+        Dom.style(element, "grid-template-rows", down ? "repeat(" + getPrefRows() + ",auto)" : null);
+        if (down) Dom.style(element, "grid-template-columns", "none");
+    }
+
     public static void setAlignment(Node child, Pos value) {
         child.at.alignment = value;
         child.constrained();

@@ -29,6 +29,8 @@ final class VirtualFlow<E, C extends IndexedCell<?>> {
     private JSObject box, before, after;
     private double measured, fixed, viewport, top;
     private int from;
+    /** Rows side by side: then every row is in the page. */
+    boolean across;
 
     VirtualFlow(Supplier<ObservableList<E>> items, Supplier<C> make, BiConsumer<C, E> fill, Consumer<C> mark, String spacerTag) {
         this.items = items;
@@ -82,8 +84,8 @@ final class VirtualFlow<E, C extends IndexedCell<?>> {
         if (box == null) return;
         var list = items.get();
         var n = list.size();
-        var h = rowHeight();
-        int a = 0, b = Math.min(n, UNMEASURED);
+        var h = across ? 0 : rowHeight();
+        int a = 0, b = across ? n : Math.min(n, UNMEASURED);
         if (h > 0 && viewport > 0) {
             var rows = (int) Math.ceil(viewport / h) + AROUND;
             a = Math.max(0, Math.min((int) (top / h) - AROUND, n - rows));
@@ -137,7 +139,9 @@ final class VirtualFlow<E, C extends IndexedCell<?>> {
             mark.accept(cell);
             var el = Live.create(cell);
             var height = windowed || fixed > 0;
-            Dom.style(el, "height", height ? h + "px" : null);
+            Dom.style(el, "height", height && !across ? h + "px" : null);
+            Dom.style(el, "width", fixed > 0 && across ? fixed + "px" : null);
+            Dom.style(el, "flex", across ? "0 0 auto" : null);
             Dom.style(el, "box-sizing", height ? "border-box" : null);
             RowDom.place(box, el, lead + i);
         }

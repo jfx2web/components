@@ -167,7 +167,10 @@ const inner = () => ev(`(() => { const f = getComputedStyle(${$("#looks")}).filt
 await check("a new style takes the old back; inner shadow replaces the filter", async () => [...await look("color", "outline-style", "padding-top", "box-shadow"), ...await inner()],
   ["rgb(0, 128, 0)", "none", "0px", "none", true, false, "feFlood,feComposite,feOffset,feGaussianBlur,feComposite", true, "atop"]);
 await click("#fx");
-await check("-fx- is refused and says why", () => text("found"), /^setStyle takes web CSS here, not JavaFX CSS: -fx-effect/);
+await check("setStyle: a JavaFX declaration takes effect", () => ev(`getComputedStyle(${$("#looks")}).opacity`), "0.25");
+const named = errors.findIndex(e => e.includes("-fx-no-such-thing"));
+await check("setStyle: one without a web form is named on the console", () => named >= 0, true);
+if (named >= 0) errors.splice(named, 1);
 await check("a Pane places by layoutX and layoutY", () => ev(`(() => { const p = ${$("#free")}.getBoundingClientRect(), b = ${$("#b")}.getBoundingClientRect(); return [Math.round(b.x - p.x), Math.round(b.y - p.y)]; })()`), [35, 10]);
 await click("#order");
 await check("toFront, layout again, bounds, getParent, lookup", () => text("found"), "order a x=100 parent=free lookup=true 3");

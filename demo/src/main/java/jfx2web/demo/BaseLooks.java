@@ -22,14 +22,7 @@ final class BaseLooks {
             tile.setStyle("color: green");
             tile.setEffect(new InnerShadow(6, Color.BLACK));
         });
-        var fx = button("fx", "refuse -fx-", () -> {
-            try {
-                tile.setStyle("-fx-effect: null");
-                found.setText("accepted");
-            } catch (IllegalArgumentException refused) {
-                found.setText(refused.getMessage());
-            }
-        });
+        var fx = button("fx", "-fx- style", () -> tile.setStyle("-fx-opacity: 0.25; -fx-no-such-thing: 1"));
 
         var a = label("a", "A");
         var b = label("b", "B");

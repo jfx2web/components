@@ -2,6 +2,7 @@ package jfx2web;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.ReadOnlyBooleanProperty;
@@ -12,12 +13,14 @@ import javafx.beans.property.StringProperty;
 import javafx.event.Event;
 import javafx.event.EventHandler;
 import javafx.util.Callback;
+import org.teavm.interop.Async;
+import org.teavm.interop.AsyncCallback;
 import org.teavm.jso.JSObject;
 
 /**
- * A modal dialog on the browser's dialog element. A page cannot wait for an answer, so there is no showAndWait: use
- * {@link #show(Consumer)}, or listen to {@link #resultProperty}. Esc and the close cross work only if the dialog has one
- * button or a cancel button, as in JavaFX.
+ * A modal dialog on the browser's dialog element. {@link #showAndWait} waits for the answer in a page that called
+ * {@link Waiting#allow}; any page can use {@link #show(Consumer)}, or listen to {@link #resultProperty}. Esc and the close
+ * cross work only if the dialog has one button or a cancel button, as in JavaFX.
  */
 public class Dialog<R> {
     private static final List<Dialog<?>> OPEN = new ArrayList<>();
@@ -31,6 +34,8 @@ public class Dialog<R> {
     private DialogPane pane;
     private JSObject returnTo;
     private Consumer<? super R> answer;
+    private Modality modality = Modality.APPLICATION_MODAL;
+    private Runnable closed;
 
     public Dialog() { setDialogPane(new DialogPane()); }
 
@@ -53,10 +58,27 @@ public class Dialog<R> {
         result.set(null);
         returnTo = PopupDom.focused();
         OPEN.add(this);
-        PopupDom.modal(Live.create(stage), returnTo);
+        if (modality == Modality.NONE) PopupDom.modeless(Live.create(stage));
+        else PopupDom.modal(Live.create(stage), returnTo);
         showing.set(true);
         fireDefaultFocus();
     }
+
+    /** Shows the dialog and waits for it to close, while the page lives on. Needs {@link Waiting#allow} and a button or menu action. */
+    public Optional<R> showAndWait() {
+        if (!Waiting.inThread)
+            throw new IllegalStateException("showAndWait needs Waiting.allow() in main, and a button or menu action: or use show(result -> ...)");
+        open(null);
+        // while this thread waits, other events are not in a thread
+        Waiting.inThread = false;
+        awaitClose();
+        Waiting.inThread = true;
+        return Optional.ofNullable(result.get());
+    }
+
+    @Async private native void awaitClose();
+
+    private void awaitClose(AsyncCallback<Void> done) { closed = () -> done.complete(null); }
 
     /** Closes the dialog. */
     public void close() {
@@ -69,6 +91,10 @@ public class Dialog<R> {
         answer = null;
         if (onHidden.get() != null) onHidden.get().handle(new Event(this, null, Event.ANY));
         if (then != null && result.get() != null) then.accept(result.get());
+        var waiting = closed;
+        closed = null;
+        // resumed from a timer: a thread cannot be resumed from inside another one
+        if (waiting != null) Platform.runLater(waiting);
     }
 
     public void hide() { close(); }
@@ -97,6 +123,13 @@ public class Dialog<R> {
         result.set(converter == null ? (R) type : converter.call(type));
         close();
     }
+
+    /** Before it is shown. NONE leaves the page usable behind the dialog; the two others shade it, as there is one window. */
+    public final void initModality(Modality value) { modality = value; }
+    /** Accepted and without effect: a dialog here is always inside the page. */
+    public final void initOwner(Stage owner) {}
+    /** Accepted and without effect: the dialog is as large as its content. */
+    public final void setResizable(boolean value) {}
 
     public final StringProperty titleProperty() { return title; }
     public final String getTitle() { return title.get(); }

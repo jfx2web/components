@@ -7,6 +7,8 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
@@ -27,6 +29,15 @@ public class MenuBar extends Control {
         children.add(container);
         this.menus.addListener((ListChangeListener<Menu>) c -> rebuild());
         this.menus.addAll(menus);
+        whenShown(el -> menus().forEach(this::accelerate));
+    }
+
+    private java.util.stream.Stream<MenuItem> menus() { return menus.stream().map(m -> (MenuItem) m); }
+
+    private void accelerate(MenuItem item) {
+        if (item instanceof Menu menu) menu.getItems().forEach(this::accelerate);
+        var keys = item.getAccelerator();
+        if (keys != null && getScene() != null) getScene().getAccelerators().put(keys, item::fire);
     }
 
     private void rebuild() {
@@ -78,6 +89,15 @@ public class MenuBar extends Control {
 
     @Override
     protected MutableElement_I<?> render() { return div(attr("role", "menubar"), childrenFragment()); }
+
+    /** Accepted and without effect: a browser page has no system menu bar. */
+    public final BooleanProperty useSystemMenuBarProperty() {
+        if (useSystemMenuBar == null) useSystemMenuBar = new SimpleBooleanProperty(this, "useSystemMenuBar");
+        return useSystemMenuBar;
+    }
+    public final boolean isUseSystemMenuBar() { return useSystemMenuBar != null && useSystemMenuBar.get(); }
+    public final void setUseSystemMenuBar(boolean value) { useSystemMenuBarProperty().set(value); }
+    private BooleanProperty useSystemMenuBar;
 
     public final ObservableList<Menu> getMenus() { return menus; }
 }

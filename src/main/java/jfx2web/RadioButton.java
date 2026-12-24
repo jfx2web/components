@@ -21,6 +21,11 @@ public class RadioButton extends ToggleButton {
         Theme.needs("radio-button", RadioButtonCss::rules);
     }
 
+    public RadioButton(String text, Node graphic) {
+        this(text);
+        setGraphic(graphic);
+    }
+
     @Override
     protected MutableElement_I<?> render() {
         return label(input(typeRadio(), class_("fx-native"), Bind.disabled(disable), new OnAttach("radio", el -> radio = el),

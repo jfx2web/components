@@ -34,6 +34,11 @@ public class ToggleButton extends ButtonBase implements Toggle {
         });
     }
 
+    public ToggleButton(String text, Node graphic) {
+        this(text);
+        setGraphic(graphic);
+    }
+
     @Override
     protected MutableElement_I<?> render() {
         return button(typeButton(), content(), onclick(this::fire), Pseudo.of("selected", selected), Bind.attr("aria-pressed", selected));

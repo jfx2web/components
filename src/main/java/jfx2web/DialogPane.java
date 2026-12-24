@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
+import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleObjectProperty;
@@ -32,6 +33,7 @@ public class DialogPane extends Pane {
     private final Slot buttonRow = new Slot("container").display("flex");
     private final Label headerLabel = new Label();
     private final Label contentLabel = new Label();
+    private Disclosed details;
     /** What a press of one of the buttons does; the dialog sets it. */
     Consumer<ButtonType> pressed;
 
@@ -84,6 +86,7 @@ public class DialogPane extends Pane {
             hasCancel |= button.isCancelButton();
             all.add(button);
         }
+        if (details != null) all.add(details.link);
         sync(buttonRow.getChildren(), all);
     }
 
@@ -100,6 +103,24 @@ public class DialogPane extends Pane {
         var headed = headerText.map(t -> !t.isEmpty()).orElse(false);
         return div(Pseudo.of("header", headed), Pseudo.of("no-header", headed.map(h -> !h).orElse(true)), childrenFragment());
     }
+
+    /** What "Show Details" opens under the content. */
+    public final ObjectProperty<Node> expandableContentProperty() {
+        if (details == null) {
+            details = new Disclosed();
+            getChildren().add(3, details.holder);
+            rebuild();
+        }
+        return details.content;
+    }
+    public final Node getExpandableContent() { return details == null ? null : details.content.get(); }
+    public final void setExpandableContent(Node value) { expandableContentProperty().set(value); }
+    public final BooleanProperty expandedProperty() {
+        expandableContentProperty();
+        return details.expanded;
+    }
+    public final boolean isExpanded() { return details != null && details.expanded.get(); }
+    public final void setExpanded(boolean value) { expandedProperty().set(value); }
 
     public final StringProperty headerTextProperty() { return headerText; }
     public final String getHeaderText() { return headerText.get(); }

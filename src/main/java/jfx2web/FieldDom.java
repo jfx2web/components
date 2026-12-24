@@ -17,6 +17,12 @@ final class FieldDom {
     @JSBody(params = {"input", "value"}, script = "input.value = value; if (input.showPicker) input.showPicker(); else input.click();")
     static native void chooseColor(JSObject input, String value);
 
+    @JSBody(params = {"el"}, script = "el.select();")
+    static native void selectAll(JSObject el);
+
+    @JSBody(params = {"el", "at"}, script = "if (el.setSelectionRange) el.setSelectionRange(at, at);")
+    static native void caret(JSObject el, int at);
+
     @JSBody(params = {"input"}, script = "return input.value;")
     static native String value(JSObject input);
 }

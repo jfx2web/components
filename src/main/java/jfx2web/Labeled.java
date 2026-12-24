@@ -14,7 +14,7 @@ import luvx.Frag_I;
 import org.teavm.jso.JSObject;
 
 /** A control that shows a text, and a graphic before it. */
-public abstract class Labeled extends Control {
+public abstract class Labeled extends LabeledLook {
     final StringProperty text = new SimpleStringProperty(this, "text", "");
     final ObjectProperty<Node> graphic = new SimpleObjectProperty<>(this, "graphic");
 

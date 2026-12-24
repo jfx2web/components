@@ -106,7 +106,7 @@ public abstract class NodeLook extends NodeMore {
         return p;
     }
 
-    /** Web CSS declarations ({@code "color: red; padding: 4px"}), and the common JavaFX ones, translated; other -fx- declarations are refused. */
+    /** JavaFX CSS declarations or web CSS; see {@link FxStyle}. */
     public final StringProperty styleProperty() {
         if (style == null) {
             style = new SimpleStringProperty(this, "style", "");
@@ -157,10 +157,7 @@ public abstract class NodeLook extends NodeMore {
     public final double getLayoutY() { return layoutY == null ? 0 : layoutY.get(); }
     public final void setLayoutY(double v) { layoutYProperty().set(v); }
     public final String getStyle() { return style == null ? "" : style.get(); }
-    public final void setStyle(String v) {
-        FxStyle.css(v);
-        styleProperty().set(v);
-    }
+    public final void setStyle(String v) { styleProperty().set(v); }
     public final Effect getEffect() { return effect == null ? null : effect.get(); }
     public final void setEffect(Effect v) { effectProperty().set(v); }
     public final Cursor getCursor() { return cursor == null ? null : cursor.get(); }

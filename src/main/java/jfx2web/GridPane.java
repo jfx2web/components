@@ -2,20 +2,96 @@ package jfx2web;
 
 import static luvml.E.*;
 
+import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.DoubleProperty;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
+import javafx.collections.ObservableList;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import luvx.mutable.MutableElement_I;
 import org.teavm.jso.JSObject;
 
-/** Children in cells, by column and row: a CSS grid. A column or row with an ALWAYS or SOMETIMES grow child takes the spare room. */
+/**
+ * Children in cells, by column and row: a CSS grid. A column or row with an ALWAYS or SOMETIMES grow child takes the
+ * spare room; column and row constraints size their track.
+ */
 public class GridPane extends Pane {
     final DoubleProperty hgap = new SimpleDoubleProperty(this, "hgap", 0);
     final DoubleProperty vgap = new SimpleDoubleProperty(this, "vgap", 0);
     final ObjectProperty<Pos> alignment = new SimpleObjectProperty<>(this, "alignment", Pos.TOP_LEFT);
 
+    private ObservableList<ColumnConstraints> columns;
+    private ObservableList<RowConstraints> rows;
+    private BooleanProperty gridLinesVisible;
+
     public GridPane() { getStyleClass().add("grid-pane"); }
+
+    public final ObservableList<ColumnConstraints> getColumnConstraints() {
+        if (columns == null) {
+            columns = FXCollections.observableArrayList();
+            columns.addListener((ListChangeListener<ColumnConstraints>) c -> {
+                for (var each : columns) each.changed = this::relayoutAll;
+                relayoutAll();
+            });
+        }
+        return columns;
+    }
+
+    public final ObservableList<RowConstraints> getRowConstraints() {
+        if (rows == null) {
+            rows = FXCollections.observableArrayList();
+            rows.addListener((ListChangeListener<RowConstraints>) c -> {
+                for (var each : rows) each.changed = this::relayoutAll;
+                relayoutAll();
+            });
+        }
+        return rows;
+    }
+
+    /** Lines between the cells, to see the grid while building it. */
+    public final BooleanProperty gridLinesVisibleProperty() {
+        if (gridLinesVisible == null) {
+            gridLinesVisible = new SimpleBooleanProperty(this, "gridLinesVisible");
+            gridLinesVisible.addListener((o, was, now) -> relayoutAll());
+        }
+        return gridLinesVisible;
+    }
+    public final boolean isGridLinesVisible() { return gridLinesVisible != null && gridLinesVisible.get(); }
+    public final void setGridLinesVisible(boolean value) { gridLinesVisibleProperty().set(value); }
+
+    public void addRow(int row, Node... children) {
+        var at = 0;
+        for (var c : getChildren()) if (c.at.row == row) at = Math.max(at, c.at.column + c.at.columnSpan);
+        for (var child : children) add(child, at++, row);
+    }
+
+    public void addColumn(int column, Node... children) {
+        var at = 0;
+        for (var c : getChildren()) if (c.at.column == column) at = Math.max(at, c.at.row + c.at.rowSpan);
+        for (var child : children) add(child, column, at++);
+    }
+
+    public static void setConstraints(Node child, int column, int row, int columnSpan, int rowSpan, HPos halignment, VPos valignment) {
+        setConstraints(child, column, row, columnSpan, rowSpan, halignment, valignment, null, null, null);
+    }
+
+    public static void setConstraints(Node child, int column, int row, int columnSpan, int rowSpan, HPos halignment, VPos valignment,
+        Priority hgrow, Priority vgrow) {
+        setConstraints(child, column, row, columnSpan, rowSpan, halignment, valignment, hgrow, vgrow, null);
+    }
+
+    public static void setConstraints(Node child, int column, int row, int columnSpan, int rowSpan, HPos halignment, VPos valignment,
+        Priority hgrow, Priority vgrow, Insets margin) {
+        child.at.halignment = halignment;
+        child.at.valignment = valignment;
+        child.at.hgrow = hgrow;
+        child.at.vgrow = vgrow;
+        child.at.margin = margin;
+        setConstraints(child, column, row, columnSpan, rowSpan);
+    }
 
     public void add(Node child, int column, int row) { add(child, column, row, 1, 1); }
 
@@ -51,18 +127,30 @@ public class GridPane extends Pane {
         var at = child.at;
         set(child, "grid-column", (at.column + 1) + " / span " + at.columnSpan);
         set(child, "grid-row", (at.row + 1) + " / span " + at.rowSpan);
-        Cells.align(this, child, at.halignment == null ? "flex-start" : at.halignment.css, at.valignment == null ? "center" : at.valignment.css);
+        var column = columns != null && at.column < columns.size() ? columns.get(at.column) : null;
+        var row = rows != null && at.row < rows.size() ? rows.get(at.row) : null;
+        var h = at.halignment != null ? at.halignment : column == null ? null : column.getHalignment();
+        var v = at.valignment != null ? at.valignment : row == null ? null : row.getValignment();
+        Cells.align(this, child, h == null ? "flex-start" : h.css, v == null ? "center" : v.css);
+        if (column != null && !column.isFillWidth()) set(child, "justify-self", h == null ? "flex-start" : h.css);
+        if (row != null && !row.isFillHeight()) set(child, "align-self", v == null ? "center" : v.css);
     }
 
     @Override
     void arranged(JSObject box) {
         Dom.style(box, "grid-template-columns", tracks(true));
         Dom.style(box, "grid-template-rows", tracks(false));
+        if (gridLinesVisible != null) GridLines.draw(box, gridLinesVisible.get() ? count(true) : 0, count(false));
+    }
+
+    private int count(boolean across) {
+        var count = across ? columns == null ? 0 : columns.size() : rows == null ? 0 : rows.size();
+        for (var c : children) count = Math.max(count, across ? c.at.column + c.at.columnSpan : c.at.row + c.at.rowSpan);
+        return count;
     }
 
     private String tracks(boolean columns) {
-        var count = 0;
-        for (var c : children) count = Math.max(count, columns ? c.at.column + c.at.columnSpan : c.at.row + c.at.rowSpan);
+        var count = count(columns);
         var tracks = new StringBuilder();
         for (var i = 0; i < count; i++) {
             var grows = false;
@@ -70,7 +158,8 @@ public class GridPane extends Pane {
                 var priority = columns ? c.at.hgrow : c.at.vgrow;
                 if ((columns ? c.at.column : c.at.row) == i && priority != null && priority != Priority.NEVER) grows = true;
             }
-            tracks.append(grows ? "minmax(auto,1fr) " : "auto ");
+            var constrained = columns ? this.columns != null && i < this.columns.size() : rows != null && i < rows.size();
+            tracks.append(constrained ? columns ? this.columns.get(i).track() : rows.get(i).track() : grows ? "minmax(auto,1fr)" : "auto").append(' ');
         }
         return count == 0 ? null : tracks.toString().trim();
     }

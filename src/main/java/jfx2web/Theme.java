@@ -18,6 +18,8 @@ public final class Theme {
 
     private Theme() {}
 
+    static Palette palette() { return skin instanceof SheetSkin s ? s.palette : Palette.MODENA; }
+
     public static void modena() { use(Palette.MODENA); }
     public static void modena(String base) { use(Palette.of(base, "#0096c9", "#039ed3")); }
 

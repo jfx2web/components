@@ -21,6 +21,11 @@ public class Button extends ButtonBase {
         Theme.needs("button", ButtonCss::rules);
     }
 
+    public Button(String text, Node graphic) {
+        this(text);
+        setGraphic(graphic);
+    }
+
     @Override
     protected MutableElement_I<?> render() {
         return button(typeButton(), content(), onclick(this::fire), Pseudo.of("default", defaultButton),

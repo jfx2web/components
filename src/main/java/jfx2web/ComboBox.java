@@ -35,6 +35,7 @@ public class ComboBox<T> extends Control {
     final ObjectProperty<EventHandler<ActionEvent>> onAction = new SimpleObjectProperty<>(this, "onAction");
     private final PopupControl popup;
     private TextField editor;
+    private SingleSelectionModel<T> selection;
 
     public ComboBox() {
         getStyleClass().addAll("combo-box-base", "combo-box");
@@ -56,6 +57,11 @@ public class ComboBox<T> extends Control {
     public ComboBox(ObservableList<T> items) {
         this();
         setItems(items);
+    }
+
+    public final SingleSelectionModel<T> getSelectionModel() {
+        if (selection == null) selection = SingleSelectionModel.of(this::getItems, value);
+        return selection;
     }
 
     /** The value in the button or the editor. */

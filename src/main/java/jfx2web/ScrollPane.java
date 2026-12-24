@@ -63,4 +63,13 @@ public class ScrollPane extends Control {
     public final ObjectProperty<ScrollBarPolicy> vbarPolicyProperty() { return vbarPolicy; }
     public final ScrollBarPolicy getVbarPolicy() { return vbarPolicy.get(); }
     public final void setVbarPolicy(ScrollBarPolicy value) { vbarPolicy.set(value); }
+
+    /** When a {@link ScrollPane} shows a scroll bar. */
+    public static enum ScrollBarPolicy {
+        NEVER("hidden"), ALWAYS("scroll"), AS_NEEDED("auto");
+
+        final String css;
+
+        ScrollBarPolicy(String css) { this.css = css; }
+    }
 }

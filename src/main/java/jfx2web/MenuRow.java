@@ -34,11 +34,22 @@ final class MenuRow extends Labeled {
         var el = div(attr("tabindex", "-1"), attr("role", item instanceof CheckMenuItem ? "menuitemcheckbox" : item instanceof RadioMenuItem ? "menuitemradio" : "menuitem"),
             div(class_("left-container"), div(class_(item instanceof RadioMenuItem ? "radio" : "check"))),
             content(),
-            div(class_("right-container"), div(class_("arrow"))),
+            div(class_("right-container"), div(class_("arrow")), span(class_("accelerator-text"), new OnAttach("accelerator", this::accelerator))),
             new OnAttach("row", this::listen));
         if (ticked != null) el.addAttributes(Pseudo.of("checked", ticked), Bind.attr("aria-checked", ticked));
         if (item instanceof Menu sub) el.addAttributes(Pseudo.of("showing", sub.showing));
         return el;
+    }
+
+    private void accelerator(JSObject el) {
+        var keys = item.accelerator;
+        if (keys == null) return;
+        write(el, keys.get());
+        keys.addListener((o, was, now) -> write(el, now));
+    }
+
+    private static void write(JSObject el, KeyCombination keys) {
+        if (keys != null) Dom.text(el, keys.getDisplayText().replace("Shortcut", InputEvent.mac() ? "Meta" : "Ctrl"));
     }
 
     private void listen(JSObject el) {

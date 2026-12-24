@@ -19,7 +19,9 @@ final class RowInput {
     }
 
     /** Arrows, Home, End, PageUp, PageDown; with multiple selection Shift extends, Ctrl moves only, Ctrl+Space toggles, Ctrl+A takes all. */
-    static void key(MultipleSelectionModel<?> selection, int size, int page, DomEvent e) {
+    static void key(MultipleSelectionModel<?> selection, int size, int page, DomEvent e) { key(selection, size, page, false, e); }
+
+    static void key(MultipleSelectionModel<?> selection, int size, int page, boolean across, DomEvent e) {
         var mods = RowDom.modifiers((JSObject) e.raw());
         var multiple = selection.getSelectionMode() == SelectionMode.MULTIPLE;
         var at = selection.focus;
@@ -34,7 +36,9 @@ final class RowInput {
             e.preventDefault();
             return;
         }
-        var to = switch (e.key()) {
+        var key = e.key();
+        if (across) key = switch (key) { case "ArrowRight" -> "ArrowDown"; case "ArrowLeft" -> "ArrowUp"; case "ArrowUp", "ArrowDown" -> ""; default -> key; };
+        var to = switch (key) {
             case "ArrowDown" -> at + 1;
             case "ArrowUp" -> at < 0 ? size - 1 : at - 1;
             case "Home" -> 0;
