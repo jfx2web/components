@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# fx.sh <generated.fx.css>: JavaFX drawn with modena's palette plus our generated rules, against JavaFX with its own modena.
+# Everything converted must be identical to the pixel; what is not converted yet differs.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd -W); t=$here/target; m2=$(cygpath -m "$HOME")/.m2/repository/org/openjfx; mp=""
+for a in base graphics controls; do mp="$mp$m2/javafx-$a/25.0.2/javafx-$a-25.0.2-win.jar;"; done
+jrun() { java -Xmx512m -Dglass.win.uiScale=1 -cp "$t/classes" --module-path "$mp" --add-modules javafx.controls --enable-native-access=javafx.graphics "$@"; }
+unzip -p "$m2/javafx-controls/25.0.2/javafx-controls-25.0.2-win.jar" com/sun/javafx/scene/control/skin/modena/modena.css | sed '/BUTTON LIKE THINGS/,$d' > "$t/ours.css"
+cat "$1" >> "$t/ours.css"
+rm -rf "$t/fx-ours" "$t/fx-out"
+jrun lookcheck.Reference "$t/fx-ours" "$t/ours.css" 2>&1 | grep -iE 'css|warn|specimens' | head -20 &
+[ -f "$t/ref-modena/specimens.json" ] || jrun lookcheck.Reference "$t/ref-modena"
+wait
+jrun lookcheck.Compare "$t/ref-modena" "$t/fx-ours" "$t/fx-out"

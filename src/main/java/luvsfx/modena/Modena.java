@@ -1,0 +1,17 @@
+/*
+ * Converted from modena.css of OpenJFX 25.
+ * Copyright (c) 2009, 2025, Oracle and/or its affiliates. All rights reserved.
+ * GNU General Public License version 2 only, with the "Classpath" exception as provided by Oracle.
+ */
+package luvsfx.modena;
+
+import luvsfx.*;
+
+/** All of modena that is converted so far, for the desktop and for checks. A web page takes only the modules of its controls. */
+public final class Modena {
+    private Modena() {}
+
+    public static Sheet everything() {
+        return Sheet.sheet(LabelCss.rules(), ButtonCss.rules(), TextInputCss.rules());
+    }
+}
