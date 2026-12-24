@@ -10,5 +10,7 @@ for c in counter:index hello:hello tasks:tasks detail:tasks controls:controls co
   timeout 150 node "$n.mjs" $port "$web/${c#*:}.html" > "$tmp/check-$n.txt" 2>&1 & jobs+=($!)
 done
 wait "${jobs[@]}"
+# fields runs by itself: it holds a button down, and a tab in the background gets no frames and only one timer a second
+timeout 150 node fields.mjs $port "$web/fields.html" > "$tmp/check-fields.txt" 2>&1
 for f in "$tmp"/check-*.txt; do echo "$(basename "$f" .txt): $(grep -c '^PASS' "$f") passed, $(grep -c '^FAIL' "$f") failed; $(grep -i 'errors in the page' "$f")"; grep -A1 '^FAIL' "$f"; done
 [ -z "$SHOTS" ] || for p in "gallery.html gallery" "gallery.html?base=3a3f44 gallery-dark"; do set -- $p; node shot.mjs $port "$web/$1" "$SHOTS/$2.png"; done
