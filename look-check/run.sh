@@ -18,13 +18,13 @@ for a in base graphics controls; do mp="$mp$m2/javafx-$a/25.0.2/javafx-$a-25.0.2
 
 mkdir -p "$t/classes"
 if [ ! -f "$t/classes/built" ] || [ -n "$(find "$here/src" -newer "$t/classes/built" -name '*.java')" ]; then
-  javac -J-Xmx512m -d "$t/classes" --module-path "$mp" --add-modules javafx.controls --add-exports javafx.controls/com.sun.javafx.scene.control=ALL-UNNAMED "$here"/src/lookcheck/*.java
+  javac -J-Xmx512m -d "$t/classes" --module-path "$mp" --add-modules javafx.controls --add-exports javafx.controls/com.sun.javafx.scene.control=ALL-UNNAMED --add-opens javafx.controls/javafx.scene.control.skin=ALL-UNNAMED "$here"/src/lookcheck/*.java
   touch "$t/classes/built"
 fi
-jrun() { java -Xmx512m -Dglass.win.uiScale=1 -cp "$t/classes" --module-path "$mp" --add-modules javafx.controls --add-exports javafx.controls/com.sun.javafx.scene.control=ALL-UNNAMED --enable-native-access=javafx.graphics "$@"; }
+jrun() { java -Xmx512m -Dglass.win.uiScale=1 -cp "$t/classes" --module-path "$mp" --add-modules javafx.controls --add-exports javafx.controls/com.sun.javafx.scene.control=ALL-UNNAMED --add-opens javafx.controls/javafx.scene.control.skin=ALL-UNNAMED --enable-native-access=javafx.graphics "$@"; }
 
 # the key also covers the specimen sources, so changing a specimen redraws the references
-hash=$( { [ -z "$css" ] || cat "$css"; echo "|$base|"; cat "$here"/src/lookcheck/{Specimen,Specimens,DataSpecimens,ChartSpecimens,Reference}.java; } | sha1sum | cut -c1-12)
+hash=$( { [ -z "$css" ] || cat "$css"; echo "|$base|"; cat "$here"/src/lookcheck/{Specimen,Specimens,DataSpecimens,ChartSpecimens,FieldSpecimens,Reference}.java; } | sha1sum | cut -c1-12)
 ref=$t/ref-$hash
 [ -f "$ref/specimens.json" ] || { rm -rf "$ref"; jrun lookcheck.Reference "$ref" "$css" "$base"; }
 
