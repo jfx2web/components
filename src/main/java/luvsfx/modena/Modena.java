@@ -16,6 +16,8 @@ public final class Modena {
             ToggleButtonCss.rules(), HyperlinkCss.rules(), SeparatorCss.rules(), ProgressBarCss.rules(), ProgressIndicatorCss.rules(), SliderCss.rules(),
             ChoiceBoxCss.rules(), ScrollBarCss.rules(), ScrollPaneCss.rules(), TextAreaCss.rules(), ListViewCss.rules(), SplitPaneCss.rules(),
             TabPaneCss.rules(), TitledPaneCss.rules(), AccordionCss.rules(), ToolBarCss.rules(), MenuButtonCss.rules(), ComboBoxCss.rules(), ContextMenuCss.rules(), MenuBarCss.rules(),
-            TooltipCss.rules(), DialogCss.rules(), TableViewCss.rules(), TreeViewCss.rules());
+            TooltipCss.rules(), DialogCss.rules(), TableViewCss.rules(), TreeViewCss.rules(),
+            ChartCss.rules(), AxisCss.rules(), ChartPlotCss.rules(), ScatterChartCss.rules(), LineChartCss.rules(), AreaChartCss.rules(),
+            BubbleChartCss.rules(), BarChartCss.rules(), PieChartCss.rules());
     }
 }

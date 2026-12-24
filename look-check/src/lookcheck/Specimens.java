@@ -257,6 +257,7 @@ interface Specimens {
         add.accept("dialog-pane", dialog("Header"));
         add.accept("dialog-pane-plain", dialog(null));
         DataSpecimens.add(add);
+        ChartSpecimens.add(add);
         return list;
     }
 }

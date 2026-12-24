@@ -1,7 +1,7 @@
 package luvsfx;
 
-/** A looked-up colour of JavaFX that the web side has under another name: {@code fx} on the desktop, {@code web} in the page. */
-record Named(String fx, Paint paint) implements Paint {
-    @Override public String web(Palette p) { return paint.web(p); }
-    @Override public boolean gradient() { return paint.gradient(); }
+/** A paint that JavaFX writes in its own words (a looked-up name of one section of modena, a radial gradient) and the web as another paint. */
+record Named(String fx, Paint as) implements Paint {
+    @Override public String web(Palette p) { return as.web(p); }
+    @Override public boolean gradient() { return as.gradient(); }
 }

@@ -40,7 +40,11 @@ public record Rgba(double r, double g, double b, double a) implements Paint {
         return (h < 0 ? h + 1 : h) * 360;
     }
 
-    private static Rgba hsb(double hue, double s, double v, double a) {
+    /** The hue in degrees, 0 to 360. */
+    public double hue() { return hue(Math.max(r, Math.max(g, b)), Math.min(r, Math.min(g, b))); }
+
+    /** A colour from hue (0 to 360), saturation, brightness and opacity, by JavaFX's arithmetic. */
+    public static Rgba hsb(double hue, double s, double v, double a) {
         return new Rgba(wave(5, hue, s, v), wave(3, hue, s, v), wave(1, hue, s, v), a);
     }
 

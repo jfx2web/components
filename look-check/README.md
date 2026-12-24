@@ -23,6 +23,8 @@ button, button-hover, button-armed, button-focused, button-disabled, button-defa
 
 table-view (200x122, columns Name 100 and City 70, four rows, the third selected; -focused with the second focused; -sorted by Name, ascending), tree-view (160x130, Root, an open branch with two leaves, a closed one; Leaf 1 selected; -focused with Open focused).
 
+Charts (320x240, `ChartSpecimens`): line-chart, area-chart, bar-chart, pie-chart, scatter-chart, bubble-chart; their pages are the HTML of luvmlfx's graphics demo.
+
 `specimens.json` in the reference folder has the picture size of each, margin included.
 
 ## Reading the numbers

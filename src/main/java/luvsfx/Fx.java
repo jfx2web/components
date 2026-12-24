@@ -91,4 +91,7 @@ public final class Fx {
 
     /** JavaFX looks up {@code fx}; the web paints {@code web}. */
     public static Paint named(String fx, Paint web) { return new Named(fx, web); }
+
+    /** Web only: a CSS gradient as it is. */
+    public static Paint css_gradient(String css) { return new CssText(css); }
 }
