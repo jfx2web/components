@@ -1,5 +1,7 @@
 package luvmlfx;
 
+import java.util.HashSet;
+import java.util.Set;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.*;
 import javafx.collections.FXCollections;
@@ -21,6 +23,10 @@ public abstract class Node {
     final ObjectProperty<Priority> grow = new SimpleObjectProperty<>(this, "grow");
     final ObservableList<String> styleClass = FXCollections.observableArrayList();
     JSObject element;
+    /** The parent that laid this node out, what it wants from that parent, and the CSS properties the parent set on it. */
+    Parent container;
+    final Constraints at = new Constraints();
+    final Set<String> placed = new HashSet<>();
     private Frag_I<?> built;
 
     /** The luvml element of this node, built once. */
@@ -38,14 +44,22 @@ public abstract class Node {
     public final Frag_I<?> fragment() {
         if (built == null) {
             var classes = Bindings.createStringBinding(() -> styleClass.isEmpty() ? null : String.join(" ", styleClass), styleClass);
-            built = render().addAttributes(Bind.attr("id", id), Bind.attr("class", classes), Bind.disabled(disable), Pseudo.of("disabled", disable),
+            var built0 = render();
+            built = built0.addAttributes(Bind.attr("id", id), Bind.attr("class", classes), Bind.disabled(disable), Pseudo.of("disabled", disable),
                 Bind.style("visibility", visible.map(v -> v ? null : "hidden")),
                 Bind.style("display", Bindings.createStringBinding(() -> managed.get() ? naturalDisplay() : "none", managed)),
-                Bind.style("flex-grow", grow.map(p -> p == Priority.ALWAYS ? "1" : null)),
+                Bind.styleIfSet("flex-grow", grow.map(p -> p == Priority.ALWAYS ? "1" : null)),
                 new OnAttach("node", el -> element = el));
+            decorate(built0);
         }
         return built;
     }
+
+    /** Adds what a subclass of Node binds on every element of its kind (Region: padding and sizes). */
+    void decorate(MutableElement_I<?> el) { }
+
+    /** A layout constraint of this node changed: its parent lays it out again. */
+    void constrained() { if (container != null) container.relayout(this); }
 
     public void requestFocus() { if (element != null) Dom.focus(element); }
 

@@ -1,18 +1,9 @@
 package luvmlfx;
 
 import java.util.function.Supplier;
-import luvsfx.Palette;
 import luvsfx.Rule;
-import luvsfx.Sheet;
 
-/** The theme's style element: the palette, then the rules of each control as it is first used. */
-final class Skin {
-    final Palette palette;
-
-    Skin(Palette palette) {
-        this.palette = palette;
-        Dom.sheet(Sheet.root(palette), true);
-    }
-
-    void add(Supplier<Rule[]> rules) { Dom.sheet(Sheet.sheet(rules.get()).web(palette), false); }
+/** What draws the theme. An interface on purpose: TeaVM leaves the whole theme out of a page in which nothing creates one, which it does not for a final class. */
+interface Skin {
+    void add(Supplier<Rule[]> rules);
 }

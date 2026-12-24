@@ -22,7 +22,7 @@ public final class Theme {
     public static void modena(String base) { use(Palette.of(base, "#0096c9", "#039ed3")); }
 
     public static void use(Palette palette) {
-        skin = new Skin(palette);
+        skin = new SheetSkin(palette);
         for (var rules : USED.values()) skin.add(rules);
     }
 

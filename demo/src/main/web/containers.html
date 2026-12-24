@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Containers: luvmlfx</title>
+<style>
+body { font: 14px system-ui, sans-serif; margin: 1rem; }
+.page > * { border: 1px solid #ccc; }
+.split-pane-divider { background: #ccc; }
+.tab { padding: 0.2rem 0.6rem; border: 1px solid #bbb; cursor: pointer; }
+.tab[data-fx~="selected"] { background: #dceafb; }
+.tab[aria-disabled="true"] { color: #999; }
+.tab-close-button { width: 10px; height: 10px; margin-left: 6px; background: #777; }
+.title .arrow { width: 0; height: 0; margin-right: 6px; border: 5px solid transparent; border-top-color: #555; }
+.titled-pane[data-fx~="collapsed"] > .title .arrow { border-top-color: transparent; border-left-color: #555; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="js/containers.js"></script>
+<script>containers([]);</script>
+</body>
+</html>

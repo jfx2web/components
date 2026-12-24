@@ -22,16 +22,22 @@ public class HBox extends Pane {
     public HBox(double spacing, Node... children) {
         this.spacing.set(spacing);
         getStyleClass().add("hbox");
+        fillHeight.addListener((o, was, now) -> relayoutAll());
         getChildren().addAll(children);
     }
 
     public static void setHgrow(Node child, Priority value) { child.grow.set(value); }
 
+    public static void setMargin(Node child, Insets value) {
+        child.at.margin = value;
+        child.constrained();
+    }
+
     @Override protected String naturalDisplay() { return "flex"; }
 
     @Override
     protected void place(Node child) {
-        if (child.element != null) Dom.style(child.element, "align-self", fillHeight.get() && child.fillsHeight() ? "stretch" : null);
+        set(child, "align-self", fillHeight.get() && child.fillsHeight() ? "stretch" : null);
     }
 
     @Override
