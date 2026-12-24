@@ -4,14 +4,19 @@ import static luvml.A.*;
 import static luvml.E.*;
 
 import java.util.List;
+import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
+import javafx.event.EventHandler;
 import javafx.util.Callback;
+import luvml.DomEvent;
+import org.teavm.jso.JSObject;
 import luvx.mutable.MutableElement_I;
 import luvsfx.modena.ListViewCss;
 
@@ -24,6 +29,15 @@ public class ListView<T> extends Control {
     final ObjectProperty<ObservableList<T>> items = new SimpleObjectProperty<>(this, "items", FXCollections.observableArrayList());
     final ObjectProperty<Callback<ListView<T>, ListCell<T>>> cellFactory = new SimpleObjectProperty<>(this, "cellFactory");
     final DoubleProperty fixedCellSize = new SimpleDoubleProperty(this, "fixedCellSize", Region.USE_COMPUTED_SIZE);
+    final ObjectProperty<Node> placeholder = new SimpleObjectProperty<>(this, "placeholder");
+    final BooleanProperty editable = new SimpleBooleanProperty(this, "editable");
+    final ObjectProperty<EventHandler<ListEditEvent<T>>> onEditStart = new SimpleObjectProperty<>(this, "onEditStart");
+    final ObjectProperty<EventHandler<ListEditEvent<T>>> onEditCommit = new SimpleObjectProperty<>(this, "onEditCommit",
+        e -> e.getListView().getItems().set(e.getIndex(), e.getNewValue()));
+    final ObjectProperty<EventHandler<ListEditEvent<T>>> onEditCancel = new SimpleObjectProperty<>(this, "onEditCancel");
+    private ListCell<T> edited;
+    private Slot empty;
+    private JSObject box;
     final MultipleSelectionModel<T> selection = new MultipleSelectionModel<>(items::get);
     final VirtualFlow<T, ListCell<T>> flow = new VirtualFlow<>(items::get, this::newCell, (cell, item) -> cell.updateItem(item, false), this::mark, "li");
     final ListChangeListener<T> follower = this::itemsChanged;
@@ -40,7 +54,9 @@ public class ListView<T> extends Control {
             now.addListener(follower);
             selection.clearSelection();
             flow.rebuild();
+            emptied();
         });
+        placeholder.addListener((o, was, now) -> showPlaceholder());
         selection.changed = flow::mark;
         selection.reveal = flow::reveal;
         cellFactory.addListener((o, was, now) -> flow.rebuild());
@@ -52,8 +68,65 @@ public class ListView<T> extends Control {
 
     @Override
     protected MutableElement_I<?> render() {
-        return ul(attr("tabindex", "0"), styleAttr("overflow:auto"), onkeydown(e -> RowInput.key(selection, getItems().size(), flow.page(), e)),
-            onscroll(() -> flow.scrolled()), new OnAttach("items", flow::attach));
+        return ul(attr("tabindex", "0"), styleAttr("overflow:auto"), onkeydown(this::pressed), onscroll(() -> flow.scrolled()), new OnAttach("items", this::viewShown));
+    }
+
+    private void viewShown(JSObject el) {
+        box = el;
+        showPlaceholder();
+        flow.attach(el);
+    }
+
+    /** The placeholder is the list's last child; the rows are placed before it. */
+    private void showPlaceholder() {
+        if (box == null) return;
+        if (empty != null) {
+            empty.getChildren().clear();
+            Dom.remove(empty.element);
+        }
+        empty = null;
+        if (getPlaceholder() == null) return;
+        empty = new Slot("placeholder", styleAttr("height:100%;place-items:center")).display("grid");
+        empty.show(getPlaceholder());
+        Dom.append(box, Live.create(empty));
+        emptied();
+    }
+
+    private void emptied() { if (empty != null) empty.setManaged(getItems().isEmpty()); }
+
+    private void pressed(DomEvent e) {
+        if (isEditable() && (e.key().equals("Enter") || e.key().equals("F2"))) {
+            for (var cell : flow.cells) if (cell.getIndex() == selection.focus && cell.keyboardEditable()) {
+                cell.startEdit();
+                if (cell.isEditing()) e.preventDefault();
+                return;
+            }
+        }
+        RowInput.key(selection, getItems().size(), flow.page(), e);
+    }
+
+    /** Only one cell is edited at a time. */
+    void editing(ListCell<T> cell) {
+        if (edited != null && edited != cell) edited.cancelEdit();
+        edited = cell;
+        tell(getOnEditStart(), cell.getIndex(), null);
+    }
+
+    void cancelled(int index) { tell(getOnEditCancel(), index, null); }
+
+    /** A row whose item the handler replaces stays selected. */
+    void committed(int index, T value) {
+        var selected = selection.isSelected(index);
+        tell(getOnEditCommit(), index, value);
+        if (selected && !selection.isSelected(index) && index < getItems().size()) selection.select(index);
+    }
+
+    private void tell(EventHandler<ListEditEvent<T>> handler, int index, T value) { if (handler != null) handler.handle(new ListEditEvent<>(this, index, value)); }
+
+    /** Edits a row, scrolling to it. */
+    public void edit(int index) {
+        flow.reveal(index);
+        for (var cell : flow.cells) if (cell.getIndex() == index) cell.startEdit();
     }
 
     private ListCell<T> newCell() {
@@ -76,6 +149,7 @@ public class ListView<T> extends Control {
         c.reset();
         flow.changed(c);
         selection.publish();
+        emptied();
     }
 
     /** Scrolls the list so that this row is in sight. */
@@ -91,6 +165,21 @@ public class ListView<T> extends Control {
     public final ObjectProperty<Callback<ListView<T>, ListCell<T>>> cellFactoryProperty() { return cellFactory; }
     public final Callback<ListView<T>, ListCell<T>> getCellFactory() { return cellFactory.get(); }
     public final void setCellFactory(Callback<ListView<T>, ListCell<T>> value) { cellFactory.set(value); }
+    public final ObjectProperty<Node> placeholderProperty() { return placeholder; }
+    public final Node getPlaceholder() { return placeholder.get(); }
+    public final void setPlaceholder(Node value) { placeholder.set(value); }
+    public final BooleanProperty editableProperty() { return editable; }
+    public final boolean isEditable() { return editable.get(); }
+    public final void setEditable(boolean value) { editable.set(value); }
+    public final ObjectProperty<EventHandler<ListEditEvent<T>>> onEditStartProperty() { return onEditStart; }
+    public final EventHandler<ListEditEvent<T>> getOnEditStart() { return onEditStart.get(); }
+    public final void setOnEditStart(EventHandler<ListEditEvent<T>> value) { onEditStart.set(value); }
+    public final ObjectProperty<EventHandler<ListEditEvent<T>>> onEditCommitProperty() { return onEditCommit; }
+    public final EventHandler<ListEditEvent<T>> getOnEditCommit() { return onEditCommit.get(); }
+    public final void setOnEditCommit(EventHandler<ListEditEvent<T>> value) { onEditCommit.set(value); }
+    public final ObjectProperty<EventHandler<ListEditEvent<T>>> onEditCancelProperty() { return onEditCancel; }
+    public final EventHandler<ListEditEvent<T>> getOnEditCancel() { return onEditCancel.get(); }
+    public final void setOnEditCancel(EventHandler<ListEditEvent<T>> value) { onEditCancel.set(value); }
     public final DoubleProperty fixedCellSizeProperty() { return fixedCellSize; }
     public final double getFixedCellSize() { return fixedCellSize.get(); }
     public final void setFixedCellSize(double value) { fixedCellSize.set(value); }

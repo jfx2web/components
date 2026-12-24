@@ -10,6 +10,8 @@ for c in counter:index hello:hello tasks:tasks detail:tasks controls:controls co
   timeout 150 node "$n.mjs" $port "$web/${c#*:}.html" > "$tmp/check-$n.txt" 2>&1 & jobs+=($!)
 done
 wait "${jobs[@]}"
+# more.mjs answers file dialogs, which belong to the browser as a whole: it runs alone
+[ -f ../target/web/more.html ] && timeout 90 node more.mjs $port "$web/more.html" > "$tmp/check-more.txt" 2>&1
 for f in "$tmp"/check-*.txt; do
   echo "$(basename "$f" .txt): $(grep -c '^PASS' "$f") passed, $(grep -c '^FAIL' "$f") failed; $(grep -i 'errors in the page' "$f")"
   grep -A1 '^FAIL' "$f"; grep -q 'ALL PASSED' "$f" || { bad=1; echo "  NOT PASSED, last lines:"; tail -4 "$f"; }

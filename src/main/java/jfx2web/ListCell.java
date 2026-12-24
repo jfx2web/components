@@ -21,10 +21,37 @@ public class ListCell<T> extends IndexedCell<T> {
     }
 
     @Override
+    public void startEdit() {
+        if (isEditing() || listView == null || !listView.isEditable()) return;
+        super.startEdit();
+        if (isEditing()) listView.editing(this);
+    }
+
+    @Override
+    public void cancelEdit() {
+        if (!isEditing()) return;
+        super.cancelEdit();
+        listView.cancelled(getIndex());
+    }
+
+    @Override
+    public void commitEdit(T value) {
+        if (!isEditing()) return;
+        var at = getIndex();
+        var was = getItem();
+        super.commitEdit(value);
+        listView.committed(at, value);
+        // a handler that left the list as it was: show what the list holds
+        if (getIndex() == at && getItem() == was) updateItem(listView.getItems().get(at), false);
+    }
+
+    @Override boolean keyboardEditable() { return getClass() != ListCell.class; }
+
+    @Override
     protected MutableElement_I<?> render() {
         return states(li(content(), onclick(e -> {
             if (listView != null) RowInput.click(listView, listView.getSelectionModel(), getIndex(), e);
-        })));
+        }), ondblclick(() -> startEdit())));
     }
 
     public final ListView<T> getListView() { return listView; }

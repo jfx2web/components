@@ -110,6 +110,7 @@ final class VirtualFlow<E, C extends IndexedCell<?>> {
             if (next.get(i) != null) continue;
             var cell = spare.isEmpty() ? pool.poll() : spare.poll();
             if (cell == null) cell = make.get();
+            if (cell.isEditing()) cell.cancelEdit();
             cell.index.set(a + i);
             fill.accept(cell, shown.get(i));
             next.set(i, cell);
@@ -146,6 +147,7 @@ final class VirtualFlow<E, C extends IndexedCell<?>> {
     }
 
     private void release(C cell) {
+        if (cell.isEditing()) cell.cancelEdit();
         cell.updateItem(null, true);
         cell.index.set(-1);
         cell.selected.set(false);
@@ -189,7 +191,10 @@ final class VirtualFlow<E, C extends IndexedCell<?>> {
 
     /** Fills every row in the page again. */
     void refresh() {
-        for (var i = 0; i < cells.size(); i++) fill.accept(cells.get(i), shown.get(i));
+        for (var i = 0; i < cells.size(); i++) {
+            if (cells.get(i).isEditing()) cells.get(i).cancelEdit();
+            fill.accept(cells.get(i), shown.get(i));
+        }
         mark();
     }
 }

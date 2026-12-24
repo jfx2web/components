@@ -7,13 +7,12 @@ import luvml.DomEvent;
 import luvx.mutable.MutableElement_I;
 import org.teavm.jso.JSObject;
 
-/** The header of one column: its text, the sort arrow and order dots, and the edge that resizes it. */
+/** The header of one column: its text, the sort arrow and order dots, the edge that resizes it; dragged, it moves the column. */
 final class ColumnHeader extends Node {
-    final TableView<?> table;
-    final TableColumn<?, ?> column;
-    private boolean resized;
+    final ColumnView<?, ?> table;
+    final TableColumnBase<?, ?> column;
 
-    ColumnHeader(TableView<?> table, TableColumn<?, ?> column) {
+    ColumnHeader(ColumnView<?, ?> table, TableColumnBase<?, ?> column) {
         this.table = table;
         this.column = column;
         getStyleClass().add("column-header");
@@ -29,15 +28,21 @@ final class ColumnHeader extends Node {
             div(class_("arrow")),
             span(class_("resize-handle"), styleAttr("position:absolute;top:0;bottom:0;right:0;width:6px;touch-action:none"),
                 Bind.style("cursor", column.resizable.map(r -> r ? "col-resize" : null)), onpointerdown(this::grab), onclick(e -> e.stopPropagation())),
-            onclick(this::sort));
+            onclick(this::sort), onpointerdown(this::drag));
     }
 
-    private void sort(DomEvent e) { table.sorting.click(column, (RowDom.modifiers((JSObject) e.raw()) & 1) != 0); }
+    private void sort(DomEvent e) {
+        if (!ColumnDom.dragged(element)) table.sorting.click(column, (RowDom.modifiers((JSObject) e.raw()) & 1) != 0);
+    }
+
+    private void drag(DomEvent e) {
+        if (column.isReorderable()) ColumnDom.dragColumn((JSObject) e.raw(), element, place -> table.move(column, (int) place));
+    }
 
     private void grab(DomEvent e) {
         if (!column.isResizable()) return;
         var width = column.getWidth();
-        RowDom.dragAcross((JSObject) e.raw(), by -> column.resize(width + by));
+        RowDom.dragAcross((JSObject) e.raw(), by -> table.resizeColumn(column, width + by - column.getWidth()));
         e.stopPropagation();
     }
 

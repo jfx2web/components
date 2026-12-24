@@ -38,6 +38,7 @@ final class DataViews {
         age.setCellValueFactory(d -> d.getValue().ageProperty());
         age.setPrefWidth(60);
         var city = new TableColumn<Person, String>("City");
+        city.setMinWidth(80);
         city.setCellValueFactory(d -> d.getValue().cityProperty());
         city.setCellFactory(c -> new CityCell());
         table.getColumns().addAll(name, age, city);

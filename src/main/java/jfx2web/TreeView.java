@@ -3,7 +3,6 @@ package jfx2web;
 import static luvml.A.*;
 import static luvml.E.*;
 
-import java.util.ArrayList;
 import java.util.List;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.DoubleProperty;
@@ -11,8 +10,6 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleObjectProperty;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.util.Callback;
 import luvml.DomEvent;
 import luvx.mutable.MutableElement_I;
@@ -28,22 +25,14 @@ public class TreeView<T> extends Control {
     final BooleanProperty showRoot = new SimpleBooleanProperty(this, "showRoot", true);
     final ObjectProperty<Callback<TreeView<T>, TreeCell<T>>> cellFactory = new SimpleObjectProperty<>(this, "cellFactory");
     final DoubleProperty fixedCellSize = new SimpleDoubleProperty(this, "fixedCellSize", Region.USE_COMPUTED_SIZE);
-    /** The rows: every item whose ancestors are all expanded. */
-    final ObservableList<TreeItem<T>> rows = FXCollections.observableArrayList();
-    final MultipleSelectionModel<TreeItem<T>> selection = new MultipleSelectionModel<>(() -> rows);
-    final VirtualFlow<TreeItem<T>, TreeCell<T>> flow = new VirtualFlow<>(() -> rows, this::newCell, (cell, item) -> cell.show(item), this::mark, "div");
-    private final Runnable watcher = this::reshaped;
+    final TreeRows<T> tree = new TreeRows<>(root, showRoot);
+    final MultipleSelectionModel<TreeItem<T>> selection = new MultipleSelectionModel<>(() -> tree.rows);
+    final VirtualFlow<TreeItem<T>, TreeCell<T>> flow = new VirtualFlow<>(() -> tree.rows, this::newCell, (cell, item) -> cell.show(item), this::mark, "div");
 
     public TreeView() {
         getStyleClass().add("tree-view");
         Theme.needs("tree-view", TreeViewCss::rules);
-        root.addListener((o, was, now) -> {
-            if (was != null) was.watchers.remove(watcher);
-            if (now != null) now.watchers.add(watcher);
-            selection.clearSelection();
-            reshaped();
-        });
-        showRoot.addListener((o, was, now) -> reshaped());
+        tree.watch(selection, flow::update, flow::mark);
         selection.changed = flow::mark;
         selection.reveal = flow::reveal;
         cellFactory.addListener((o, was, now) -> flow.rebuild());
@@ -68,52 +57,7 @@ public class TreeView<T> extends Control {
     }
 
     private void key(DomEvent e) {
-        var at = selection.focus >= 0 && selection.focus < rows.size() ? rows.get(selection.focus) : null;
-        var side = e.key().equals("ArrowLeft") ? -1 : e.key().equals("ArrowRight") ? 1 : 0;
-        if (side == 0) {
-            RowInput.key(selection, rows.size(), flow.page(), e);
-            return;
-        }
-        e.preventDefault();
-        if (at == null) return;
-        var open = !at.isLeaf() && at.isExpanded();
-        if (side < 0 && open) at.setExpanded(false);
-        else if (side < 0 && getRow(at.getParent()) >= 0) selection.clearAndSelect(getRow(at.getParent()));
-        else if (side > 0 && open) selection.clearAndSelect(selection.focus + 1);
-        else if (side > 0 && !at.isLeaf()) at.setExpanded(true);
-    }
-
-    /** The rows after an item was opened or closed, or children came or went. A selected item that a closing hides gives its selection to what closed. */
-    private void reshaped() {
-        var top = getRoot();
-        var next = new ArrayList<TreeItem<T>>();
-        if (top != null) {
-            if (isShowRoot()) add(next, top);
-            else for (var child : top.getChildren()) add(next, child);
-        }
-        var closed = new ArrayList<TreeItem<T>>();
-        for (var item : selection.getSelectedItems()) {
-            TreeItem<T> under = null;
-            for (var up = item.getParent(); up != null; up = up.getParent()) if (!up.isExpanded() && (up != top || isShowRoot())) under = up;
-            if (under != null) closed.add(under);
-        }
-        rows.setAll(next);
-        selection.follow(null);
-        flow.update();
-        selection.publish();
-        for (var item : closed) if (getRow(item) >= 0) selection.select(getRow(item));
-        flow.mark();
-    }
-
-    private void add(List<TreeItem<T>> to, TreeItem<T> item) {
-        to.add(item);
-        if (item.isExpanded()) for (var child : item.getChildren()) add(to, child);
-    }
-
-    int level(TreeItem<T> item) {
-        var level = isShowRoot() ? 0 : -1;
-        for (var up = item.getParent(); up != null; up = up.getParent()) level++;
-        return Math.max(0, level);
+        if (!tree.sideKey(e)) RowInput.key(selection, tree.rows.size(), flow.page(), e);
     }
 
     private TreeCell<T> newCell() {
@@ -134,9 +78,9 @@ public class TreeView<T> extends Control {
     }
 
     /** The row an item is in, -1 when an ancestor is closed. */
-    public int getRow(TreeItem<T> item) { return rows.indexOf(item); }
-    public TreeItem<T> getTreeItem(int row) { return row < 0 || row >= rows.size() ? null : rows.get(row); }
-    public int getExpandedItemCount() { return rows.size(); }
+    public int getRow(TreeItem<T> item) { return tree.rows.indexOf(item); }
+    public TreeItem<T> getTreeItem(int row) { return row < 0 || row >= tree.rows.size() ? null : tree.rows.get(row); }
+    public int getExpandedItemCount() { return tree.rows.size(); }
     public void scrollTo(int index) { flow.scrollTo(index); }
     public void refresh() { flow.refresh(); }
 

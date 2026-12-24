@@ -18,13 +18,14 @@ public class TableRow<S> extends IndexedCell<S> {
 
     void columns(TableView<S> table) {
         tableView = table;
-        for (var column : table.getColumns()) add(column);
+        for (var column : table.getVisibleLeafColumns()) add(column);
     }
 
     private <T> void add(TableColumn<S, T> column) {
         var factory = column.getCellFactory();
         var cell = factory == null ? new TableCell<S, T>() : factory.call(column);
-        cell.tableColumn = column;
+        cell.column = column;
+        cell.view = tableView;
         cell.tableRow = this;
         cell.index.bind(index);
         cell.getStyleClass().addAll(column.getStyleClass());

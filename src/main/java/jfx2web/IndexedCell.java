@@ -12,7 +12,8 @@ public abstract class IndexedCell<T> extends Cell<T> {
 
     final <E extends MutableElement_I<?>> E states(E el) {
         el.addAttributes(Pseudo.of("filled", item.isNotNull()), Pseudo.of("odd", index.map(i -> i.intValue() % 2 == 1)),
-            Pseudo.of("even", index.map(i -> i.intValue() % 2 == 0)), Pseudo.of("selected", selected), Pseudo.of("focused", rowFocused));
+            Pseudo.of("even", index.map(i -> i.intValue() % 2 == 0)), Pseudo.of("selected", selected), Pseudo.of("focused", rowFocused),
+            Pseudo.of("editing", editing));
         return el;
     }
 

@@ -156,6 +156,15 @@
                             <targetFileName>fields.js</targetFileName>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>more</id>
+                        <goals><goal>compile</goal></goals>
+                        <configuration>
+                            <mainClass>jfx2web.demo.MoreMain</mainClass>
+                            <entryPointName>more</entryPointName>
+                            <targetFileName>more.js</targetFileName>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
             <plugin>
