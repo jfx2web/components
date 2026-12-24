@@ -1,23 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-    <groupId>io.github.luvml</groupId>
-    <artifactId>jfx2web</artifactId>
+    <groupId>io.github.jfx2web</groupId>
+    <artifactId>jfx2web-components</artifactId>
     <version>0.1-SNAPSHOT</version>
-    <name>jfx2web</name>
-    <description>JavaFX's components and look for the browser, in Java: the same names, properties and bindings, drawn with HTML and CSS.</description>
+    <packaging>pom</packaging>
+    <name>jfx2web-components</name>
+    <description>JavaFX's components for the browser: controls, tables, graphics, charts, media, and the modena theme.</description>
+    <modules>
+        <module>modena</module>
+        <module>graphics</module>
+        <module>controls</module>
+        <module>tables</module>
+        <module>charts</module>
+        <module>media</module>
+        <module>all</module>
+        <module>checks</module>
+    </modules>
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <teavm.version>0.17.0</teavm.version>
         <javafx.version>25.0.2</javafx.version>
+        <luvml.version>2.6</luvml.version>
     </properties>
-    <dependencies>
-        <dependency><groupId>io.github.luvml</groupId><artifactId>luvtea-dom</artifactId><version>2.6</version></dependency>
-        <dependency><groupId>io.github.luvml</groupId><artifactId>luvsfx</artifactId><version>0.1-SNAPSHOT</version></dependency>
-        <dependency><groupId>org.openjfx</groupId><artifactId>javafx-base</artifactId><version>${javafx.version}</version></dependency>
-        <dependency><groupId>org.teavm</groupId><artifactId>teavm-jso</artifactId><version>${teavm.version}</version><scope>provided</scope></dependency>
-        <dependency><groupId>org.teavm</groupId><artifactId>teavm-jso-apis</artifactId><version>${teavm.version}</version><scope>provided</scope></dependency>
-        <dependency><groupId>org.teavm</groupId><artifactId>teavm-extension-spi</artifactId><version>${teavm.version}</version><scope>provided</scope></dependency>
-    </dependencies>
 </project>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent><groupId>io.github.jfx2web</groupId><artifactId>jfx2web-components</artifactId><version>0.1-SNAPSHOT</version></parent>
+    <artifactId>jfx2web-charts</artifactId>
+    <name>jfx2web-charts</name>
+    <description>JavaFX's charts.</description>
+    <dependencies>
+        <dependency><groupId>io.github.jfx2web</groupId><artifactId>jfx2web-controls</artifactId><version>${project.version}</version></dependency>
+        <dependency><groupId>org.teavm</groupId><artifactId>teavm-jso</artifactId><version>${teavm.version}</version><scope>provided</scope></dependency>
+        <dependency><groupId>org.teavm</groupId><artifactId>teavm-jso-apis</artifactId><version>${teavm.version}</version><scope>provided</scope></dependency>
+    </dependencies>
+</project>

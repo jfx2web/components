@@ -1,18 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-    <groupId>io.github.luvml</groupId>
-    <artifactId>luvsfx</artifactId>
-    <version>0.1-SNAPSHOT</version>
-    <name>luvsfx</name>
-    <description>JavaFX CSS written once in Java, printed as JavaFX CSS and as web CSS; with JavaFX's modena theme as one module per control.</description>
-    <properties>
-        <maven.compiler.release>21</maven.compiler.release>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <javafx.version>25.0.2</javafx.version>
-    </properties>
+    <parent><groupId>io.github.jfx2web</groupId><artifactId>jfx2web-components</artifactId><version>0.1-SNAPSHOT</version></parent>
+    <artifactId>jfx2web-modena</artifactId>
+    <name>jfx2web-modena</name>
+    <description>JavaFX's modena theme, one class per control.</description>
+    <licenses><license><name>GPL-2.0-only WITH Classpath-exception-2.0</name><url>https://openjdk.org/legal/gplv2+ce.html</url></license></licenses>
     <dependencies>
-        <dependency><groupId>io.github.luvml</groupId><artifactId>luvs</artifactId><version>2.6</version></dependency>
+        <dependency><groupId>io.github.jfx2web</groupId><artifactId>jfx2web-css</artifactId><version>${project.version}</version></dependency>
         <dependency><groupId>org.openjfx</groupId><artifactId>javafx-graphics</artifactId><version>${javafx.version}</version><scope>test</scope></dependency>
         <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>5.11.4</version><scope>test</scope></dependency>
     </dependencies>
