@@ -2,6 +2,7 @@ package luvsfx;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.function.Consumer;
 import luvs.CssPropertyFrag;
@@ -34,7 +35,22 @@ public final class FxCss {
         }
         var b = new StringBuilder();
         for (var rule : out) b.append(rule.toString()).append('\n');
-        return b.toString();
+        return b.append(early(b.toString())).toString();
+    }
+
+    /**
+     * The pictures that are the content of an element only under the mouse or pressed, loaded with the page. Loaded when they
+     * are first needed, the element would be without content for a moment, shrink, and lose the click.
+     */
+    private static String early(String css) {
+        var pictures = new LinkedHashSet<String>();
+        for (var rule : css.split("}")) {
+            var open = rule.indexOf('{');
+            var content = rule.indexOf("content: url(");
+            if (open < 0 || content < open || rule.lastIndexOf(":hover", open) < 0 && rule.lastIndexOf(":active", open) < 0) continue;
+            pictures.add(rule.substring(content + 9, rule.indexOf(')', content) + 1));
+        }
+        return pictures.isEmpty() ? "" : ":root::after {\n    content: " + String.join(" ", pictures) + ";\n    position: absolute;\n    width: 0;\n    height: 0;\n    overflow: hidden;\n}\n";
     }
 
     /** The declarations of one button, under a selector of its own, with the colours that follow from its -fx-base under the mouse and pressed. */
