@@ -66,7 +66,7 @@ public abstract class Shape extends Graphic {
         }
         Gfx.set(svg, "width", b[2]);
         Gfx.set(svg, "height", b[3]);
-        Gfx.set(svg, "viewBox", originX + " " + originY + " " + Math.max(b[2], 0.001) + " " + Math.max(b[3], 0.001));
+        Gfx.viewBox(svg, originX, originY, Math.max(b[2], 0.001), Math.max(b[3], 0.001));
         Gfx.set(svg, "style", "display:block;overflow:visible");
     }
 

@@ -19,6 +19,10 @@ final class Dom {
     @JSBody(params = {"el", "p", "v"}, script = "if (v === null) el.style.removeProperty(p); else el.style.setProperty(p, v);")
     static native void style(JSObject el, String p, String v);
 
+    /** A length. The browser writes the number: Java's own way is slow where there are no 64 bit integers. */
+    @JSBody(params = "length", script = "return length + 'px';")
+    static native String px(double length);
+
     @JSBody(params = {"el", "v"}, script = "if (el.value !== v) el.value = v;")
     static native void value(JSObject el, String v);
 

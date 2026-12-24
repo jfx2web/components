@@ -60,9 +60,17 @@ public abstract class ParentLayout extends Node {
 
     final void absolutely(Node child) {
         var parent = (Parent) (Object) this;
-        parent.set(child, "position", "absolute");
-        parent.set(child, "left", child.getLayoutX() + child.originX() - groupX + "px");
-        parent.set(child, "top", child.getLayoutY() + child.originY() - groupY + "px");
+        double left = child.getLayoutX() + child.originX() - groupX, top = child.getLayoutY() + child.originY() - groupY;
+        // laid out again, most children are where they were
+        if (left != child.placedLeft || top != child.placedTop || !child.placed.contains("position")) {
+            parent.set(child, "position", "absolute");
+            parent.set(child, "left", Dom.px(left));
+            parent.set(child, "top", Dom.px(top));
+            if (child.element != null) {
+                child.placedLeft = left;
+                child.placedTop = top;
+            }
+        }
         // an absolute element in a narrow box would wrap its text; JavaFX gives a child its preferred width
         if (!autoSize || child.sizedByJava || (Object) child instanceof Graphic) return;
         if (!((Object) child instanceof Region r)) {
@@ -113,8 +121,8 @@ public abstract class ParentLayout extends Node {
         groupHeight = bottom - top;
         for (var child : boxChildren()) absolutely(child);
         if (!moved) return;
-        Dom.style(childBox, "width", groupWidth + "px");
-        Dom.style(childBox, "height", groupHeight + "px");
+        Dom.style(childBox, "width", Dom.px(groupWidth));
+        Dom.style(childBox, "height", Dom.px(groupHeight));
         self().retransform();
         constrained();
     }
@@ -138,8 +146,8 @@ public abstract class ParentLayout extends Node {
             height = Math.max(height, child.getLayoutY() + child.originY() + child.measuredHeight());
         }
         if (!((Object) this instanceof Region r)) return;
-        if (width > 0 && open(r.getMinWidth(), r.getPrefWidth()) && !sizedByJava) Dom.style(element, "min-width", width + "px");
-        if (height > 0 && open(r.getMinHeight(), r.getPrefHeight()) && !sizedByJava) Dom.style(element, "min-height", height + "px");
+        if (width > 0 && open(r.getMinWidth(), r.getPrefWidth()) && !sizedByJava) Dom.style(element, "min-width", Dom.px(width));
+        if (height > 0 && open(r.getMinHeight(), r.getPrefHeight()) && !sizedByJava) Dom.style(element, "min-height", Dom.px(height));
     }
 
     /** Whether the content decides: no preferred size, and no least size but the preferred one. */

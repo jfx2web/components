@@ -28,6 +28,8 @@ public abstract class Node extends NodeStates implements NodeDragEvents {
     Parent container;
     final Constraints at = new Constraints();
     final Set<String> placed = new HashSet<>();
+    /** Where a parent that places its children itself put this one last. */
+    double placedLeft, placedTop;
     private Frag_I<?> built;
     /** The tooltip shown over this node, if one is installed. */
     Tooltip tip;
