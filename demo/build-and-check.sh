@@ -5,5 +5,5 @@ javac -J-Xmx384m -nowarn --release 21 -proc:none -d target/quick -cp "$(cat $cp)
 [ -n "$QUICK" ] && { echo compiled; exit 0; }
 mvn -q -o install > target/m1.txt 2>&1 || { grep ERROR target/m1.txt | head -12; exit 1; }
 cd demo; mkdir -p target; mvn -q -o package > ../target/m2.txt 2>&1 || { grep ERROR ../target/m2.txt | head -12; exit 1; }
-for f in hello gallery popups data base graphics fields; do echo "$f $(wc -c < target/web/js/$f.js) gz $(gzip -9c target/web/js/$f.js | wc -c)"; done
+for f in hello gallery popups data base graphics fields more; do echo "$f $(wc -c < target/web/js/$f.js) gz $(gzip -9c target/web/js/$f.js | wc -c)"; done
 bash browser-checks/all.sh
