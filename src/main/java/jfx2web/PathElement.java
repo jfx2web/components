@@ -14,4 +14,7 @@ public abstract class PathElement {
     }
 
     abstract String data();
+
+    /** The same step on an outline. */
+    abstract void into(Outline o);
 }

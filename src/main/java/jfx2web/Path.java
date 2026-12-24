@@ -22,6 +22,11 @@ public class Path extends Shape {
     }
 
     @Override
+    void outline(Outline o) {
+        for (var element : elements) element.into(o);
+    }
+
+    @Override
     JSObject geometry(JSObject parent) {
         var e = Gfx.svg(parent, "path");
         var d = new StringBuilder();

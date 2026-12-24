@@ -20,6 +20,14 @@ public final class LinearGradient extends Paint {
         this.stops = Gradients.stops(stops);
     }
 
+
+    /** As CSS, for text painted through its background; CSS has no cycle method but clamping and repeating. */
+    String css() {
+        var angle = Math.toDegrees(Math.atan2(endX - startX, startY - endY));
+        var text = (cycleMethod == CycleMethod.NO_CYCLE ? "linear-gradient(" : "repeating-linear-gradient(") + angle + "deg";
+        for (var s : stops) text += ", " + s.color().css() + " " + s.offset() * 100 + "%";
+        return text + ")";
+    }
     public double getStartX() { return startX; }
     public double getStartY() { return startY; }
     public double getEndX() { return endX; }

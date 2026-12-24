@@ -16,11 +16,11 @@ final class BaseLooks {
             tile.setTranslateX(20);
             tile.setTranslateY(5);
             tile.setStyle("outline: 2px solid rgb(255, 0, 0); padding: 3px");
-            tile.setEffect(new DropShadow(9, 2, 3, "black"));
+            tile.setEffect(new DropShadow(9, 2, 3, Color.BLACK));
         });
         var change = button("change", "change", () -> {
             tile.setStyle("color: green");
-            tile.setEffect(new InnerShadow(6, "black"));
+            tile.setEffect(new InnerShadow(6, Color.BLACK));
         });
         var fx = button("fx", "refuse -fx-", () -> {
             try {

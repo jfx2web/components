@@ -14,6 +14,8 @@ public class MoveTo extends PathElement {
         this.y.set(y);
     }
 
+    @Override void into(Outline o) { o.move(getX(), getY()); }
+
     @Override String data() { return "M" + " " + x.get() + " " + y.get(); }
 
     public final DoubleProperty xProperty() { return x; }

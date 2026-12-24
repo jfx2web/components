@@ -51,7 +51,7 @@ final class CanvasCalls {
     @JSBody(params = {"g", "text", "x", "y", "fill"}, script = "if (fill) g.fillText(text, x, y); else g.strokeText(text, x, y);")
     static native void text(JSObject g, String text, double x, double y, boolean fill);
 
-    @JSBody(params = {"g", "i", "sx", "sy", "sw", "sh", "x", "y", "w", "h"}, script = "if (i.complete && i.naturalWidth) g.drawImage(i, sx, sy, sw, sh, x, y, w, h);")
+    @JSBody(params = {"g", "i", "sx", "sy", "sw", "sh", "x", "y", "w", "h"}, script = "if (i.getContext || i.complete && i.naturalWidth) g.drawImage(i, sx, sy, sw, sh, x, y, w, h);")
     static native void image(JSObject g, JSObject i, double sx, double sy, double sw, double sh, double x, double y, double w, double h);
 
     @JSBody(params = {"i", "p"}, script = "return i[p];")

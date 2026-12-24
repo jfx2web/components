@@ -3,6 +3,9 @@ package jfx2web;
 import static luvml.A.*;
 import static luvml.E.*;
 
+import java.util.ArrayList;
+import java.util.List;
+import javafx.beans.InvalidationListener;
 import javafx.beans.property.*;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
@@ -17,14 +20,27 @@ public abstract class Graphic extends Node {
     /** Where the drawn bounds begin and how far they reach, in the node's own coordinates, as of the last drawing. */
     double originX, originY, spanX, spanY;
     JSObject host;
+    /** Who else follows the geometry: a node this one clips. */
+    private List<InvalidationListener> watchers;
 
     /** Draws the node into its host element and records its bounds. */
     abstract void draw();
 
+    /** x, y, width and height in the node's own coordinates, shown or not. */
+    abstract double[] box();
+
     final void redraw() {
+        if (watchers != null) for (var watcher : watchers) watcher.invalidated(null);
         if (host == null) return;
         draw();
+        retransform();
         constrained();
+    }
+
+    final void watch(InvalidationListener watcher, boolean on) {
+        if (watchers == null) watchers = new ArrayList<>(1);
+        if (on) watchers.add(watcher);
+        else watchers.remove(watcher);
     }
 
     final DoubleProperty number(String name, double initial) {
@@ -35,6 +51,12 @@ public abstract class Graphic extends Node {
 
     final <T> ObjectProperty<T> value(String name, T initial) {
         var p = new SimpleObjectProperty<T>(this, name, initial);
+        p.addListener(o -> redraw());
+        return p;
+    }
+
+    final BooleanProperty flag(String name, boolean initial) {
+        var p = new SimpleBooleanProperty(this, name, initial);
         p.addListener(o -> redraw());
         return p;
     }
@@ -54,5 +76,17 @@ public abstract class Graphic extends Node {
         }));
     }
 
-    @Override public void relocate(double x, double y) { setLayoutX(x - originX); setLayoutY(y - originY); }
+    public Bounds getLayoutBounds() {
+        var b = box();
+        return new Bounds(b[0], b[1], b[2], b[3]);
+    }
+
+    /** Here the same as the layout bounds: effects and clips do not count. */
+    @Override public Bounds getBoundsInLocal() { return getLayoutBounds(); }
+
+    @Override public void relocate(double x, double y) {
+        var b = box();
+        setLayoutX(x - b[0]);
+        setLayoutY(y - b[1]);
+    }
 }

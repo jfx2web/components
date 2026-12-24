@@ -12,6 +12,8 @@ public class HLineTo extends PathElement {
         this.x.set(x);
     }
 
+    @Override void into(Outline o) { o.horizontal(getX()); }
+
     @Override String data() { return "H" + " " + x.get(); }
 
     public final DoubleProperty xProperty() { return x; }

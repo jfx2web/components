@@ -21,6 +21,9 @@ public class ArcTo extends PathElement {
     }
 
     @Override
+    void into(Outline o) { o.arc(radiusX.get(), radiusY.get(), xAxisRotation.get(), largeArcFlag.get(), sweepFlag.get(), x.get(), y.get()); }
+
+    @Override
     String data() {
         return "A " + radiusX.get() + " " + radiusY.get() + " " + xAxisRotation.get() + " " + (largeArcFlag.get() ? 1 : 0) + " " + (sweepFlag.get() ? 1 : 0)
             + " " + x.get() + " " + y.get();

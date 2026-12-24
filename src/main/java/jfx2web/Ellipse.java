@@ -21,6 +21,13 @@ public class Ellipse extends Shape {
     }
 
     @Override
+    void outline(Outline o) {
+        o.move(getCenterX() + getRadiusX(), getCenterY());
+        o.ellipse(getCenterX(), getCenterY(), getRadiusX(), getRadiusY(), 0, 0, 2 * Math.PI);
+        o.close();
+    }
+
+    @Override
     JSObject geometry(JSObject parent) {
         var e = Gfx.svg(parent, "ellipse");
         Gfx.set(e, "cx", centerX.get());

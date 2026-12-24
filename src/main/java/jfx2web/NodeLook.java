@@ -22,6 +22,56 @@ public abstract class NodeLook extends NodeBase {
 
     NodeLook() { }
 
+    // egraphics >>> getTransforms (Transforms.java). Everything between the arrows except the transforms is a stand-in for
+    // core's NodeMore (blend mode, clip): drop the stand-in when merging, keep the transforms.
+    private Transforms transforms;
+
+    public final javafx.collections.ObservableList<Transform> getTransforms() {
+        if (transforms == null) transforms = new Transforms(self());
+        return transforms.list;
+    }
+
+    final java.util.List<Transform> transformsOrNone() { return transforms == null ? null : transforms.list; }
+    final void retransform() { if (transforms != null) transforms.apply(); }
+
+    // stand-in from here
+    private ObjectProperty<BlendMode> blendMode;
+    private ObjectProperty<Node> clip;
+    private javafx.beans.InvalidationListener reclip;
+
+    public final ObjectProperty<BlendMode> blendModeProperty() {
+        if (blendMode == null) {
+            blendMode = new SimpleObjectProperty<>(this, "blendMode");
+            mirror(blendMode, null, (el, v) -> Dom.style(el, "mix-blend-mode", v == null ? null : v.css));
+        }
+        return blendMode;
+    }
+
+    public final void setBlendMode(BlendMode value) { blendModeProperty().set(value); }
+
+    public final ObjectProperty<Node> clipProperty() {
+        if (clip == null) {
+            clip = new SimpleObjectProperty<>(this, "clip");
+            reclip = o -> { if (element != null) applyClip(element); };
+            clip.addListener((o, was, now) -> {
+                if (was != null) Clips.watch(was, reclip, false);
+                if (now != null) Clips.watch(now, reclip, true);
+                reclip.invalidated(o);
+            });
+            whenShown(this::applyClip);
+        }
+        return clip;
+    }
+
+    private void applyClip(JSObject el) {
+        var g = self() instanceof Graphic own ? own : null;
+        Dom.style(el, "clip-path", clip.get() == null ? null : Clips.css(clip.get(), g == null ? 0 : g.originX, g == null ? 0 : g.originY));
+    }
+
+    public final Node getClip() { return clip == null ? null : clip.get(); }
+    public final void setClip(Node value) { clipProperty().set(value); }
+    // egraphics <<<
+
     private DoubleProperty number(String name, double initial) { return new SimpleDoubleProperty(this, name, initial); }
 
     public final DoubleProperty opacityProperty() {

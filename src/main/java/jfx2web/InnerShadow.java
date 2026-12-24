@@ -1,33 +1,39 @@
 package jfx2web;
 
-import javafx.beans.binding.Bindings;
-import javafx.beans.property.DoubleProperty;
-import javafx.beans.property.SimpleDoubleProperty;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.property.StringProperty;
+import javafx.beans.property.*;
+import org.teavm.jso.JSObject;
 
-/** A shadow inside the edges of the node's box: an inset CSS box-shadow (a filter cannot draw inward), so it follows the box, not glyphs or shapes. */
+/** A shadow inside the edges of what the node draws: an SVG filter (the outside of the shape, moved, blurred, laid on the shape). */
 public class InnerShadow extends Effect {
     final DoubleProperty radius = new SimpleDoubleProperty(this, "radius", 10);
     final DoubleProperty offsetX = new SimpleDoubleProperty(this, "offsetX", 0);
     final DoubleProperty offsetY = new SimpleDoubleProperty(this, "offsetY", 0);
-    final StringProperty color = new SimpleStringProperty(this, "color", "rgba(0,0,0,0.75)");
+    final ObjectProperty<Color> color = new SimpleObjectProperty<>(this, "color", Color.BLACK);
+    private final SvgFilter svg = new SvgFilter();
 
-    public InnerShadow() {
-        css = Bindings.createStringBinding(() -> "inset " + getOffsetX() + "px " + getOffsetY() + "px " + 2 * sigma(getRadius()) + "px " + getColor(),
-            radius, offsetX, offsetY, color);
-    }
+    public InnerShadow() { follow(radius, offsetX, offsetY, color); }
 
-    public InnerShadow(double radius, String color) {
+    public InnerShadow(double radius, Color color) {
         this();
         setRadius(radius);
         setColor(color);
     }
 
-    public InnerShadow(double radius, double offsetX, double offsetY, String color) {
+    public InnerShadow(double radius, double offsetX, double offsetY, Color color) {
         this(radius, color);
         setOffsetX(offsetX);
         setOffsetY(offsetY);
+    }
+
+    @Override
+    String own() {
+        var f = svg.make(true);
+        SvgFilter.primitive(f, "feFlood", "flood-color", getColor().css(), "result", "color");
+        SvgFilter.primitive(f, "feComposite", "in", "color", "in2", "SourceAlpha", "operator", "out", "result", "outside");
+        SvgFilter.primitive(f, "feOffset", "dx", "" + getOffsetX(), "dy", "" + getOffsetY(), "result", "moved");
+        SvgFilter.primitive(f, "feGaussianBlur", "stdDeviation", "" + sigma(getRadius()), "result", "soft");
+        SvgFilter.primitive(f, "feComposite", "in", "soft", "in2", "SourceGraphic", "operator", "atop");
+        return filter(svg.url());
     }
 
     public final DoubleProperty radiusProperty() { return radius; }
@@ -39,7 +45,10 @@ public class InnerShadow extends Effect {
     public final DoubleProperty offsetYProperty() { return offsetY; }
     public final double getOffsetY() { return offsetY.get(); }
     public final void setOffsetY(double v) { offsetY.set(v); }
-    public final StringProperty colorProperty() { return color; }
-    public final String getColor() { return color.get(); }
-    public final void setColor(String v) { color.set(v); }
+    public final ObjectProperty<Color> colorProperty() { return color; }
+    public final Color getColor() { return color.get(); }
+    public final void setColor(Color v) { color.set(v); }
+    public final ObjectProperty<Effect> inputProperty() { return input; }
+    public final Effect getInput() { return input.get(); }
+    public final void setInput(Effect v) { input.set(v); }
 }

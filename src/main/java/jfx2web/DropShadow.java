@@ -1,34 +1,29 @@
 package jfx2web;
 
-import javafx.beans.binding.Bindings;
-import javafx.beans.property.DoubleProperty;
-import javafx.beans.property.SimpleDoubleProperty;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.property.StringProperty;
+import javafx.beans.property.*;
 
 /** A shadow behind the node's shape: CSS drop-shadow. */
 public class DropShadow extends Effect {
     final DoubleProperty radius = new SimpleDoubleProperty(this, "radius", 10);
     final DoubleProperty offsetX = new SimpleDoubleProperty(this, "offsetX", 0);
     final DoubleProperty offsetY = new SimpleDoubleProperty(this, "offsetY", 0);
-    final StringProperty color = new SimpleStringProperty(this, "color", "rgba(0,0,0,0.75)");
+    final ObjectProperty<Color> color = new SimpleObjectProperty<>(this, "color", Color.BLACK);
 
-    public DropShadow() {
-        css = Bindings.createStringBinding(() -> "drop-shadow(" + getOffsetX() + "px " + getOffsetY() + "px " + sigma(getRadius()) + "px " + getColor() + ")",
-            radius, offsetX, offsetY, color);
-    }
+    public DropShadow() { follow(radius, offsetX, offsetY, color); }
 
-    public DropShadow(double radius, String color) {
+    public DropShadow(double radius, Color color) {
         this();
         setRadius(radius);
         setColor(color);
     }
 
-    public DropShadow(double radius, double offsetX, double offsetY, String color) {
+    public DropShadow(double radius, double offsetX, double offsetY, Color color) {
         this(radius, color);
         setOffsetX(offsetX);
         setOffsetY(offsetY);
     }
+
+    @Override String own() { return filter("drop-shadow(" + getOffsetX() + "px " + getOffsetY() + "px " + sigma(getRadius()) + "px " + getColor().css() + ")"); }
 
     public final DoubleProperty radiusProperty() { return radius; }
     public final double getRadius() { return radius.get(); }
@@ -39,7 +34,10 @@ public class DropShadow extends Effect {
     public final DoubleProperty offsetYProperty() { return offsetY; }
     public final double getOffsetY() { return offsetY.get(); }
     public final void setOffsetY(double v) { offsetY.set(v); }
-    public final StringProperty colorProperty() { return color; }
-    public final String getColor() { return color.get(); }
-    public final void setColor(String v) { color.set(v); }
+    public final ObjectProperty<Color> colorProperty() { return color; }
+    public final Color getColor() { return color.get(); }
+    public final void setColor(Color v) { color.set(v); }
+    public final ObjectProperty<Effect> inputProperty() { return input; }
+    public final Effect getInput() { return input.get(); }
+    public final void setInput(Effect v) { input.set(v); }
 }

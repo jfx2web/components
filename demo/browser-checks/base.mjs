@@ -162,8 +162,10 @@ await click("#apply");
 await check("opacity, rotate, scale, translate", () => look("opacity", "rotate", "scale", "translate"), ["0.5", "10deg", "1.5 1", "20px 5px"]);
 await check("style and drop shadow", async () => [...await look("outline-color", "padding-top"), (await look("filter"))[0].startsWith("drop-shadow")], ["rgb(255, 0, 0)", "3px", true]);
 await click("#change");
-await check("a new style takes the old back; inner shadow replaces the filter", async () => [...await look("color", "outline-style", "padding-top", "filter"), (await look("box-shadow"))[0].includes("inset")],
-  ["rgb(0, 128, 0)", "none", "0px", "none", true]);
+// InnerShadow is an svg filter (flood outside the shape, move, blur, atop): a box-shadow could not follow a shape
+const inner = () => ev(`(() => { const f = getComputedStyle(${$("#looks")}).filter, e = document.querySelector('#' + f.split('#')[1].split('"')[0]); return [f.startsWith('url('), f.includes('drop-shadow'), [...e.children].map(c => c.tagName).join(), e.querySelector('[operator=out]') !== null, e.lastElementChild.getAttribute('operator')]; })()`);
+await check("a new style takes the old back; inner shadow replaces the filter", async () => [...await look("color", "outline-style", "padding-top", "box-shadow"), ...await inner()],
+  ["rgb(0, 128, 0)", "none", "0px", "none", true, false, "feFlood,feComposite,feOffset,feGaussianBlur,feComposite", true, "atop"]);
 await click("#fx");
 await check("-fx- is refused and says why", () => text("found"), /^setStyle takes web CSS here, not JavaFX CSS: -fx-background-color/);
 await check("a Pane places by layoutX and layoutY", () => ev(`(() => { const p = ${$("#free")}.getBoundingClientRect(), b = ${$("#b")}.getBoundingClientRect(); return [Math.round(b.x - p.x), Math.round(b.y - p.y)]; })()`), [35, 10]);

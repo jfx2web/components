@@ -43,9 +43,7 @@ final class Js {
         + "el.__luvStyle = Array.from(t); el.__luvStyle.forEach(function (n) { el.style.setProperty(n, t.getPropertyValue(n), t.getPropertyPriority(n)); });")
     static native void inlineStyle(JSObject el, String css);
 
-    @JSBody(params = {"el", "v"}, script = "var inset = !!v && v.startsWith('inset '); if (v && !inset) el.style.filter = v; else if (el.__luvFx === 'filter') el.style.removeProperty('filter'); "
-        + "if (inset) el.style.boxShadow = v; else if (el.__luvFx === 'box-shadow') el.style.removeProperty('box-shadow'); el.__luvFx = !v ? null : inset ? 'box-shadow' : 'filter';")
-    static native void effect(JSObject el, String v);
+    static void effect(JSObject el, String v) { Looks.effect(el, v); }
 
     /** A style sheet of a component's own, added once, first in the head so that the page's rules win over it. */
     @JSBody(params = {"id", "css"}, script = "if (document.getElementById(id)) return; var s = document.createElement('style'); s.id = id; s.textContent = css; "

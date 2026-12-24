@@ -108,8 +108,8 @@ public final class GraphicsContext extends CanvasPaths {
     /** The source rectangle is in the image's own size, which is the requested one when one was asked for. */
     public void drawImage(Image image, double sx, double sy, double sw, double sh, double dx, double dy, double dw, double dh) {
         if (image.getWidth() <= 0) return;
-        var kx = CanvasCalls.size(image.element, "naturalWidth") / image.getWidth();
-        var ky = CanvasCalls.size(image.element, "naturalHeight") / image.getHeight();
-        CanvasCalls.image(g, image.element, sx * kx, sy * ky, sw * kx, sh * ky, dx, dy, dw, dh);
+        var kx = CanvasCalls.size(image.drawable(), image.url == null ? "width" : "naturalWidth") / image.getWidth();
+        var ky = CanvasCalls.size(image.drawable(), image.url == null ? "height" : "naturalHeight") / image.getHeight();
+        CanvasCalls.image(g, image.drawable(), sx * kx, sy * ky, sw * kx, sh * ky, dx, dy, dw, dh);
     }
 }

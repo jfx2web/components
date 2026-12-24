@@ -18,6 +18,8 @@ public class QuadCurveTo extends PathElement {
         this.y.set(y);
     }
 
+    @Override void into(Outline o) { o.quad(getControlX(), getControlY(), getX(), getY()); }
+
     @Override String data() { return "Q" + " " + controlX.get() + " " + controlY.get() + " " + x.get() + " " + y.get(); }
 
     public final DoubleProperty controlXProperty() { return controlX; }
