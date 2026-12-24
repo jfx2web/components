@@ -68,7 +68,8 @@ final class Layers {
     static void shadow(Out out, Palette p, Decl... decls) {
         Colors colors = null;
         Insets insets = null;
-        for (var d : decls) {
+        for (var each : decls) {
+            var d = each instanceof OnWeb w ? w.d() : each;
             if (d instanceof Colors c) colors = c;
             if (d instanceof Insets i) insets = i;
         }

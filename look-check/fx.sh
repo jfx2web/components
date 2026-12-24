@@ -7,7 +7,7 @@ for a in base graphics controls; do mp="$mp$m2/javafx-$a/25.0.2/javafx-$a-25.0.2
 jrun() { java -Xmx512m -Dglass.win.uiScale=1 -cp "$t/classes" --module-path "$mp" --add-modules javafx.controls --enable-native-access=javafx.graphics "$@"; }
 unzip -p "$m2/javafx-controls/25.0.2/javafx-controls-25.0.2-win.jar" com/sun/javafx/scene/control/skin/modena/modena.css | sed '/BUTTON LIKE THINGS/,$d' > "$t/ours.css"
 cat "$1" >> "$t/ours.css"
-ref=$t/ref-modena-$(cat "$here"/src/lookcheck/{Specimen,Specimens,Reference}.java | sha1sum | cut -c1-12)
+ref=$t/ref-modena-$(cat "$here"/src/lookcheck/{Specimen,Specimens,ChartSpecimens,Reference}.java | sha1sum | cut -c1-12)
 if [ ! -f "$t/classes/built" ] || [ -n "$(find "$here/src" -newer "$t/classes/built" -name '*.java')" ]; then
   javac -J-Xmx512m -d "$t/classes" --module-path "$mp" --add-modules javafx.controls "$here"/src/lookcheck/*.java; touch "$t/classes/built"
 fi

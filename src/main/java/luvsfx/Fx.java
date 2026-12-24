@@ -85,4 +85,10 @@ public final class Fx {
      * layer first (the reverse of JavaFX's order): border-box for the edge, padding-box inside the border, content-box inside the padding.
      */
     public static Decl round(String boxes) { return new Round(boxes); }
+
+    // charts
+    /** JavaFX writes {@code fx}; the web paints {@code web}. */
+    public static Paint named(String fx, Paint web) { return new Named(fx, web); }
+    /** Web only: a CSS gradient as it is. */
+    public static Paint css_gradient(String css) { return new CssText(css); }
 }

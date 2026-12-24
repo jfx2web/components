@@ -19,7 +19,7 @@ Compares how real JavaFX (modena) draws a control with how Chrome draws our CSS 
 
 ## Specimens
 
-button, button-hover, button-armed, button-focused, button-disabled, button-default (text "Button"); toggle-button, toggle-button-selected ("Toggle"); label; text-field, text-field-focused ("Text"), text-field-prompt ("Prompt"); check-box, check-box-selected, check-box-indeterminate ("Check"); radio-button, radio-button-selected ("Radio"); hyperlink ("Link"); separator (100 px wide); progress-bar-50; slider (0-100 at 50); choice-box ("Choice"); combo-box ("Combo"); list-view (One to Five, Three selected, unfocused, 160x130); titled-pane ("Title" / "Content", open); tab-pane (First, Second, "Content", no close buttons); text-area ("Text", 160x80); tool-bar (buttons One, Two); menu-bar (File, Edit).
+button, button-hover, button-armed, button-focused, button-disabled, button-default (text "Button"); toggle-button, toggle-button-selected ("Toggle"); label; text-field, text-field-focused ("Text"), text-field-prompt ("Prompt"); check-box, check-box-selected, check-box-indeterminate ("Check"); radio-button, radio-button-selected ("Radio"); hyperlink ("Link"); separator (100 px wide); progress-bar-50; slider (0-100 at 50); choice-box ("Choice"); combo-box ("Combo"); list-view (One to Five, Three selected, unfocused, 160x130); titled-pane ("Title" / "Content", open); tab-pane (First, Second, "Content", no close buttons); text-area ("Text", 160x80); tool-bar (buttons One, Two); menu-bar (File, Edit). Charts (320x240, `ChartSpecimens`): line-chart, area-chart, bar-chart, pie-chart, scatter-chart, bubble-chart; their pages are the HTML of luvmlfx's graphics demo.
 
 `specimens.json` in the reference folder has the picture size of each, margin included.
 
