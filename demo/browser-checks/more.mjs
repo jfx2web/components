@@ -191,9 +191,20 @@ await check("refilled", async () => [await cellsOf("names").then(c => c.length),
 // web view
 await ev(`${q('#web')}.scrollIntoView({block: 'center'})`);
 await press("html"); await sleep(400);
-await check("loadContent: loaded, title read", () => text("web-state"), "SUCCEEDED title=Inside location= cross=false");
+await check("loadTrustedContent: loaded, title read", () => text("web-state"), "SUCCEEDED title=Inside location= cross=false");
 await press("script");
 await check("executeScript on its own content", () => text("web-result"), "Inside 42 42");
+await ev(`window.said = []; window.addEventListener('message', m => window.said.push(m.data)); window.ownTitle = document.title`);
+await press("hostile"); await sleep(500);
+await check("loadContent: its scripts run, and reach nothing of this page", () => ev(`[window.said.join(), document.title === window.ownTitle, location.hash]`), ["reached: ", true, ""]);
+await check("its title is known, and it is no foreign page", () => text("web-state"), "SUCCEEDED title=Hostile location= cross=false");
+await press("script");
+await check("executeScript is closed too", async () => (await text("web-result")).startsWith("refused: loadContent shows its HTML closed off"), true);
+await press("address");
+await check("a javascript: address is refused, however it is written", async () => [(await text("web-result")).startsWith("refused: a javascript: address"), await ev(`document.title === window.ownTitle`)], [true, true]);
+await press("trusted"); await sleep(500);
+await check("the same HTML as the app's own reaches the page", () => ev(`[window.said[1].startsWith("reached: page"), document.title]`), [true, "taken"]);
+await ev(`document.title = window.ownTitle; if (location.hash) history.replaceState(null, "", location.pathname)`);
 await press("foreign"); await sleep(500);
 await check("another origin: no title, said openly", async () => [await text("web-state"), await text("web-error")], ["SUCCEEDED title=null location=data:text/html,<title>Far</title>away cross=true", "the page is from another origin: the browser does not let its title, location or scripts be read"]);
 await press("script");

@@ -34,7 +34,19 @@ public final class MoreMain {
                 result.setText("refused: " + e.getMessage());
             }
         };
-        var buttons = new HBox(4, button("html", () -> engine.loadContent("<title>Inside</title><p>hello</p>")),
+        // tries to change this page, to read its storage and to send the window elsewhere; says what it reached
+        var hostile = "<title>Hostile</title><script>var got = []; try { parent.document.title = 'taken'; got.push('page'); } catch (e) { }"
+            + "try { localStorage.length; got.push('storage'); } catch (e) { } try { if (parent.takeAway) top.location.hash = 'taken'; got.push('window'); } catch (e) { }"
+            + "parent.postMessage('reached: ' + got.join(' '), '*');</script>";
+        Runnable address = () -> {
+            try {
+                engine.load(" java\tscript:parent.document.title='taken'");
+            } catch (IllegalArgumentException e) {
+                result.setText("refused: " + e.getMessage());
+            }
+        };
+        var buttons = new HBox(4, button("html", () -> engine.loadTrustedContent("<title>Inside</title><p>hello</p>")),
+            button("hostile", () -> engine.loadContent(hostile)), button("trusted", () -> engine.loadTrustedContent(hostile)), button("address", address),
             button("foreign", () -> engine.load("data:text/html,<title>Far</title>away")), button("script", script));
         return new VBox(4, view, buttons, state, result, errors);
     }

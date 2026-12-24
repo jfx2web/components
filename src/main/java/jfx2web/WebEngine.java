@@ -15,9 +15,12 @@ import org.teavm.jso.JSObject;
  * true, onError is told, and {@link #executeScript} throws. The browser does not report a page that failed to load or
  * refused to be framed: it looks like one from another origin.
  *
- * <p>{@link #loadContent} runs the given HTML with this page's own origin, scripts included: give it only HTML you trust.
+ * <p>{@link #loadContent} shows HTML from anywhere: its scripts run, but in an origin of their own, away from this page, its
+ * storage and its cookies, and {@link #executeScript} throws. {@link #loadTrustedContent}, which JavaFX does not have, runs
+ * HTML of the app's own with all rights of this page, open to executeScript.
  */
 public final class WebEngine {
+    static final String CLOSED = "loadContent shows its HTML closed off from this page: executeScript needs loadTrustedContent";
     static final String BLOCKED = "the page is from another origin: the browser does not let its title, location or scripts be read";
 
     final ReadOnlyStringWrapper location = new ReadOnlyStringWrapper(this, "location", "");
@@ -27,12 +30,27 @@ public final class WebEngine {
     private final LoadWorker worker = new LoadWorker();
     private JSObject frame;
     private String url, content;
+    private boolean trusted;
 
     WebEngine() { }
 
-    public void load(String address) { request(address == null || address.isEmpty() ? "about:blank" : address, null, address == null ? "" : address); }
+    public void load(String address) {
+        if (address != null && WebDom.script(address)) throw new IllegalArgumentException("a javascript: address would run with this page's rights: use executeScript");
+        trusted = false;
+        request(address == null || address.isEmpty() ? "about:blank" : address, null, address == null ? "" : address);
+    }
 
-    public void loadContent(String html) { request(null, html == null ? "" : html, ""); }
+    public void loadContent(String html) { content(html, false); }
+
+    /** Web only: HTML of the app's own, with all rights of this page. Never for text that came from anywhere else. */
+    public void loadTrustedContent(String html) { content(html, true); }
+
+    private void content(String html, boolean own) {
+        trusted = own;
+        request(null, html == null ? "" : html, "");
+    }
+
+    private boolean closed() { return content != null && !trusted; }
 
     /** text/html, application/xhtml+xml or text/plain. */
     public void loadContent(String text, String contentType) {
@@ -59,6 +77,7 @@ public final class WebEngine {
 
     private void navigate() {
         worker.state.set(WorkerState.RUNNING);
+        WebDom.close(frame, closed());
         WebDom.navigate(frame, url, content);
     }
 
@@ -73,8 +92,11 @@ public final class WebEngine {
         // the empty page a new frame starts with is not one that was asked for
         if ((url == null && content == null) || WebDom.starting(frame, url, content)) return;
         var readable = WebDom.readable(frame);
-        crossOrigin.set(!readable);
-        if (readable) {
+        crossOrigin.set(!readable && !closed());
+        if (closed()) {
+            var name = WebDom.titleIn(content);
+            title.set(name.isEmpty() ? null : name);
+        } else if (readable) {
             var at = WebDom.location(frame);
             if (content == null) location.set(at);
             var name = WebDom.title(frame);
@@ -82,12 +104,13 @@ public final class WebEngine {
         }
         worker.state.set(WorkerState.SUCCEEDED);
         var handler = onError.get();
-        if (!readable && handler != null) handler.handle(new WebErrorEvent(BLOCKED));
+        if (isCrossOrigin() && handler != null) handler.handle(new WebErrorEvent(BLOCKED));
     }
 
     /** Runs a script in the shown page, for a page of this origin only: strings, numbers and booleans come back as Java's. */
     public Object executeScript(String script) {
         if (frame == null) throw new IllegalStateException("the WebView is not shown yet");
+        if (closed()) throw new SecurityException(CLOSED);
         if (!WebDom.readable(frame)) throw new SecurityException(BLOCKED);
         var result = WebDom.eval(frame, script);
         return switch (WebDom.kind(result)) {

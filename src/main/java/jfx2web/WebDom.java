@@ -10,6 +10,21 @@ final class WebDom {
     @JSBody(params = {"f", "url", "content"}, script = "if (content === null) { f.removeAttribute('srcdoc'); f.src = url; } else { f.removeAttribute('src'); f.srcdoc = content; }")
     static native void navigate(JSObject f, String url, String content);
 
+    /**
+     * Before navigating: a closed frame gets an origin of its own, so its scripts run but reach nothing of this page, its
+     * storage or its cookies, and cannot send the window elsewhere.
+     */
+    @JSBody(params = {"f", "closed"}, script = "if (closed) f.setAttribute('sandbox', 'allow-scripts allow-forms allow-modals allow-popups'); else f.removeAttribute('sandbox');")
+    static native void close(JSObject f, boolean closed);
+
+    /** Whether the browser reads the address as javascript:, whatever white space hides it. */
+    @JSBody(params = {"url"}, script = "try { return new URL(url, document.baseURI).protocol === 'javascript:'; } catch (e) { return false; }")
+    static native boolean script(String url);
+
+    /** The title in a text of HTML; nothing of it runs or loads. */
+    @JSBody(params = {"html"}, script = "return new DOMParser().parseFromString(html, 'text/html').title || '';")
+    static native String titleIn(String html);
+
     @JSBody(params = {"f", "done"}, script = "f.addEventListener('load', function () { done(); });")
     static native void onLoad(JSObject f, Tick done);
 
