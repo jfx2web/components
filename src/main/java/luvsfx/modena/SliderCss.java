@@ -33,7 +33,7 @@ public final class SliderCss {
                 padding(0.583333),
                 only_fx("-fx-effect", "dropshadow(two-pass-box , rgba(0, 0, 0, 0.1), 5, 0.0 , 0, 2)"),
                 only_web("filter", "drop-shadow(0 2px 2px rgba(0, 0, 0, 0.1))"),
-                only_web("position", "absolute"), only_web("box-sizing", "border-box"), only_web("width", "1.166667em"), only_web("height", "1.166667em"),
+                only_web("position", "absolute"), only_web("box-sizing", "border-box"), only_web("min-width", "1.166667em"), only_web("min-height", "1.166667em"),
                 only_web("padding", "1px"), only_web("border", "1px solid transparent"), round("content-box, padding-box, border-box")),
             rule(".slider:focused .thumb", only_fx("-fx-background-radius", "1.0em"), round("content-box, border-box, content-box, padding-box, border-box")),
             rule(".slider div.thumb", only_web("box-shadow", "none")),
@@ -57,9 +57,9 @@ public final class SliderCss {
             rule(".slider:horizontal", only_web("width", "140px"), only_web("height", "1.166667em")),
             rule(".slider:vertical", only_web("width", "1.166667em"), only_web("height", "140px")),
             // the track starts half a thumb in, less its own radius
-            rule(".slider:horizontal > .track", only_web("left", "0.333333em"), only_web("right", "0.333333em"), only_web("top", "0.333333em")),
+            rule(".slider:horizontal > .track", only_web("left", "0.333333em"), only_web("right", "0.333333em"), only_web("top", "50%"), only_web("translate", "0 -50%")),
             rule(".slider:vertical > .track", only_web("top", "0.333333em"), only_web("bottom", "0.333333em"), only_web("left", "0.333333em")),
-            rule(".slider:horizontal > .thumb", only_web("top", "0"), only_web("left", "calc(var(--fx-value, 0) * (100% - 1.166667em))")),
+            rule(".slider:horizontal > .thumb", only_web("top", "50%"), only_web("translate", "0 -50%"), only_web("left", "calc(var(--fx-value, 0) * (100% - 1.166667em))")),
             rule(".slider:vertical > .thumb", only_web("left", "0"), only_web("top", "calc((1 - var(--fx-value, 0)) * (100% - 1.166667em))")),
             rule(".slider:vertical > .fx-native", only_web("writing-mode", "vertical-lr"), only_web("direction", "rtl"))
         };

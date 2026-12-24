@@ -33,7 +33,22 @@ public final class FxCss {
             new Rule(selector, Selectors.web(selector), decls).web(out, palette);
         }
         var b = new StringBuilder();
-        for (var rule : out) b.append(rule).append('\n');
+        for (var rule : out) b.append(rule.toString()).append('\n');
+        return b.toString();
+    }
+
+    /** The declarations of one button, under a selector of its own, with the colours that follow from its -fx-base under the mouse and pressed. */
+    public static String own(String selector, String style, Palette palette, Consumer<String> unsupported) {
+        var out = new ArrayList<CssRule>();
+        var decls = declarations(uncommented(style), null, unsupported);
+        new Rule(selector, selector, decls).web(out, palette);
+        for (var decl : decls) if (decl instanceof FxDecls.Base base) {
+            var own = palette.withBase(base.colour());
+            new Rule(selector, selector + ":hover", new Decl[] { Fx.color(Look.HOVER_BASE) }).web(out, own);
+            new Rule(selector, selector + ":active", new Decl[] { Fx.color(Look.PRESSED_BASE) }).web(out, own);
+        }
+        var b = new StringBuilder();
+        for (var rule : out) b.append(rule.toString()).append('\n');
         return b.toString();
     }
 
