@@ -4,12 +4,12 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd -W); t=$here/target; m2=$(cygpath -m "$HOME")/.m2/repository/org/openjfx; mp=""
 for a in base graphics controls; do mp="$mp$m2/javafx-$a/25.0.2/javafx-$a-25.0.2-win.jar;"; done
-jrun() { java -Xmx512m -Dglass.win.uiScale=1 -cp "$t/classes" --module-path "$mp" --add-modules javafx.controls --enable-native-access=javafx.graphics "$@"; }
+jrun() { java -Xmx512m -Dglass.win.uiScale=1 -cp "$t/classes" --module-path "$mp" --add-modules javafx.controls --add-exports javafx.controls/com.sun.javafx.scene.control=ALL-UNNAMED --enable-native-access=javafx.graphics "$@"; }
 unzip -p "$m2/javafx-controls/25.0.2/javafx-controls-25.0.2-win.jar" com/sun/javafx/scene/control/skin/modena/modena.css | sed '/BUTTON LIKE THINGS/,$d' > "$t/ours.css"
 cat "$1" >> "$t/ours.css"
 ref=$t/ref-modena-$(cat "$here"/src/lookcheck/{Specimen,Specimens,DataSpecimens,Reference}.java | sha1sum | cut -c1-12)
 if [ ! -f "$t/classes/built" ] || [ -n "$(find "$here/src" -newer "$t/classes/built" -name '*.java')" ]; then
-  javac -J-Xmx512m -d "$t/classes" --module-path "$mp" --add-modules javafx.controls "$here"/src/lookcheck/*.java; touch "$t/classes/built"
+  javac -J-Xmx512m -d "$t/classes" --module-path "$mp" --add-modules javafx.controls --add-exports javafx.controls/com.sun.javafx.scene.control=ALL-UNNAMED "$here"/src/lookcheck/*.java; touch "$t/classes/built"
 fi
 rm -rf "$t/fx-ours" "$t/fx-out"
 jrun lookcheck.Reference "$t/fx-ours" "$t/ours.css" 2>&1 | grep -iE 'css|warn|specimens' | head -20 &

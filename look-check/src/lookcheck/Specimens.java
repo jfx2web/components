@@ -49,6 +49,51 @@ interface Specimens {
         return row;
     }
 
+    static ContextMenu menu() {
+        var wrap = new CheckMenuItem("Wrap text");
+        wrap.setSelected(true);
+        var small = new RadioMenuItem("Small");
+        small.setSelected(true);
+        var off = new MenuItem("Unavailable");
+        off.setDisable(true);
+        return new ContextMenu(new MenuItem("New"), new Menu("Open recent", null, new MenuItem("a")), new SeparatorMenuItem(), wrap, small,
+            new RadioMenuItem("Large"), off);
+    }
+
+    /** The control with the state forced on the first part of it that the selector finds. */
+    static <N extends javafx.scene.Parent> N inside(N node, String selector, String state) {
+        var holder = new Pane(node);
+        new javafx.scene.Scene(holder);
+        holder.applyCss();
+        holder.layout();
+        forced(node.lookup(selector), state);
+        holder.getChildren().clear();
+        return node;
+    }
+
+    static ComboBox<String> combo(boolean editable) {
+        var combo = new ComboBox<>(FXCollections.observableArrayList("Combo"));
+        combo.setEditable(editable);
+        combo.setValue("Combo");
+        return combo;
+    }
+
+    static DialogPane dialog(String header) {
+        var pane = new DialogPane();
+        pane.setHeaderText(header);
+        pane.setContentText("Content");
+        forced(pane, header == null ? "no-header" : "header");
+        pane.getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        return pane;
+    }
+
+    static com.sun.javafx.scene.control.ContextMenuContent content() {
+        var content = new com.sun.javafx.scene.control.ContextMenuContent(menu());
+        content.getStyleClass().add("context-menu");
+        content.setMaxHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+        return content;
+    }
+
     static List<Specimen> all() {
         var list = new ArrayList<Specimen>();
         BiConsumer<String, Node> add = (n, c) -> list.add(new Specimen(n, c));
@@ -191,6 +236,26 @@ interface Specimens {
         var areaFocused = new TextArea("Text");
         areaFocused.setPrefSize(160, 80);
         add.accept("text-area-focused", forced(areaFocused, "focused"));
+        add.accept("context-menu", content());
+        add.accept("context-menu-focused", inside(content(), ".menu-item", "focused"));
+        add.accept("menu-bar-hover", inside(new MenuBar(new Menu("File"), new Menu("Edit")), ".menu-button", "hover"));
+        add.accept("menu-button", new MenuButton("Actions"));
+        add.accept("menu-button-hover", forced(new MenuButton("Actions"), "hover"));
+        add.accept("menu-button-focused", forced(new MenuButton("Actions"), "focused"));
+        add.accept("menu-button-showing", forced(forced(new MenuButton("Actions"), "armed"), "showing"));
+        var splitButton = new SplitMenuButton();
+        splitButton.setText("Save");
+        add.accept("split-menu-button", splitButton);
+        var splitFocused = new SplitMenuButton();
+        splitFocused.setText("Save");
+        add.accept("split-menu-button-focused", forced(splitFocused, "focused"));
+        add.accept("combo-box-editable", combo(true));
+        add.accept("combo-box-focused", forced(combo(false), "focused"));
+        var tip = new Label("Saves the file");
+        tip.getStyleClass().setAll("tooltip");
+        add.accept("tooltip", tip);
+        add.accept("dialog-pane", dialog("Header"));
+        add.accept("dialog-pane-plain", dialog(null));
         DataSpecimens.add(add);
         return list;
     }

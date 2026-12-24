@@ -87,5 +87,8 @@ public final class Fx {
     public static Decl round(String boxes) { return new Round(boxes); }
 
     /** A looked-up colour a module sets itself with {@link #paint}: paint(name, "-" + name, value). */
-    public static Paint looked_up(String name) { return new Named(name); }
+    public static Paint looked_up(String name) { return new LookedUp(name); }
+
+    /** JavaFX looks up {@code fx}; the web paints {@code web}. */
+    public static Paint named(String fx, Paint web) { return new Named(fx, web); }
 }
