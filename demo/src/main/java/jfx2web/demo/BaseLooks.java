@@ -24,7 +24,7 @@ final class BaseLooks {
         });
         var fx = button("fx", "refuse -fx-", () -> {
             try {
-                tile.setStyle("-fx-background-color: red");
+                tile.setStyle("-fx-effect: null");
                 found.setText("accepted");
             } catch (IllegalArgumentException refused) {
                 found.setText(refused.getMessage());

@@ -16,7 +16,9 @@ Live.mount("app", new VBox(12, name, hello, greeting));
 - `Theme.modena()` gives JavaFX's look, from any base colour. Only the styles of the controls you use are in the page.
 - [TeaVM](https://teavm.org) compiles it to JavaScript and leaves out what a page does not use.
 
-**What is different from JavaFX:** a browser cannot block, so there is no `showAndWait()`; use `show(result -> ...)`. `Task` and `Service` are not there. An application starts with `launch(Main::new, args)`.
+**What is different from JavaFX:** a browser cannot block, so there is no `showAndWait()`; use `show(result -> ...)`. `Task` and `Service` take turns with the page (a task that sleeps needs `asyncEnabled` in TeaVM). A further `Stage` is a window inside the page. An application starts with `launch(Main::new, args)`.
+
+JavaFX's Ensemble samples: `node ensemble/build.mjs [text]` builds `target/ensemble/web/ensemble.html` from those that compile, `bash ensemble/reference.sh` draws them with real JavaFX, `node ensemble/run.mjs` opens each in Chrome and writes `target/ensemble/report.html`.
 
 It is young: version 0.1, not released.
 

@@ -130,6 +130,17 @@
                         </configuration>
                     </execution>
                     <execution>
+                        <id>core</id>
+                        <goals><goal>compile</goal></goals>
+                        <configuration>
+                            <mainClass>jfx2web.demo.CoreMain</mainClass>
+                            <entryPointName>core</entryPointName>
+                            <targetFileName>core.js</targetFileName>
+                            <!-- a Task that sleeps: TeaVM's threads -->
+                            <asyncEnabled>true</asyncEnabled>
+                        </configuration>
+                    </execution>
+                    <execution>
                         <id>base</id>
                         <goals><goal>compile</goal></goals>
                         <configuration>

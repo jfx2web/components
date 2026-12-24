@@ -1,19 +1,25 @@
 package jfx2web;
 
+import static luvml.A.*;
+import static luvml.E.*;
+
 import java.util.List;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import luvml.Frags;
 import luvx.Frag_I;
+import luvx.mutable.MutableElement_I;
 import org.teavm.jso.JSObject;
 
-/** A node with children. The DOM follows {@link #getChildren()}: adding, removing or reordering children after it is shown moves only those elements. */
-public abstract class Parent extends Node {
+/**
+ * A node with children. The DOM follows {@link #getChildren()}: adding, removing or reordering children after it is
+ * shown moves only those elements. A subclass of its own places its children like a {@link Group}.
+ */
+public abstract class Parent extends ParentLayout {
     final ObservableList<Node> children = FXCollections.observableArrayList();
-    private JSObject childBox;
 
-    Parent() {
+    protected Parent() {
         children.addListener((ListChangeListener<Node>) c -> {
             while (c.next()) {
                 for (var gone : c.getRemoved()) if (gone.owner == this) gone.owner = null;
@@ -23,6 +29,33 @@ public abstract class Parent extends Node {
     }
 
     protected ObservableList<Node> getChildren() { return children; }
+
+    public ObservableList<Node> getChildrenUnmodifiable() { return FXCollections.unmodifiableObservableList(children); }
+
+    /**
+     * CSS sheets (URLs or CSS text) added to the page once this node is shown. They are web CSS and are not limited to
+     * this node: JavaFX's -fx- declarations in them have no effect.
+     */
+    public final ObservableList<String> getStylesheets() {
+        if (stylesheets == null) {
+            stylesheets = FXCollections.observableArrayList();
+            whenShown(el -> Scene.follow(stylesheets));
+        }
+        return stylesheets;
+    }
+
+    private ObservableList<String> stylesheets;
+
+    @Override
+    protected MutableElement_I<?> render() {
+        grouped = true;
+        return span(styleAttr("display:block;position:relative"), childrenFragment());
+    }
+
+    @Override protected String naturalDisplay() { return "block"; }
+
+    @Override
+    final List<Node> boxChildren() { return children; }
 
     /** The nodes right below this one, for lookup and events: the children, and what a control shows besides (a graphic, the rows of a list). */
     List<? extends Node> inside() { return children; }
@@ -36,7 +69,7 @@ public abstract class Parent extends Node {
     }
 
     /** Lays one child out in this parent once its element exists, with {@link #set}. */
-    protected void place(Node child) { }
+    protected void place(Node child) { if (grouped) absolutely(child); }
 
     /** After the children or a child's constraints changed, for a layout that depends on all of them (GridPane's tracks). */
     void arranged(JSObject box) { }
@@ -52,11 +85,13 @@ public abstract class Parent extends Node {
     final void relayout(Node child) {
         adopt(child);
         if (childBox != null) arranged(childBox);
+        requestLayout();
     }
 
     final void relayoutAll() {
         children.forEach(this::adopt);
         if (childBox != null) arranged(childBox);
+        requestLayout();
     }
 
     /** Makes the list hold exactly these, in this order, without detaching the ones that stay where they are. */
@@ -75,6 +110,7 @@ public abstract class Parent extends Node {
         child.container = this;
         set(child, "margin", child.at.margin == null ? null : child.at.margin.css());
         place(child);
+        if (grouped && child.element != null) Layouts.onSize(child.element, "owner", this::requestLayout);
     }
 
     private void release(Node child) {
@@ -95,6 +131,8 @@ public abstract class Parent extends Node {
         childBox = el;
         children.forEach(this::adopt);
         arranged(el);
+        Layouts.onSize(el, "own", this::requestLayout);
+        requestLayout();
         children.addListener((ListChangeListener<Node>) c -> {
             while (c.next()) {
                 if (c.wasPermutated()) for (var child : children) Dom.append(el, child.element);
@@ -108,6 +146,7 @@ public abstract class Parent extends Node {
                 }
             }
             arranged(el);
+            requestLayout();
         });
     }
 }
