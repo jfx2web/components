@@ -1,0 +1,82 @@
+package luvsfx;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+import luvs.CssPropertyFrag;
+import luvs.CssRule;
+
+/**
+ * An app's own JavaFX CSS as web CSS: a stylesheet, or the declarations of a setStyle. What has no web form here is
+ * handed to {@code unsupported} by name, with its value, and left out.
+ */
+public final class FxCss {
+    private FxCss() {}
+
+    public static String sheet(String css, Palette palette, Consumer<String> unsupported) {
+        var out = new ArrayList<CssRule>();
+        var text = uncommented(css);
+        var from = 0;
+        while (true) {
+            var open = text.indexOf('{', from);
+            if (open < 0) break;
+            var close = text.indexOf('}', open);
+            if (close < 0) close = text.length();
+            var selector = text.substring(from, open).strip();
+            from = close + 1;
+            if (selector.startsWith("@")) {
+                unsupported.accept(selector);
+                continue;
+            }
+            var decls = declarations(text.substring(open + 1, close), selector, unsupported);
+            new Rule(selector, Selectors.web(selector), decls).web(out, palette);
+        }
+        var b = new StringBuilder();
+        for (var rule : out) b.append(rule).append('\n');
+        return b.toString();
+    }
+
+    /** The declarations of one element, as the text of its style attribute. */
+    public static String inline(String style, Palette palette, Consumer<String> unsupported) {
+        var out = new Out("x");
+        var decls = declarations(uncommented(style), null, unsupported);
+        for (var d : decls) d.web(out, palette);
+        Layers.shadow(out, palette, decls);
+        var b = new StringBuilder();
+        for (var property : out.latest.entrySet()) b.append(property.getKey()).append(':').append(property.getValue()).append(';');
+        for (var part : out.parts) unsupported.accept("(in setStyle) " + part);
+        return b.toString();
+    }
+
+    private static Decl[] declarations(String block, String selector, Consumer<String> unsupported) {
+        var all = new ArrayList<Decl>();
+        for (var declaration : FxValues.split(block, ';')) {
+            var colon = declaration.indexOf(':');
+            var where = selector == null ? declaration : selector + " { " + declaration + " }";
+            if (colon < 0) { unsupported.accept(where); continue; }
+            var name = declaration.substring(0, colon).strip().toLowerCase();
+            var value = declaration.substring(colon + 1).replace("!important", "").strip();
+            try {
+                var translated = FxDecls.of(name, value);
+                if (translated == null) unsupported.accept(where);
+                else all.addAll(translated);
+            } catch (RuntimeException unreadable) {
+                unsupported.accept(where + " (" + unreadable.getMessage() + ")");
+            }
+        }
+        return all.toArray(Decl[]::new);
+    }
+
+    private static String uncommented(String css) {
+        var b = new StringBuilder();
+        var from = 0;
+        while (true) {
+            var open = css.indexOf("/*", from);
+            if (open < 0) return b.append(css.substring(from)).toString();
+            b.append(css, from, open);
+            var close = css.indexOf("*/", open + 2);
+            if (close < 0) return b.toString();
+            from = close + 2;
+        }
+    }
+}
