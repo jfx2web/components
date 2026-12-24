@@ -13,8 +13,8 @@ final class FxStyle {
      * The text of the style attribute. A button's own -fx-base also changes its colours under the mouse and pressed, which
      * a style attribute cannot say: such a style becomes a rule for this one element.
      */
-    static String css(JSObject element, String style, boolean button) {
-        if (!button || style == null || style.indexOf("-fx-base") < 0) {
+    static String css(JSObject element, String style, boolean states) {
+        if (!states || style == null || style.indexOf("-fx-base") < 0) {
             Dom.attr(element, "data-fx-own", null);
             return css(style);
         }

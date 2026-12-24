@@ -42,7 +42,7 @@ public abstract class Node extends NodeStates implements NodeDragEvents {
     protected boolean fillsHeight() { return false; }
 
     /** The height JavaFX prefers for this kind of node whatever is in it, for a column that has to divide its height; -1 for none. */
-    double usualHeight() { return -1; }
+    protected double usualHeight() { return -1; }
 
     /** Whether the element has a width of its own (a preferred one, an input's), which a stretching parent has to overrule. */
     protected boolean ownWidth() { return false; }

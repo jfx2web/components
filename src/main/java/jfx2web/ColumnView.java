@@ -73,7 +73,7 @@ public abstract class ColumnView<R, C extends TableColumnBase<R, ?>> extends Con
 
     @Override protected boolean fillsWidth() { return true; }
     @Override protected boolean fillsHeight() { return true; }
-    @Override double usualHeight() { return prefHeight.get() == USE_COMPUTED_SIZE ? 400 : -1; }
+    @Override protected double usualHeight() { return getPrefHeight() == USE_COMPUTED_SIZE ? 400 : -1; }
     @Override protected String naturalDisplay() { return "flex"; }
 
     @Override

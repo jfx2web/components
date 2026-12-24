@@ -11,6 +11,8 @@ public abstract class ButtonBase extends Labeled {
 
     protected ButtonBase(String text) { super(text); }
 
+    @Override protected boolean baseChangesStates() { return true; }
+
     public void fire() { Waiting.run(() -> act(onAction.get())); }
 
     public final ObjectProperty<EventHandler<ActionEvent>> onActionProperty() { return onAction; }

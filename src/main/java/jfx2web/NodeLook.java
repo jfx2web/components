@@ -112,6 +112,9 @@ public abstract class NodeLook extends NodeMore {
         return p;
     }
 
+    /** Whether this node's own -fx-base also changes its colours under the mouse and pressed, as a button's does. */
+    protected boolean baseChangesStates() { return false; }
+
     /** JavaFX CSS declarations or web CSS; see {@link FxStyle}. */
     /** The style changed: for what a stylesheet cannot reach. */
     protected void styled(String style) { }
@@ -120,7 +123,7 @@ public abstract class NodeLook extends NodeMore {
         if (style == null) {
             style = new SimpleStringProperty(this, "style", "");
             style.addListener((o, was, now) -> styled(now));
-            mirror(style, "", (el, v) -> Js.inlineStyle(el, FxStyle.css(el, v, (Object) this instanceof ButtonBase)));
+            mirror(style, "", (el, v) -> Js.inlineStyle(el, FxStyle.css(el, v, baseChangesStates())));
         }
         return style;
     }
