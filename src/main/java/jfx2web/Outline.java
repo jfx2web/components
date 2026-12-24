@@ -114,7 +114,7 @@ final class Outline {
         for (var i = 0; i < loops.size(); i++) {
             var command = 'M';
             for (var p : loops.get(i)) {
-                d.append(command).append(Math.round(p[0] * 1000) / 1000.0).append(' ').append(Math.round(p[1] * 1000) / 1000.0);
+                d.append(command).append(Gfx.thousandths(p[0])).append(' ').append(Gfx.thousandths(p[1]));
                 command = 'L';
             }
             if (all || closed.get(i)) d.append('Z');

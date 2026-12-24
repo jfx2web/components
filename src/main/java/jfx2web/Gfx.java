@@ -66,4 +66,8 @@ final class Gfx {
 
     @JSBody(params = {"g", "at", "color"}, script = "g.addColorStop(at, color);")
     static native void colorStop(JSObject g, double at, String color);
+
+    /** A number to three places. Java's own rounding and writing of numbers is slow in a browser: it has no 64 bit integers. */
+    @JSBody(params = "value", script = "return String(Math.round(value * 1000) / 1000);")
+    static native String thousandths(double value);
 }
