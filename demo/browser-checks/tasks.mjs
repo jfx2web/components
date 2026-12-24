@@ -1,4 +1,4 @@
-// node tasks.mjs <port> <fileUrl>: drives the luvmlfx task list and checks rows, ticks, styles and the count after each step.
+// node tasks.mjs <port> <fileUrl>: drives the jfx2web task list and checks rows, ticks, styles and the count after each step.
 const [port, url] = process.argv.slice(2);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const tab = await (await fetch(`http://127.0.0.1:${port}/json/new?${url}`, { method: "PUT" })).json();

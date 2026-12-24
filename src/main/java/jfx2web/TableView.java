@@ -1,0 +1,81 @@
+package jfx2web;
+
+import java.util.Comparator;
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.TransformationList;
+import javafx.util.Callback;
+import luvsfx.modena.TableViewCss;
+
+/**
+ * A table: a row per item, a {@link TableColumn} per value shown. Headers sort by a click, resize by their edge and are
+ * reordered by dragging. For a sorted view of a list, give it a SortedList and bind the list's comparatorProperty to the
+ * table's. Only the rows in sight are in the page. Keys and selection as in {@link ListView}; rows are selected, not
+ * single cells. In an editable table a double click, Enter or F2 edits.
+ */
+public class TableView<S> extends ColumnView<S, TableColumn<S, ?>> {
+    final ObjectProperty<ObservableList<S>> items = new SimpleObjectProperty<>(this, "items", FXCollections.observableArrayList());
+    final ObjectProperty<Callback<TableView<S>, TableRow<S>>> rowFactory = new SimpleObjectProperty<>(this, "rowFactory");
+    final ListChangeListener<S> follower = this::itemsChanged;
+
+    public TableView() { this(FXCollections.observableArrayList()); }
+
+    public TableView(ObservableList<S> items) {
+        this.items.set(items);
+        getStyleClass().add("table-view");
+        Theme.needs("table-view", TableViewCss::rules);
+        items.addListener(follower);
+        this.items.addListener((o, was, now) -> {
+            if (was != null) was.removeListener(follower);
+            now.addListener(follower);
+            selection.clearSelection();
+            sorting.apply();
+            flow.rebuild();
+            emptied();
+        });
+        rowFactory.addListener((o, was, now) -> flow.rebuild());
+        emptied();
+    }
+
+    @Override ObservableList<S> rowItems() { return items.get(); }
+    @Override String role() { return "grid"; }
+
+    @Override
+    TableRow<S> newRow() {
+        var factory = rowFactory.get();
+        var row = factory == null ? new TableRow<S>() : factory.call(this);
+        row.columns(this);
+        return row;
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override void fill(IndexedCell<?> row, S item) { ((TableRow<S>) row).updateItem(item, false); }
+
+    /** Sorts a list that cannot sort itself; views of another list (filtered, sorted) are left alone. */
+    @Override
+    void applySort(Comparator<S> comparator) {
+        var list = getItems();
+        if (comparator != null && !(list instanceof TransformationList<?, ?>)) FXCollections.sort(list, comparator);
+    }
+
+    private void itemsChanged(ListChangeListener.Change<? extends S> c) {
+        selection.follow(c);
+        c.reset();
+        flow.changed(c);
+        selection.publish();
+        emptied();
+    }
+
+    /** Edits a cell, scrolling to its row. */
+    public void edit(int row, TableColumn<S, ?> column) { editing.start(row, column); }
+
+    public final ObjectProperty<ObservableList<S>> itemsProperty() { return items; }
+    public final ObservableList<S> getItems() { return items.get(); }
+    public final void setItems(ObservableList<S> value) { items.set(value); }
+    public final ObjectProperty<Callback<TableView<S>, TableRow<S>>> rowFactoryProperty() { return rowFactory; }
+    public final Callback<TableView<S>, TableRow<S>> getRowFactory() { return rowFactory.get(); }
+    public final void setRowFactory(Callback<TableView<S>, TableRow<S>> value) { rowFactory.set(value); }
+}

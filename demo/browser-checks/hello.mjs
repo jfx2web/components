@@ -1,4 +1,4 @@
-// node hello.mjs <port> <fileUrl>: drives the luvmlfx hello world and checks what the page shows after each step.
+// node hello.mjs <port> <fileUrl>: drives the jfx2web hello world and checks what the page shows after each step.
 const [port, url] = process.argv.slice(2);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const tab = await (await fetch(`http://127.0.0.1:${port}/json/new?${url}`, { method: "PUT" })).json();
