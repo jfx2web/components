@@ -21,6 +21,8 @@ Compares how real JavaFX (modena) draws a control with how Chrome draws our CSS 
 
 button, button-hover, button-armed, button-focused, button-disabled, button-default (text "Button"); toggle-button, toggle-button-selected ("Toggle"); label; text-field, text-field-focused ("Text"), text-field-prompt ("Prompt"); check-box, check-box-selected, check-box-indeterminate ("Check"); radio-button, radio-button-selected ("Radio"); hyperlink ("Link"); separator (100 px wide); progress-bar-50; slider (0-100 at 50); choice-box ("Choice"); combo-box ("Combo"); list-view (One to Five, Three selected, unfocused, 160x130); titled-pane ("Title" / "Content", open); tab-pane (First, Second, "Content", no close buttons); text-area ("Text", 160x80); tool-bar (buttons One, Two); menu-bar (File, Edit).
 
+table-view (200x122, columns Name 100 and City 70, four rows, the third selected; -focused with the second focused; -sorted by Name, ascending), tree-view (160x130, Root, an open branch with two leaves, a closed one; Leaf 1 selected; -focused with Open focused).
+
 `specimens.json` in the reference folder has the picture size of each, margin included.
 
 ## Reading the numbers

@@ -191,6 +191,7 @@ interface Specimens {
         var areaFocused = new TextArea("Text");
         areaFocused.setPrefSize(160, 80);
         add.accept("text-area-focused", forced(areaFocused, "focused"));
+        DataSpecimens.add(add);
         return list;
     }
 }

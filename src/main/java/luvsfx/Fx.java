@@ -85,4 +85,7 @@ public final class Fx {
      * layer first (the reverse of JavaFX's order): border-box for the edge, padding-box inside the border, content-box inside the padding.
      */
     public static Decl round(String boxes) { return new Round(boxes); }
+
+    /** A looked-up colour a module sets itself with {@link #paint}: paint(name, "-" + name, value). */
+    public static Paint looked_up(String name) { return new Named(name); }
 }
