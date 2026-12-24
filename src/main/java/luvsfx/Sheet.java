@@ -36,7 +36,8 @@ public final class Sheet {
 
     private static String text(List<CssRule> rules) {
         var b = new StringBuilder();
-        for (var r : rules) b.append(r).append('\n');
+        // toString: appended as a CharSequence, a rule would be written anew for each of its characters
+        for (var r : rules) b.append(r.toString()).append('\n');
         return b.toString();
     }
 }
