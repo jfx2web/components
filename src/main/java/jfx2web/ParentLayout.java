@@ -90,6 +90,7 @@ public abstract class ParentLayout extends Node {
         if (!moved) return;
         Dom.style(childBox, "width", groupWidth + "px");
         Dom.style(childBox, "height", groupHeight + "px");
+        self().retransform();
         constrained();
     }
 

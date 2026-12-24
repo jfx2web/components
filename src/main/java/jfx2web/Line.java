@@ -25,6 +25,12 @@ public class Line extends Shape {
     }
 
     @Override
+    void outline(Outline o) {
+        o.move(getStartX(), getStartY());
+        o.line(getEndX(), getEndY());
+    }
+
+    @Override
     JSObject geometry(JSObject parent) {
         var e = Gfx.svg(parent, "line");
         Gfx.set(e, "x1", startX.get());

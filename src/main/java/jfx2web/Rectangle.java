@@ -30,6 +30,28 @@ public class Rectangle extends Shape {
     }
 
     @Override
+    void outline(Outline o) {
+        double x = getX(), y = getY(), w = getWidth(), h = getHeight(), rx = Math.min(getArcWidth(), w) / 2, ry = Math.min(getArcHeight(), h) / 2;
+        if (rx <= 0 || ry <= 0) {
+            o.move(x, y);
+            o.line(x + w, y);
+            o.line(x + w, y + h);
+            o.line(x, y + h);
+        } else {
+            o.move(x + rx, y);
+            o.line(x + w - rx, y);
+            o.arc(rx, ry, 0, false, true, x + w, y + ry);
+            o.line(x + w, y + h - ry);
+            o.arc(rx, ry, 0, false, true, x + w - rx, y + h);
+            o.line(x + rx, y + h);
+            o.arc(rx, ry, 0, false, true, x, y + h - ry);
+            o.line(x, y + ry);
+            o.arc(rx, ry, 0, false, true, x + rx, y);
+        }
+        o.close();
+    }
+
+    @Override
     JSObject geometry(JSObject parent) {
         var e = Gfx.svg(parent, "rect");
         Gfx.set(e, "x", x.get());

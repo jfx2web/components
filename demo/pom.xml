@@ -168,6 +168,15 @@
                         </configuration>
                     </execution>
                     <execution>
+                        <id>graphics2</id>
+                        <goals><goal>compile</goal></goals>
+                        <configuration>
+                            <mainClass>jfx2web.demo.Graphics2Main</mainClass>
+                            <entryPointName>graphics2</entryPointName>
+                            <targetFileName>graphics2.js</targetFileName>
+                        </configuration>
+                    </execution>
+                    <execution>
                         <id>fields</id>
                         <goals><goal>compile</goal></goals>
                         <configuration>

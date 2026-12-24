@@ -24,6 +24,16 @@ public class Arc extends Shape {
     }
 
     @Override
+    void outline(Outline o) {
+        var sweep = Math.toRadians(Math.max(-360, Math.min(360, length.get())));
+        var first = -Math.toRadians(startAngle.get());
+        o.move(centerX.get() + radiusX.get() * Math.cos(first), centerY.get() + radiusY.get() * Math.sin(first));
+        o.ellipse(centerX.get(), centerY.get(), radiusX.get(), radiusY.get(), 0, -Math.toRadians(startAngle.get()), -sweep);
+        if (type.get() == ArcType.ROUND) o.line(centerX.get(), centerY.get());
+        if (type.get() != ArcType.OPEN) o.close();
+    }
+
+    @Override
     JSObject geometry(JSObject parent) {
         var e = Gfx.svg(parent, "path");
         Gfx.set(e, "d", ArcPath.of(centerX.get(), centerY.get(), radiusX.get(), radiusY.get(), startAngle.get(), length.get(), type.get()));

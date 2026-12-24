@@ -22,6 +22,8 @@ public class CubicCurveTo extends PathElement {
         this.y.set(y);
     }
 
+    @Override void into(Outline o) { o.cubic(getControlX1(), getControlY1(), getControlX2(), getControlY2(), getX(), getY()); }
+
     @Override String data() { return "C" + " " + controlX1.get() + " " + controlY1.get() + " " + controlX2.get() + " " + controlY2.get() + " " + x.get() + " " + y.get(); }
 
     public final DoubleProperty controlX1Property() { return controlX1; }

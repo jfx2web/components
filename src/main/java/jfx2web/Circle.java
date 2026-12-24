@@ -31,6 +31,13 @@ public class Circle extends Shape {
     }
 
     @Override
+    void outline(Outline o) {
+        o.move(getCenterX() + getRadius(), getCenterY());
+        o.ellipse(getCenterX(), getCenterY(), getRadius(), getRadius(), 0, 0, 2 * Math.PI);
+        o.close();
+    }
+
+    @Override
     JSObject geometry(JSObject parent) {
         var e = Gfx.svg(parent, "circle");
         Gfx.set(e, "cx", centerX.get());

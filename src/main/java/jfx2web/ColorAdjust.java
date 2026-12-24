@@ -1,8 +1,6 @@
 package jfx2web;
 
-import javafx.beans.binding.Bindings;
-import javafx.beans.property.DoubleProperty;
-import javafx.beans.property.SimpleDoubleProperty;
+import javafx.beans.property.*;
 
 /** Hue, saturation, brightness and contrast, each -1 to 1, as the nearest CSS filters (the arithmetic differs from JavaFX's). */
 public class ColorAdjust extends Effect {
@@ -11,10 +9,7 @@ public class ColorAdjust extends Effect {
     final DoubleProperty brightness = new SimpleDoubleProperty(this, "brightness");
     final DoubleProperty contrast = new SimpleDoubleProperty(this, "contrast");
 
-    public ColorAdjust() {
-        css = Bindings.createStringBinding(() -> "hue-rotate(" + getHue() * 180 + "deg) saturate(" + (1 + getSaturation()) + ") brightness("
-            + (1 + getBrightness()) + ") contrast(" + (1 + getContrast()) + ")", hue, saturation, brightness, contrast);
-    }
+    public ColorAdjust() { follow(hue, saturation, brightness, contrast); }
 
     public ColorAdjust(double hue, double saturation, double brightness, double contrast) {
         this();
@@ -22,6 +17,12 @@ public class ColorAdjust extends Effect {
         setSaturation(saturation);
         setBrightness(brightness);
         setContrast(contrast);
+    }
+
+    @Override
+    String own() {
+        return filter("hue-rotate(" + getHue() * 180 + "deg) saturate(" + (1 + getSaturation()) + ") brightness(" + (1 + getBrightness()) + ") contrast("
+            + (1 + getContrast()) + ")");
     }
 
     public final DoubleProperty hueProperty() { return hue; }
@@ -36,4 +37,7 @@ public class ColorAdjust extends Effect {
     public final DoubleProperty contrastProperty() { return contrast; }
     public final double getContrast() { return contrast.get(); }
     public final void setContrast(double v) { contrast.set(v); }
+    public final ObjectProperty<Effect> inputProperty() { return input; }
+    public final Effect getInput() { return input.get(); }
+    public final void setInput(Effect v) { input.set(v); }
 }

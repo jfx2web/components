@@ -37,6 +37,8 @@ public class Canvas extends Graphic {
         return context;
     }
 
+    @Override double[] box() { return new double[] { 0, 0, width.get(), height.get() }; }
+
     @Override
     void draw() {
         Dom.append(host, canvas);

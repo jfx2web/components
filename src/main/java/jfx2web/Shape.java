@@ -15,9 +15,12 @@ public abstract class Shape extends Graphic {
     final DoubleProperty strokeDashOffset = number("strokeDashOffset", 0);
     final ObjectProperty<StrokeLineCap> strokeLineCap = value("strokeLineCap", StrokeLineCap.SQUARE);
     final ObjectProperty<StrokeLineJoin> strokeLineJoin = value("strokeLineJoin", StrokeLineJoin.MITER);
-    /** Accepted and without effect: the browser always smooths. */
-    final BooleanProperty smooth = new SimpleBooleanProperty(this, "smooth", true);
+    final ObjectProperty<StrokeType> strokeType = value("strokeType", StrokeType.CENTERED);
+    /** False draws without anti-aliasing (shape-rendering: crispEdges). */
+    final BooleanProperty smooth = flag("smooth", true);
     final ObservableList<Double> strokeDashArray = list(FXCollections.observableList(new ArrayList<Double>()));
+
+    private static int ids;
 
     Shape() {
         getStyleClass().add("shape");
@@ -26,30 +29,73 @@ public abstract class Shape extends Graphic {
     /** The svg element of the geometry under this parent. */
     abstract JSObject geometry(JSObject parent);
 
+    /** The edge as lines, for clips, path transitions and union, subtract and intersect. */
+    void outline(Outline o) { throw new UnsupportedOperationException(getClass().getSimpleName() + " has no outline here"); }
+
+    /** The bounds of the geometry, without the stroke. */
+    double[] measure(JSObject shape) { return Gfx.bounds(shape); }
+
+    private boolean painted() { return stroke.get() != null && strokeWidth.get() > 0; }
+
+    private double[] widened(JSObject shape) {
+        var b = measure(shape);
+        var out = !painted() || strokeType.get() == StrokeType.INSIDE ? 0 : strokeType.get() == StrokeType.OUTSIDE ? strokeWidth.get() : strokeWidth.get() / 2;
+        return new double[] { b[0] - out, b[1] - out, b[2] + 2 * out, b[3] + 2 * out };
+    }
+
+    @Override double[] box() { return widened(geometry(Gfx.svg(null, "svg"))); }
+
     @Override
     void draw() {
         Dom.clear(host);
         var svg = Gfx.svg(host, "svg");
         var shape = geometry(svg);
-        var painted = stroke.get() != null && strokeWidth.get() > 0;
         Gfx.set(shape, "fill", fill.get() == null ? "none" : fill.get().svg(svg));
-        if (painted) stroked(svg, shape);
-        var b = Gfx.bounds(shape);
-        var out = painted ? strokeWidth.get() / 2 : 0;
-        originX = b[0] - out;
-        originY = b[1] - out;
-        double width = b[2] + 2 * out, height = b[3] + 2 * out;
-        spanX = originX + width;
-        spanY = originY + height;
-        Gfx.set(svg, "width", width);
-        Gfx.set(svg, "height", height);
-        Gfx.set(svg, "viewBox", originX + " " + originY + " " + Math.max(width, 0.001) + " " + Math.max(height, 0.001));
+        if (!smooth.get()) Gfx.set(svg, "shape-rendering", "crispEdges");
+        var b = widened(shape);
+        originX = b[0];
+        originY = b[1];
+        spanX = originX + b[2];
+        spanY = originY + b[3];
+        if (painted()) {
+            if (strokeType.get() == StrokeType.CENTERED) stroked(svg, shape, 1);
+            else sided(svg);
+        }
+        Gfx.set(svg, "width", b[2]);
+        Gfx.set(svg, "height", b[3]);
+        Gfx.set(svg, "viewBox", originX + " " + originY + " " + Math.max(b[2], 0.001) + " " + Math.max(b[3], 0.001));
         Gfx.set(svg, "style", "display:block;overflow:visible");
     }
 
-    private void stroked(JSObject svg, JSObject shape) {
+    /** An inside or outside stroke: a stroke of twice the width, cut to the shape or to all around it. */
+    private void sided(JSObject svg) {
+        var inside = strokeType.get() == StrokeType.INSIDE;
+        var id = "jfx-side" + ++ids;
+        var cut = Gfx.svg(svg, inside ? "clipPath" : "mask");
+        Gfx.set(cut, "id", id);
+        if (!inside) {
+            var reach = 4 * strokeWidth.get() * Math.max(1, strokeMiterLimit.get());
+            Gfx.set(cut, "maskUnits", "userSpaceOnUse");
+            var all = Gfx.svg(cut, "rect");
+            for (var e : new JSObject[] { cut, all }) {
+                Gfx.set(e, "x", originX - reach);
+                Gfx.set(e, "y", originY - reach);
+                Gfx.set(e, "width", spanX - originX + 2 * reach);
+                Gfx.set(e, "height", spanY - originY + 2 * reach);
+            }
+            Gfx.set(all, "fill", "white");
+        }
+        var hole = geometry(cut);
+        if (!inside) Gfx.set(hole, "fill", "black");
+        var edge = geometry(svg);
+        Gfx.set(edge, "fill", "none");
+        Gfx.set(edge, inside ? "clip-path" : "mask", "url(#" + id + ")");
+        stroked(svg, edge, 2);
+    }
+
+    private void stroked(JSObject svg, JSObject shape, double times) {
         Gfx.set(shape, "stroke", stroke.get().svg(svg));
-        Gfx.set(shape, "stroke-width", strokeWidth.get());
+        Gfx.set(shape, "stroke-width", strokeWidth.get() * times);
         Gfx.set(shape, "stroke-linecap", strokeLineCap.get().css);
         Gfx.set(shape, "stroke-linejoin", strokeLineJoin.get().css);
         Gfx.set(shape, "stroke-miterlimit", strokeMiterLimit.get());
@@ -60,6 +106,13 @@ public abstract class Shape extends Graphic {
         Gfx.set(shape, "stroke-dashoffset", strokeDashOffset.get());
     }
 
+    /** The area of both, of the fills only: strokes do not count. The result is a new, black shape made of straight lines. */
+    public static Shape union(Shape a, Shape b) { return Areas.combine(a, b, Areas.UNION); }
+
+    public static Shape subtract(Shape a, Shape b) { return Areas.combine(a, b, Areas.SUBTRACT); }
+
+    public static Shape intersect(Shape a, Shape b) { return Areas.combine(a, b, Areas.INTERSECT); }
+
     public final ObjectProperty<Paint> fillProperty() { return fill; }
     public final Paint getFill() { return fill.get(); }
     public final void setFill(Paint value) { fill.set(value); }
@@ -69,12 +122,21 @@ public abstract class Shape extends Graphic {
     public final DoubleProperty strokeWidthProperty() { return strokeWidth; }
     public final double getStrokeWidth() { return strokeWidth.get(); }
     public final void setStrokeWidth(double value) { strokeWidth.set(value); }
+    public final DoubleProperty strokeMiterLimitProperty() { return strokeMiterLimit; }
+    public final double getStrokeMiterLimit() { return strokeMiterLimit.get(); }
     public final void setStrokeMiterLimit(double value) { strokeMiterLimit.set(value); }
+    public final DoubleProperty strokeDashOffsetProperty() { return strokeDashOffset; }
+    public final double getStrokeDashOffset() { return strokeDashOffset.get(); }
     public final void setStrokeDashOffset(double value) { strokeDashOffset.set(value); }
+    public final ObjectProperty<StrokeLineCap> strokeLineCapProperty() { return strokeLineCap; }
     public final void setStrokeLineCap(StrokeLineCap value) { strokeLineCap.set(value); }
     public final StrokeLineCap getStrokeLineCap() { return strokeLineCap.get(); }
+    public final ObjectProperty<StrokeLineJoin> strokeLineJoinProperty() { return strokeLineJoin; }
     public final void setStrokeLineJoin(StrokeLineJoin value) { strokeLineJoin.set(value); }
     public final StrokeLineJoin getStrokeLineJoin() { return strokeLineJoin.get(); }
+    public final ObjectProperty<StrokeType> strokeTypeProperty() { return strokeType; }
+    public final void setStrokeType(StrokeType value) { strokeType.set(value); }
+    public final StrokeType getStrokeType() { return strokeType.get(); }
     public final ObservableList<Double> getStrokeDashArray() { return strokeDashArray; }
     public final BooleanProperty smoothProperty() { return smooth; }
     public final boolean isSmooth() { return smooth.get(); }

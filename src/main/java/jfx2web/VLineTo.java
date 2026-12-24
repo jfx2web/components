@@ -12,6 +12,8 @@ public class VLineTo extends PathElement {
         this.y.set(y);
     }
 
+    @Override void into(Outline o) { o.vertical(getY()); }
+
     @Override String data() { return "V" + " " + y.get(); }
 
     public final DoubleProperty yProperty() { return y; }

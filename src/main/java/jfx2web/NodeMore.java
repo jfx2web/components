@@ -70,7 +70,7 @@ public abstract class NodeMore extends NodeLayout {
         return clip;
     }
 
-    private void applyClip(JSObject el) { Dom.style(el, "clip-path", clip.get() == null ? null : Clips.css(clip.get())); }
+    private void applyClip(JSObject el) { Dom.style(el, "clip-path", clip.get() == null ? null : Clips.css(clip.get(), self().originX(), self().originY())); }
 
     public final Node getClip() { return clip == null ? null : clip.get(); }
     public final void setClip(Node value) { clipProperty().set(value); }

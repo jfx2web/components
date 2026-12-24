@@ -139,11 +139,24 @@ public abstract class Animation {
         play();
     }
 
+    /** The state at the current position, without running any key frame's handler. */
+    private void show() {
+        var d = cycle();
+        if (d <= 0) return;
+        var c = Math.floor(position / d);
+        if (c > 0 && position == c * d) c--;
+        var at = position - c * d;
+        if (isAutoReverse() && c % 2 == 1) at = d - at;
+        enter(null);
+        frame(at, at);
+    }
+
     public void jumpTo(Duration time) {
         position = Math.max(0, Math.min(total(), time.toMillis()));
         finished = false;
         waited = delay.get().toMillis();
         currentTime.set(Duration.millis(position));
+        if (getStatus() != Status.STOPPED) show();
     }
 
     public void pause() {

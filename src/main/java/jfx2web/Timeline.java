@@ -48,8 +48,21 @@ public final class Timeline extends Animation {
         }
     }
 
+    /**
+     * The value between two key frames of which one has a tangent interpolator: JavaFX's cubic Bezier over the fraction
+     * done, its inner points a third of the way along each tangent.
+     */
+    private static Object tangent(Object from, Interpolator leaving, Object to, Interpolator arriving, double span, double t) {
+        double p0 = ((Number) from).doubleValue(), p3 = ((Number) to).doubleValue();
+        var p1 = leaving == null || leaving.outTime == 0 ? p0 : p0 + (leaving.outValue - p0) * span / leaving.outTime / 3;
+        var p2 = arriving.inTime == 0 ? p3 : p3 + (arriving.inValue - p3) * span / arriving.inTime / 3;
+        var r = 1 - t;
+        return Interpolator.number(r * r * r * p0 + 3 * r * r * t * p1 + 3 * r * t * t * p2 + t * t * t * p3, to);
+    }
+
     private void write(WritableValue<Object> target, Object initial, double at) {
         var was = initial;
+        Interpolator leaving = null;
         var since = 0.0;
         for (var f : sorted) for (var v : f.getValues()) {
             if (v.target != target) continue;
@@ -57,9 +70,12 @@ public final class Timeline extends Animation {
             if (t <= at) {
                 was = v.end;
                 since = t;
+                leaving = v.interpolator;
                 continue;
             }
-            target.setValue(v.interpolator.interpolate(was, v.end, (at - since) / (t - since)));
+            var done = (at - since) / (t - since);
+            var curved = was instanceof Number && (v.interpolator.inTime > 0 || leaving != null && leaving.outTime > 0);
+            target.setValue(curved ? tangent(was, leaving, v.end, v.interpolator, t - since, done) : v.interpolator.interpolate(was, v.end, done));
             return;
         }
         target.setValue(was);

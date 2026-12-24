@@ -22,6 +22,17 @@ public abstract class NodeLook extends NodeMore {
 
     NodeLook() { }
 
+    /** JavaFX's list of transforms, applied in order, live. */
+    private Transforms transforms;
+
+    public final javafx.collections.ObservableList<Transform> getTransforms() {
+        if (transforms == null) transforms = new Transforms(self());
+        return transforms.list;
+    }
+
+    final java.util.List<Transform> transformsOrNone() { return transforms == null ? null : transforms.list; }
+    final void retransform() { if (transforms != null) transforms.apply(); }
+
     private DoubleProperty number(String name, double initial) { return new SimpleDoubleProperty(this, name, initial); }
 
     public final DoubleProperty opacityProperty() {
