@@ -18,14 +18,14 @@ final class EditorArea extends Node {
 
     void load(String value) {
         html = value;
-        if (element != null) EditorDom.load(element, value);
+        if (element() != null) EditorDom.load(element(), value);
     }
 
-    String html() { return element == null ? html : EditorDom.html(element); }
+    String html() { return element() == null ? html : EditorDom.html(element()); }
 
     @Override
     protected MutableElement_I<?> render() {
-        return div(attr("contenteditable", "true"), attr("role", "textbox"), attr("aria-multiline", "true"), new OnAttach("editor", el -> {
+        return div(attr("contenteditable", "true"), attr("role", "textbox"), attr("aria-multiline", "true"), Bind.element("editor", el -> {
             EditorDom.load(el, html);
             EditorDom.follow(el, e -> editor.reflect());
         }));

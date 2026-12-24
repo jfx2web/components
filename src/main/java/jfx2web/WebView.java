@@ -19,7 +19,7 @@ public class WebView extends Region {
 
     @Override
     protected MutableElement_I<?> render() {
-        return iframe(styleAttr("border:0;width:800px;height:600px;max-width:100%"), new OnAttach("frame", engine::attach));
+        return iframe(styleAttr("border:0;width:800px;height:600px;max-width:100%"), Bind.element("frame", engine::attach));
     }
 
     public final WebEngine getEngine() { return engine; }

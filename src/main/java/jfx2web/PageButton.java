@@ -31,7 +31,7 @@ final class PageButton extends Node {
 
     @Override
     protected MutableElement_I<?> render() {
-        var el = button(typeButton(), Pseudo.of("selected", selected), Bind.attr("aria-pressed", selected), Bind.attr("title", number),
+        var el = button(typeButton(), Bind.pseudoClass("selected", selected), Bind.attr("aria-pressed", selected), Bind.attr("title", number),
             Bind.attr("aria-label", number), onclick(() -> pages.setCurrentPageIndex(index)));
         if (!bullet) el.addAttributes(Bind.text(number));
         return el;

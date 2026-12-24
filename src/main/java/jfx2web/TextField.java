@@ -38,7 +38,7 @@ public class TextField extends TextInputControl {
     public final IntegerProperty prefColumnCountProperty() {
         if (prefColumnCount == null) {
             prefColumnCount = new SimpleIntegerProperty(this, "prefColumnCount", 12);
-            prefColumnCount.addListener((o, was, now) -> { if (element != null) Dom.attr(element, "size", String.valueOf(now.intValue())); });
+            prefColumnCount.addListener((o, was, now) -> { if (element() != null) Dom.attr(element(), "size", String.valueOf(now.intValue())); });
             whenShown(el -> Dom.attr(el, "size", String.valueOf(prefColumnCount.get())));
         }
         return prefColumnCount;
@@ -58,7 +58,7 @@ public class TextField extends TextInputControl {
         return alignment;
     }
     private void align() {
-        if (element != null) Dom.style(element, "text-align", switch (alignment.get().horizontal) { case "center" -> "center"; case "flex-end" -> "right"; default -> "left"; });
+        if (element() != null) Dom.style(element(), "text-align", switch (alignment.get().horizontal) { case "center" -> "center"; case "flex-end" -> "right"; default -> "left"; });
     }
     public final Pos getAlignment() { return alignment == null ? Pos.CENTER_LEFT : alignment.get(); }
     public final void setAlignment(Pos value) { alignmentProperty().set(value); }

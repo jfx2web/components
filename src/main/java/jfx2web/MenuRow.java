@@ -18,10 +18,10 @@ final class MenuRow extends Labeled {
         this.item = item;
         text.bind(item.text);
         graphic.bind(item.graphic);
-        disable.bind(item.disable);
-        managed.bind(item.visible);
-        id.bind(item.id);
-        Bindings.bindContent(styleClass, item.styleClass);
+        disableProperty().bind(item.disable);
+        managedProperty().bind(item.visible);
+        idProperty().bind(item.id);
+        Bindings.bindContent(getStyleClass(), item.styleClass);
         if (item instanceof Menu sub) sub.anchor = this;
     }
 
@@ -34,10 +34,10 @@ final class MenuRow extends Labeled {
         var el = div(attr("tabindex", "-1"), attr("role", item instanceof CheckMenuItem ? "menuitemcheckbox" : item instanceof RadioMenuItem ? "menuitemradio" : "menuitem"),
             div(class_("left-container"), div(class_(item instanceof RadioMenuItem ? "radio" : "check"))),
             content(),
-            div(class_("right-container"), div(class_("arrow")), span(class_("accelerator-text"), new OnAttach("accelerator", this::accelerator))),
-            new OnAttach("row", this::listen));
-        if (ticked != null) el.addAttributes(Pseudo.of("checked", ticked), Bind.attr("aria-checked", ticked));
-        if (item instanceof Menu sub) el.addAttributes(Pseudo.of("showing", sub.showing));
+            div(class_("right-container"), div(class_("arrow")), span(class_("accelerator-text"), Bind.element("accelerator", this::accelerator))),
+            Bind.element("row", this::listen));
+        if (ticked != null) el.addAttributes(Bind.pseudoClass("checked", ticked), Bind.attr("aria-checked", ticked));
+        if (item instanceof Menu sub) el.addAttributes(Bind.pseudoClass("showing", sub.showing));
         return el;
     }
 
@@ -49,7 +49,7 @@ final class MenuRow extends Labeled {
     }
 
     private static void write(JSObject el, KeyCombination keys) {
-        if (keys != null) Dom.text(el, keys.getDisplayText().replace("Shortcut", InputEvent.mac() ? "Meta" : "Ctrl"));
+        if (keys != null) Dom.text(el, keys.getDisplayText().replace("Shortcut", Platform.isMac() ? "Meta" : "Ctrl"));
     }
 
     private void listen(JSObject el) {

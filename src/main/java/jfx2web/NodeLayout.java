@@ -14,16 +14,17 @@ public abstract class NodeLayout extends NodeBase {
     NodeLayout() { }
 
     /** Where the drawn bounds begin in the node's own coordinates (shapes and groups; 0 for the others). */
-    double originX() { return (Object) this instanceof Graphic g ? g.originX : 0; }
-    double originY() { return (Object) this instanceof Graphic g ? g.originY : 0; }
+    double originX() { return 0; }
+    double originY() { return 0; }
 
-    final double measuredWidth() {
-        if ((Object) this instanceof Graphic g && element != null) return g.spanX - g.originX;
+    /** Whether it draws itself at a size of its own, which no parent changes: shapes, texts, pictures. */
+    boolean drawsItself() { return false; }
+
+    double measuredWidth() {
         return element == null ? 0 : Layouts.width(element);
     }
 
-    final double measuredHeight() {
-        if ((Object) this instanceof Graphic g && element != null) return g.spanY - g.originY;
+    double measuredHeight() {
         return element == null ? 0 : Layouts.height(element);
     }
 

@@ -21,28 +21,27 @@ public abstract class Labeled extends LabeledLook {
     protected Labeled(String text) {
         this.text.set(text);
         graphic.addListener((o, was, now) -> {
-            if (was != null && was.owner == this) was.owner = null;
-            if (now != null) now.owner = this;
+            letGo(was);
+            hold(now);
         });
     }
 
     @Override
-    List<? extends Node> inside() {
-        if (graphic.get() == null) return children;
-        var all = new ArrayList<Node>(children);
+    protected List<? extends Node> inside() {
+        if (graphic.get() == null) return getChildren();
+        var all = new ArrayList<Node>(getChildren());
         all.add(graphic.get());
         return all;
     }
 
     /** The graphic and the text, for a subclass's element. */
     protected final Frag_I<?> content() {
-        return frags(span(class_("graphic"), new OnAttach("graphic", this::followGraphic)), span(class_("text"), Bind.text(text)));
+        return frags(span(class_("graphic"), Bind.element("graphic", this::followGraphic)), span(class_("text"), Bind.text(text)));
     }
 
     private void followGraphic(JSObject slot) {
         show(slot, graphic.get());
-        if (Dom.bound(slot, "graphic")) return;
-        Dom.markBound(slot, "graphic");
+        if (!Dom.first(slot, "graphic")) return;
         graphic.addListener((o, was, now) -> show(slot, now));
         text.addListener((o, was, now) -> apart(slot));
     }

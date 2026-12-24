@@ -148,7 +148,7 @@ public class Spinner<T> extends Control {
 
     @Override
     protected MutableElement_I<?> render() {
-        return div(childrenFragment(), new OnAttach("spinner", el ->
+        return div(childrenFragment(), Bind.element("spinner", el ->
             PopupDom.listen(el, "keydown", e -> { if (!isDisable() && key(PopupDom.key(e))) PopupDom.prevent(e); })));
     }
 

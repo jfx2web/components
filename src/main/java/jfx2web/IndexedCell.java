@@ -11,9 +11,9 @@ public abstract class IndexedCell<T> extends Cell<T> {
     final ReadOnlyBooleanWrapper rowFocused = new ReadOnlyBooleanWrapper(this, "focused");
 
     final <E extends MutableElement_I<?>> E states(E el) {
-        el.addAttributes(Pseudo.of("filled", item.isNotNull()), Pseudo.of("odd", index.map(i -> i.intValue() % 2 == 1)),
-            Pseudo.of("even", index.map(i -> i.intValue() % 2 == 0)), Pseudo.of("selected", selected), Pseudo.of("focused", rowFocused),
-            Pseudo.of("editing", editing));
+        el.addAttributes(Bind.pseudoClass("filled", item.isNotNull()), Bind.pseudoClass("odd", index.map(i -> i.intValue() % 2 == 1)),
+            Bind.pseudoClass("even", index.map(i -> i.intValue() % 2 == 0)), Bind.pseudoClass("selected", selected), Bind.pseudoClass("focused", rowFocused),
+            Bind.pseudoClass("editing", editing));
         return el;
     }
 

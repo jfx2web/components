@@ -35,7 +35,7 @@ final class ChartShape extends Region {
     }
 
     /** Region's padding and size bindings are left out: they would override the stylesheet's box sizing. */
-    @Override void decorate(MutableElement_I<?> el) {}
+    @Override protected void decorate(MutableElement_I<?> el) {}
 
     @Override
     protected MutableElement_I<?> render() {

@@ -5,6 +5,8 @@ cd "$(dirname "$0")"; web="file:///$(cd ../target/web && pwd -W)"; tmp=$(cd .. &
 pid=$(cat /proc/$!/winpid); trap 'taskkill //PID $pid //T //F >/dev/null 2>&1' EXIT
 for _ in $(seq 100); do curl -s -m 1 http://127.0.0.1:$port/json/version >/dev/null && break; sleep 0.2; done
 rm -f "$tmp"/check-*.txt; jobs=(); bad=0
+own="../../own-component/target/web"
+[ -f "$own/rating.html" ] && { timeout 90 node rating.mjs $port "file:///$(cd "$own" && pwd -W)/rating.html" > "$tmp/check-rating.txt" 2>&1 & jobs+=($!); }
 for c in counter:index hello:hello tasks:tasks detail:tasks controls:controls containers:containers data:data popups:popups base:base graphics:graphics graphics2:graphics2 fields:fields core:core rules:rules charts:charts; do
   n=${c%:*}; [ -f "../target/web/${c#*:}.html" ] || { echo "$n: page not built"; continue; }
   timeout 150 node "$n.mjs" $port "$web/${c#*:}.html" > "$tmp/check-$n.txt" 2>&1 & jobs+=($!)

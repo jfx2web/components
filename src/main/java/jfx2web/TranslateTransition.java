@@ -16,7 +16,7 @@ public final class TranslateTransition extends Transition {
     }
 
     @Override
-    void prepare(Node inherited) {
+    protected void prepare(Node inherited) {
         super.prepare(inherited);
         startX = start(fromX, target.getTranslateX());
         startY = start(fromY, target.getTranslateY());

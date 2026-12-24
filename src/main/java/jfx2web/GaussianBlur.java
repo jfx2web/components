@@ -13,7 +13,7 @@ public class GaussianBlur extends Effect {
         setRadius(radius);
     }
 
-    @Override String own() { return filter("blur(" + sigma(getRadius()) + "px)"); }
+    @Override protected String own() { return filter("blur(" + sigma(getRadius()) + "px)"); }
 
     public final DoubleProperty radiusProperty() { return radius; }
     public final double getRadius() { return radius.get(); }

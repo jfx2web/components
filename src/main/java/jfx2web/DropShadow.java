@@ -33,7 +33,7 @@ public class DropShadow extends Effect {
     }
 
     @Override
-    String own() { return getSpread() <= 0 ? shadow() : spreading(); }
+    protected String own() { return getSpread() <= 0 ? shadow() : spreading(); }
 
     /** The part of the radius that is full shadow: the soft edge is made steeper by as much. */
     private String spreading() {

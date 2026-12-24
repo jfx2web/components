@@ -43,7 +43,7 @@ public class DialogPane extends Pane {
         contentLabel.getStyleClass().add("content");
         var bar = new Slot("button-bar");
         bar.getChildren().add(buttonRow);
-        children.addAll(header, side, contentLabel, bar);
+        getChildren().addAll(header, side, contentLabel, bar);
         headerText.addListener((o, was, now) -> arrange());
         contentText.addListener((o, was, now) -> arrange());
         content.addListener((o, was, now) -> arrange());
@@ -101,7 +101,7 @@ public class DialogPane extends Pane {
     @Override
     protected MutableElement_I<?> render() {
         var headed = headerText.map(t -> !t.isEmpty()).orElse(false);
-        return div(Pseudo.of("header", headed), Pseudo.of("no-header", headed.map(h -> !h).orElse(true)), childrenFragment());
+        return div(Bind.pseudoClass("header", headed), Bind.pseudoClass("no-header", headed.map(h -> !h).orElse(true)), childrenFragment());
     }
 
     /** What "Show Details" opens under the content. */

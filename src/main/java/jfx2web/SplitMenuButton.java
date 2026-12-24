@@ -15,10 +15,10 @@ public class SplitMenuButton extends MenuButton {
 
     @Override
     protected MutableElement_I<?> render() {
-        var el = div(Bind.attr("tabindex", disable.map(d -> d ? "-1" : "0")), attr("role", "button"),
-            span(class_("label"), content(), new OnAttach("split-label", this::label)),
-            span(class_("arrow-button"), span(class_("arrow")), new OnAttach("split-arrow", this::arrow)),
-            new OnAttach("split-keys", this::keys));
+        var el = div(Bind.attr("tabindex", disableProperty().map(d -> d ? "-1" : "0")), attr("role", "button"),
+            span(class_("label"), content(), Bind.element("split-label", this::label)),
+            span(class_("arrow-button"), span(class_("arrow")), Bind.element("split-arrow", this::arrow)),
+            Bind.element("split-keys", this::keys));
         el.addAttributes(states());
         return el;
     }

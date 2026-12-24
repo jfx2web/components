@@ -26,7 +26,7 @@ public class MenuBar extends Control {
         getStyleClass().add("menu-bar");
         Theme.needs("context-menu", ContextMenuCss::rules);
         Theme.needs("menu-bar", MenuBarCss::rules);
-        children.add(container);
+        getChildren().add(container);
         this.menus.addListener((ListChangeListener<Menu>) c -> rebuild());
         this.menus.addAll(menus);
         whenShown(el -> menus().forEach(this::accelerate));

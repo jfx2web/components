@@ -20,7 +20,7 @@ public class ToolBar extends Control {
         var across = orientation.map(o -> o == Orientation.HORIZONTAL);
         container = new Slot("container", styleAttr("flex:1;flex-wrap:wrap;align-items:center"),
             Bind.style("flex-direction", across.map(a -> a ? "row" : "column"))).display("flex");
-        children.add(container);
+        getChildren().add(container);
         container.getChildren().addAll(items);
     }
 
@@ -32,7 +32,7 @@ public class ToolBar extends Control {
     @Override
     protected MutableElement_I<?> render() {
         var across = orientation.map(o -> o == Orientation.HORIZONTAL);
-        return div(Pseudo.of("horizontal", across), Pseudo.of("vertical", across.map(a -> !a)), childrenFragment());
+        return div(Bind.pseudoClass("horizontal", across), Bind.pseudoClass("vertical", across.map(a -> !a)), childrenFragment());
     }
 
     public final ObservableList<Node> getItems() { return container.getChildren(); }

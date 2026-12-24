@@ -80,7 +80,7 @@ public abstract class CategoryChart<X, Y> extends XYChart<X, Y> {
     @Override List<LegendItem> legendItems() { return Points.legend(this, "chart-bar", " bar-legend-symbol"); }
 
     @Override
-    void decorate(JSObject chart) {
+    protected void decorate(JSObject chart) {
         Dom.word(chart, "data-fx", "horizontal", !upright);
         Dom.word(chart, "data-fx", "vertical", upright);
     }

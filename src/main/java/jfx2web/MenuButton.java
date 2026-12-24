@@ -32,7 +32,7 @@ public class MenuButton extends ButtonBase {
     }
 
     public void show() {
-        if (element == null || isDisable()) return;
+        if (element() == null || isDisable()) return;
         popup.show(this, getPopupSide(), 0, 0);
     }
 
@@ -50,14 +50,14 @@ public class MenuButton extends ButtonBase {
     }
 
     final Binding[] states() {
-        return new Binding[] { Pseudo.of("showing", popup.showingProperty()), Pseudo.of("openvertically", popupSide.map(s -> s == Side.TOP || s == Side.BOTTOM)),
+        return new Binding[] { Bind.pseudoClass("showing", popup.showingProperty()), Bind.pseudoClass("openvertically", popupSide.map(s -> s == Side.TOP || s == Side.BOTTOM)),
             Bind.attr("aria-expanded", popup.showingProperty()) };
     }
 
     @Override
     protected MutableElement_I<?> render() {
         var el = button(typeButton(), attr("aria-haspopup", "menu"), span(class_("label"), content()), span(class_("arrow-button"), span(class_("arrow"))),
-            new OnAttach("menu-keys", this::keys));
+            Bind.element("menu-keys", this::keys));
         el.addAttributes(states());
         return el;
     }

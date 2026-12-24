@@ -31,7 +31,7 @@ public class TextArea extends TextInputControl {
     public final BooleanProperty wrapTextProperty() {
         if (wrapText == null) {
             wrapText = new SimpleBooleanProperty(this, "wrapText");
-            wrapText.addListener((o, was, now) -> { if (element != null) Dom.attr(element, "wrap", now ? "soft" : "off"); });
+            wrapText.addListener((o, was, now) -> { if (element() != null) Dom.attr(element(), "wrap", now ? "soft" : "off"); });
             whenShown(el -> Dom.attr(el, "wrap", wrapText.get() ? "soft" : "off"));
         }
         return wrapText;
@@ -41,7 +41,7 @@ public class TextArea extends TextInputControl {
     public final IntegerProperty prefColumnCountProperty() {
         if (prefColumnCount == null) {
             prefColumnCount = new SimpleIntegerProperty(this, "prefColumnCount", 40);
-            prefColumnCount.addListener((o, was, now) -> { if (element != null) Dom.attr(element, "cols", String.valueOf(now.intValue())); });
+            prefColumnCount.addListener((o, was, now) -> { if (element() != null) Dom.attr(element(), "cols", String.valueOf(now.intValue())); });
             whenShown(el -> Dom.attr(el, "cols", String.valueOf(prefColumnCount.get())));
         }
         return prefColumnCount;

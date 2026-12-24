@@ -29,7 +29,7 @@ public abstract class NodeBase {
     NodeBase() { }
 
     /** An action of this node: to the handlers added here and further up, then to its own onAction. */
-    final void act(EventHandler<ActionEvent> onAction) {
+    protected final void act(EventHandler<ActionEvent> onAction) {
         if (self().isDisable()) return;
         var event = new ActionEvent(this, null);
         if (bubble != null) bubble.fire(self(), event);
@@ -46,8 +46,14 @@ public abstract class NodeBase {
         for (var action : now) action.accept(el);
     }
 
-    /** Runs the action with the element: now, or as soon as the node is shown. */
-    final void whenShown(Consumer<JSObject> action) {
+    /** The live element of this node; null until the node is first shown. */
+    public final JSObject element() { return element; }
+
+    /** After this node's size has changed, on the next frame, so that the action may change sizes itself. One action a node. */
+    protected final void whenResized(Runnable action) { whenShown(el -> Layouts.onSize(el, "resized", action::run)); }
+
+    /** Runs the action with the element: now, or as soon as the node is shown. For what no binding does, such as handing the element to a JavaScript library. */
+    public final void whenShown(Consumer<JSObject> action) {
         if (element != null) { action.accept(element); return; }
         if (pending == null) pending = new ArrayList<>(2);
         pending.add(action);

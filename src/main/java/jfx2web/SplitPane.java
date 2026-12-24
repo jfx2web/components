@@ -47,7 +47,7 @@ public class SplitPane extends Control {
                 return wrapper;
             }));
         }
-        sync(children, want);
+        sync(getChildren(), want);
         relayoutAll();
     }
 
@@ -71,7 +71,7 @@ public class SplitPane extends Control {
     private void resize() {
         var before = 0.0;
         var n = 0;
-        for (var child : children) {
+        for (var child : getChildren()) {
             if (child instanceof SplitHandle) continue;
             var after = n < dividers.size() ? Math.max(before, Math.min(1, dividers.get(n).getPosition())) : 1;
             set(child, "flex", (after - before) + " 1 0px");
@@ -88,7 +88,7 @@ public class SplitPane extends Control {
         set(child, "overflow", "hidden");
     }
 
-    @Override void arranged(org.teavm.jso.JSObject box) { resize(); }
+    @Override protected void arranged(org.teavm.jso.JSObject box) { resize(); }
 
     @Override protected boolean fillsWidth() { return true; }
     @Override protected boolean fillsHeight() { return true; }
@@ -97,7 +97,7 @@ public class SplitPane extends Control {
     @Override
     protected MutableElement_I<?> render() {
         var across = orientation.map(o -> o == Orientation.HORIZONTAL);
-        return div(Pseudo.of("horizontal", across), Pseudo.of("vertical", across.map(a -> !a)),
+        return div(Bind.pseudoClass("horizontal", across), Bind.pseudoClass("vertical", across.map(a -> !a)),
             Bind.style("flex-direction", across.map(a -> a ? "row" : "column")), childrenFragment());
     }
 

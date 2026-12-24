@@ -28,11 +28,11 @@ public class RadioButton extends ToggleButton {
 
     @Override
     protected MutableElement_I<?> render() {
-        return label(input(typeRadio(), class_("fx-native"), Bind.disabled(disable), new OnAttach("radio", el -> radio = el),
+        return label(input(typeRadio(), class_("fx-native"), Bind.disabled(disableProperty()), Bind.element("radio", el -> radio = el),
                 Bind.attr("name", toggleGroup.map(g -> g.name)),
-                new Binding("checked", selected, (el, v) -> Dom.flag(el, "checked", Boolean.TRUE.equals(v))),
+                Bind.flag("checked", selected),
                 onclick(this::fire)),
-            span(class_("radio"), span(class_("dot"))), content(), Pseudo.of("selected", selected));
+            span(class_("radio"), span(class_("dot"))), content(), Bind.pseudoClass("selected", selected));
     }
 
     @Override

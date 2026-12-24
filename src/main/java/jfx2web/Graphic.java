@@ -18,18 +18,26 @@ import org.teavm.jso.JSObject;
  */
 public abstract class Graphic extends Node {
     /** Where the drawn bounds begin and how far they reach, in the node's own coordinates, as of the last drawing. */
-    double originX, originY, spanX, spanY;
-    JSObject host;
+    protected double originX, originY, spanX, spanY;
+    /** The element to draw into; null until the node is shown. */
+    protected JSObject host;
     /** Who else follows the geometry: a node this one clips. */
     private List<InvalidationListener> watchers;
 
+    @Override double originX() { return originX; }
+    @Override double originY() { return originY; }
+    @Override boolean drawsItself() { return true; }
+    @Override double measuredWidth() { return element == null ? 0 : spanX - originX; }
+    @Override double measuredHeight() { return element == null ? 0 : spanY - originY; }
+
     /** Draws the node into its host element and records its bounds. */
-    abstract void draw();
+    protected abstract void draw();
 
     /** x, y, width and height in the node's own coordinates, shown or not. */
-    abstract double[] box();
+    protected abstract double[] box();
 
-    final void redraw() {
+    /** After anything {@link #draw} depends on has changed; the properties made with {@link #number} and the like call it. */
+    protected final void redraw() {
         if (watchers != null) for (var watcher : watchers) watcher.invalidated(null);
         if (host == null) return;
         draw();
@@ -37,31 +45,33 @@ public abstract class Graphic extends Node {
         constrained();
     }
 
-    final void watch(InvalidationListener watcher, boolean on) {
+    /** Follows this node's geometry, as a node does that is clipped by it. */
+    protected final void watch(InvalidationListener watcher, boolean on) {
         if (watchers == null) watchers = new ArrayList<>(1);
         if (on) watchers.add(watcher);
         else watchers.remove(watcher);
     }
 
-    final DoubleProperty number(String name, double initial) {
+    /** A property of this node whose change redraws it. */
+    protected final DoubleProperty number(String name, double initial) {
         var p = new SimpleDoubleProperty(this, name, initial);
         p.addListener(o -> redraw());
         return p;
     }
 
-    final <T> ObjectProperty<T> value(String name, T initial) {
+    protected final <T> ObjectProperty<T> value(String name, T initial) {
         var p = new SimpleObjectProperty<T>(this, name, initial);
         p.addListener(o -> redraw());
         return p;
     }
 
-    final BooleanProperty flag(String name, boolean initial) {
+    protected final BooleanProperty flag(String name, boolean initial) {
         var p = new SimpleBooleanProperty(this, name, initial);
         p.addListener(o -> redraw());
         return p;
     }
 
-    final <T> ObservableList<T> list(ObservableList<T> list) {
+    protected final <T> ObservableList<T> list(ObservableList<T> list) {
         list.addListener((ListChangeListener<T>) c -> redraw());
         return list;
     }
@@ -70,7 +80,7 @@ public abstract class Graphic extends Node {
 
     @Override
     protected MutableElement_I<?> render() {
-        return span(styleAttr("line-height:0"), new OnAttach("graphic", el -> {
+        return span(styleAttr("line-height:0"), Bind.element("graphic", el -> {
             host = el;
             redraw();
         }));

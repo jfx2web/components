@@ -36,7 +36,7 @@ public class MediaView extends Node {
 
     @Override
     protected MutableElement_I<?> render() {
-        return div(new OnAttach("view", el -> {
+        return div(Bind.element("view", el -> {
             box = el;
             show();
         }));

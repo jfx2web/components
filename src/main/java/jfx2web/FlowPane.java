@@ -42,8 +42,8 @@ public class FlowPane extends Pane {
     public final double getPrefWrapLength() { return prefWrapLength == null ? 400 : prefWrapLength.get(); }
     public final void setPrefWrapLength(double value) { prefWrapLengthProperty().set(value); }
 
-    @Override boolean ownWidth() { return prefWrapLength != null && getOrientation() == Orientation.HORIZONTAL || super.ownWidth(); }
-    @Override boolean ownHeight() { return prefWrapLength != null && getOrientation() == Orientation.VERTICAL || super.ownHeight(); }
+    @Override protected boolean ownWidth() { return prefWrapLength != null && getOrientation() == Orientation.HORIZONTAL || super.ownWidth(); }
+    @Override protected boolean ownHeight() { return prefWrapLength != null && getOrientation() == Orientation.VERTICAL || super.ownHeight(); }
 
     private void wrapAt() {
         if (element == null) return;
@@ -66,7 +66,7 @@ public class FlowPane extends Pane {
     @Override
     protected MutableElement_I<?> render() {
         var across = orientation.map(o -> o == Orientation.HORIZONTAL);
-        return div(Pseudo.of("horizontal", across), Pseudo.of("vertical", across.map(a -> !a)),
+        return div(Bind.pseudoClass("horizontal", across), Bind.pseudoClass("vertical", across.map(a -> !a)),
             Bind.style("flex-flow", across.map(a -> a ? "row wrap" : "column wrap")),
             Bind.style("column-gap", Bind.px(hgap)), Bind.style("row-gap", Bind.px(vgap)),
             Bind.style("justify-content", Bindings.createStringBinding(() -> across.getValue() ? getAlignment().horizontal : getAlignment().vertical, alignment, orientation)),

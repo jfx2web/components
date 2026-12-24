@@ -54,11 +54,11 @@ public class ColorPicker extends ComboBoxBase<Color> {
     protected MutableElement_I<?> render() {
         var fill = value.map(ColorPicker::web).orElse("transparent");
         var name = Bindings.createStringBinding(() -> name(getValue()), value);
-        return div(attr("tabindex", "0"), attr("role", "combobox"), Pseudo.of("showing", popup.showingProperty()), Bind.attr("aria-expanded", popup.showingProperty()),
+        return div(attr("tabindex", "0"), attr("role", "combobox"), Bind.pseudoClass("showing", popup.showingProperty()), Bind.attr("aria-expanded", popup.showingProperty()),
             span(class_("label color-picker-label"),
                 span(class_("picker-color"), span(class_("picker-color-rect"), Bind.style("background-color", fill))),
                 span(class_("text"), Bind.text(name))),
-            span(class_("arrow-button"), span(class_("arrow"))), new OnAttach("color", this::listen));
+            span(class_("arrow-button"), span(class_("arrow"))), Bind.element("color", this::listen));
     }
 
     public final ObservableList<Color> getCustomColors() { return customColors; }

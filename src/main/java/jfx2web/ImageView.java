@@ -47,7 +47,7 @@ public class ImageView extends Graphic {
     }
 
     @Override
-    double[] box() {
+    protected double[] box() {
         var picture = image.get();
         double[] size = { 0, 0 };
         if (picture != null && picture.getWidth() > 0) size = Image.fit(part().width(), part().height(), fitWidth.get(), fitHeight.get(), preserveRatio.get());
@@ -55,7 +55,7 @@ public class ImageView extends Graphic {
     }
 
     @Override
-    void draw() {
+    protected void draw() {
         Dom.clear(host);
         var picture = image.get();
         var b = box();

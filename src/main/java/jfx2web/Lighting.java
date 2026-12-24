@@ -30,7 +30,7 @@ public class Lighting extends Effect {
     }
 
     @Override
-    String own() {
+    protected String own() {
         lit.get();
         var l = getLight() == null ? new Light.Distant() : getLight();
         var f = svg.make(false);

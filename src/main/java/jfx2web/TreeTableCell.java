@@ -25,7 +25,7 @@ public class TreeTableCell<S, T> extends ColumnCell<TreeItem<S>, T> {
         return frags(Disclosure.arrow(() -> {
             Disclosure.toggle(treeTableRow.treeItem);
             view.requestFocus();
-        }), span(class_("tree-graphic"), new OnAttach("tree-graphic", el -> graphicBox = el)));
+        }), span(class_("tree-graphic"), Bind.element("tree-graphic", el -> graphicBox = el)));
     }
 
     void graphic(TreeItem<S> item) {

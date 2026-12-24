@@ -36,7 +36,7 @@ public abstract class Animation {
     abstract double cycle();
 
     /** Takes the values the animation starts from, when it is first entered; {@code node} is the parent's, if any. */
-    void prepare(Node node) { }
+    protected void prepare(Node node) { }
 
     /** Shows the state at {@code to} within a cycle, having come from {@code from} (which is above it when going backwards). */
     abstract void frame(double from, double to);

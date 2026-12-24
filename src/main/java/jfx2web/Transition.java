@@ -10,13 +10,13 @@ public abstract class Transition extends Animation {
     final ObjectProperty<Interpolator> interpolator = new SimpleObjectProperty<>(this, "interpolator", Interpolator.EASE_BOTH);
     final ObjectProperty<Node> node = new SimpleObjectProperty<>(this, "node");
     /** The node this run moves: its own, or the one of the transition it is part of. */
-    Node target;
+    protected Node target;
 
     protected abstract void interpolate(double fraction);
 
     @Override double cycle() { return duration.get().toMillis(); }
 
-    @Override void prepare(Node inherited) { target = node.get() != null ? node.get() : inherited; }
+    @Override protected void prepare(Node inherited) { target = node.get() != null ? node.get() : inherited; }
 
     @Override
     void frame(double from, double to) {

@@ -90,7 +90,7 @@ public abstract class ColumnCell<R, T> extends IndexedCell<T> {
     MutableElement_I<?> cell() {
         var el = div(attr("role", "gridcell"), styleAttr("flex:0 0 auto;box-sizing:border-box;overflow:hidden;width:var(--fx-column-" + column.number + ")"),
             lead(), content(), ondblclick(this::twice));
-        el.addAttributes(Pseudo.of("filled", item.isNotNull()), Pseudo.of("editing", editing));
+        el.addAttributes(Bind.pseudoClass("filled", item.isNotNull()), Bind.pseudoClass("editing", editing));
         return el;
     }
 }

@@ -17,10 +17,10 @@ public class Reflection extends Effect {
         setBottomOpacity(bottomOpacity);
     }
 
-    @Override double below(double height) { return getTopOffset() + height * getFraction(); }
+    @Override protected double below(double height) { return getTopOffset() + height * getFraction(); }
 
     @Override
-    String own() {
+    protected String own() {
         // the mask is mirrored with the copy: the node's bottom is the reflection's top
         var from = Math.round((1 - getFraction()) * 1000) / 10.0;
         var reflect = "below " + getTopOffset() + "px linear-gradient(transparent " + from + "%, rgba(255,255,255," + getBottomOpacity() + ") " + from

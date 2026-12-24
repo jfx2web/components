@@ -64,7 +64,10 @@ public final class Font {
     }
 
     /** As the CSS shorthand, which the canvas takes too. */
-    String css() { return (posture == FontPosture.ITALIC ? "italic " : "") + weight.weight + " " + size + "px " + families(); }
+    public String css() { return (posture == FontPosture.ITALIC ? "italic " : "") + weight.weight + " " + size + "px " + families(); }
+
+    /** This font with the -fx-font declarations of a JavaFX style; null if the style has none. */
+    public Font styled(String style) { return FontStyle.of(style, this); }
 
     @Override public boolean equals(Object o) { return o instanceof Font f && f.css().equals(css()); }
     @Override public int hashCode() { return css().hashCode(); }

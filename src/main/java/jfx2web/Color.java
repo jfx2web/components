@@ -83,10 +83,10 @@ public final class Color extends Paint implements NamedColors {
     private Rgba rgba() { return new Rgba(red, green, blue, opacity); }
 
     /** The colour as CSS text. */
-    String css() { return rgba().css(); }
+    public String css() { return rgba().css(); }
 
-    @Override String svg(JSObject svg) { return css(); }
-    @Override Object canvas(JSObject context, double x, double y, double width, double height) { return css(); }
+    @Override public String svg(JSObject svg) { return css(); }
+    @Override public Object canvas(JSObject context, double x, double y, double width, double height) { return css(); }
 
     @Override public boolean equals(Object o) { return o instanceof Color c && c.red == red && c.green == green && c.blue == blue && c.opacity == opacity; }
     @Override public int hashCode() { return Double.hashCode(red * 7 + green * 31 + blue * 131 + opacity * 1021); }

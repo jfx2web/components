@@ -19,9 +19,9 @@ final class TabHeader extends Node {
         this.pane = pane;
         this.tab = tab;
         getStyleClass().add("tab");
-        disable.bind(tab.disable);
-        body.disable.bind(tab.disable);
-        body.managed.bind(tab.selected);
+        disableProperty().bind(tab.disable);
+        body.disableProperty().bind(tab.disable);
+        body.managedProperty().bind(tab.selected);
         if (tab.getTooltip() != null) Tooltip.install(this, tab.getTooltip());
         tab.tooltipProperty().addListener((o, was, now) -> {
             if (was != null) Tooltip.uninstall(this, was);
@@ -39,11 +39,11 @@ final class TabHeader extends Node {
             case UNAVAILABLE -> false;
         }, tab.closable, tab.selected, pane.tabClosingPolicy);
         return div(attr("role", "tab"), styleAttr("position:relative"), Bind.attr("aria-disabled", tab.disable), pane.on(Side.TOP), pane.on(Side.RIGHT),
-            pane.on(Side.BOTTOM), pane.on(Side.LEFT), Pseudo.of("selected", tab.selected),
+            pane.on(Side.BOTTOM), pane.on(Side.LEFT), Bind.pseudoClass("selected", tab.selected),
             Bind.attr("tabindex", tab.selected.map(s -> s ? "0" : "-1")), Bind.attr("aria-selected", tab.selected),
             onclick(() -> { if (!tab.isDisable()) pane.getSelectionModel().select(tab); }), onkeydown(this::key),
             div(class_("tab-container"), styleAttr("display:flex;align-items:center"),
-                span(class_("tab-graphic"), new OnAttach("graphic", this::followGraphic)), span(class_("tab-label"), Bind.text(tab.text)),
+                span(class_("tab-graphic"), Bind.element("graphic", this::followGraphic)), span(class_("tab-label"), Bind.text(tab.text)),
                 span(class_("tab-close-button"), Bind.style("display", closes.map(c -> c ? "inline-block" : "none")), onclick(this::close)),
                 div(class_("focus-indicator"), styleAttr("position:absolute;inset:0;pointer-events:none"))));
     }
@@ -52,7 +52,7 @@ final class TabHeader extends Node {
         show(slot, tab.getGraphic());
         turn(slot);
         tab.graphic.addListener((o, was, now) -> {
-            if (was != null && was.owner == pane) was.owner = null;
+            pane.letGoOf(was);
             show(slot, now);
         });
         pane.rotateGraphic.addListener((o, was, now) -> turn(slot));
@@ -63,7 +63,7 @@ final class TabHeader extends Node {
         Dom.clear(slot);
         Dom.style(slot, "display", node == null ? "none" : "inline-flex");
         if (node == null) return;
-        node.owner = pane;
+        pane.keep(node);
         Dom.append(slot, Live.create(node));
     }
 

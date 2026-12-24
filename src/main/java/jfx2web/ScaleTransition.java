@@ -16,7 +16,7 @@ public final class ScaleTransition extends Transition {
     }
 
     @Override
-    void prepare(Node inherited) {
+    protected void prepare(Node inherited) {
         super.prepare(inherited);
         startX = start(fromX, target.getScaleX());
         startY = start(fromY, target.getScaleY());

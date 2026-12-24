@@ -26,9 +26,9 @@ public class Pagination extends Control {
     final IntegerProperty maxPageIndicatorCount = new SimpleIntegerProperty(this, "maxPageIndicatorCount", 10);
     final ObjectProperty<Callback<Integer, Node>> pageFactory = new SimpleObjectProperty<>(this, "pageFactory");
     private final Slot page = new Slot("page").display("grid").placing((slot, child) -> {
-        slot.set(child, "grid-area", "1 / 1");
-        slot.set(child, "justify-self", child.fillsWidth() ? "stretch" : "center");
-        slot.set(child, "align-self", child.fillsHeight() ? "stretch" : "center");
+        slot.lay(child, "grid-area", "1 / 1");
+        slot.lay(child, "justify-self", child.fillsWidth() ? "stretch" : "center");
+        slot.lay(child, "align-self", child.fillsHeight() ? "stretch" : "center");
     });
     private final Slot box = new Slot("control-box").display("flex");
     private final Label information = new Label();
@@ -109,7 +109,7 @@ public class Pagination extends Control {
 
     @Override
     protected MutableElement_I<?> render() {
-        return div(attr("tabindex", "0"), childrenFragment(), new OnAttach("pages", this::listen));
+        return div(attr("tabindex", "0"), childrenFragment(), Bind.element("pages", this::listen));
     }
 
     private void listen(JSObject el) {

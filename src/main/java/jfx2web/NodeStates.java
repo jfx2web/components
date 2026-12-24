@@ -64,9 +64,8 @@ public abstract class NodeStates extends NodeLook {
         return focusTraversable;
     }
 
-    private boolean traversableByDefault() {
-        return (Object) this instanceof Control && !((Object) this instanceof Label || (Object) this instanceof ProgressIndicator);
-    }
+    /** Whether Tab reaches a node of this kind until told otherwise. */
+    protected boolean traversableByDefault() { return false; }
 
     public final boolean isHover() { return hover != null ? hover.get() : element != null && Js.matches(element, ":hover"); }
     public final boolean isPressed() { return pressed != null ? pressed.get() : element != null && Js.matches(element, ":active"); }

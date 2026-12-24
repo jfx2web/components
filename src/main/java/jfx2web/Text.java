@@ -29,15 +29,15 @@ public class Text extends Shape {
 
     /** JavaFX's -fx-font-size, -family, -weight and -style on a text are its font, which its size is measured with. */
     @Override
-    void styled(String style) {
+    protected void styled(String style) {
         if (style == null || style.indexOf("-fx-font") < 0) return;
-        var now = FontStyle.of(style, getFont());
+        var now = getFont().styled(style);
         if (now != null) setFont(now);
     }
 
     @Override
-    void draw() {
-        if (container instanceof TextFlow) flowing();
+    protected void draw() {
+        if (getParent() instanceof TextFlow) flowing();
         else super.draw();
     }
 

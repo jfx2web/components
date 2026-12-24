@@ -18,8 +18,8 @@ final class DialogStage extends Pane {
     @Override
     protected MutableElement_I<?> render() {
         return dialog(div(class_("dialog-title"), span(class_("text"), Bind.text(dialog.title)),
-            button(typeButton(), class_("dialog-close"), attr("aria-label", "Close"), new OnAttach("close", this::cross))),
-            childrenFragment(), new OnAttach("stage", this::listen));
+            button(typeButton(), class_("dialog-close"), attr("aria-label", "Close"), Bind.element("close", this::cross))),
+            childrenFragment(), Bind.element("stage", this::listen));
     }
 
     private void cross(JSObject el) { PopupDom.listen(el, "click", e -> dialog.requestClose()); }

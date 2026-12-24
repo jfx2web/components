@@ -19,11 +19,11 @@ final class CellText<T> {
             cell.commitEdit(converter.fromString(field.getText()));
             view.requestFocus();
         });
-        CellDom.editor(field.element, () -> {
+        CellDom.editor(field.element(), () -> {
             cell.cancelEdit();
             view.requestFocus();
         }, () -> { if (cell.getGraphic() == field) cell.cancelEdit(); });
-        CellDom.focusAll(field.element);
+        CellDom.focusAll(field.element());
     }
 
     /** Shows the text again: after the editor, or for another item. */

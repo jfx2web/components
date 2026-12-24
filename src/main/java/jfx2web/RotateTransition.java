@@ -16,7 +16,7 @@ public final class RotateTransition extends Transition {
     }
 
     @Override
-    void prepare(Node inherited) {
+    protected void prepare(Node inherited) {
         super.prepare(inherited);
         start = start(fromAngle, target.getRotate());
         end = end(start, toAngle, byAngle);

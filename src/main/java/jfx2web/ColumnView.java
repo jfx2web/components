@@ -60,11 +60,11 @@ public abstract class ColumnView<R, C extends TableColumnBase<R, ?>> extends Con
 
     private IndexedCell<?> ownRow() {
         var row = newRow();
-        row.owner = this;
+        hold(row);
         return row;
     }
 
-    @Override List<? extends Node> inside() { return flow.cells; }
+    @Override protected List<? extends Node> inside() { return flow.cells; }
     abstract void fill(IndexedCell<?> row, R item);
     abstract void applySort(Comparator<R> comparator);
     abstract String role();
@@ -79,15 +79,15 @@ public abstract class ColumnView<R, C extends TableColumnBase<R, ?>> extends Con
     @Override
     protected MutableElement_I<?> render() {
         var el = div(attr("tabindex", "0"), attr("role", role()), styleAttr("flex-direction:column;min-width:0;min-height:0"),
-            new OnAttach("table", this::viewShown),
+            Bind.element("table", this::viewShown),
             div(class_("column-header-background"), styleAttr("overflow:hidden;flex:0 0 auto"),
-                div(class_("header-track"), styleAttr("display:flex;width:max-content;min-width:100%"), new OnAttach("headers", this::followHeaders),
+                div(class_("header-track"), styleAttr("display:flex;width:max-content;min-width:100%"), Bind.element("headers", this::followHeaders),
                     div(class_("filler"), styleAttr("flex:1 0 0;box-sizing:border-box")))),
-            div(class_("virtual-flow"), styleAttr("overflow:auto;flex:1 1 auto;min-height:0"), Bind.style("display", empty.managed.map(m -> m ? "none" : null)),
-                onscroll(() -> scrolled()), new OnAttach("rows", this::followRows)),
+            div(class_("virtual-flow"), styleAttr("overflow:auto;flex:1 1 auto;min-height:0"), Bind.style("display", empty.managedProperty().map(m -> m ? "none" : null)),
+                onscroll(() -> scrolled()), Bind.element("rows", this::followRows)),
             empty.fragment(),
             onkeydown(this::pressed));
-        el.addAttributes(Pseudo.of("constrained-resize", columnResizePolicy.map(p -> p != UNCONSTRAINED_RESIZE_POLICY)));
+        el.addAttributes(Bind.pseudoClass("constrained-resize", columnResizePolicy.map(p -> p != UNCONSTRAINED_RESIZE_POLICY)));
         return el;
     }
 
@@ -143,7 +143,7 @@ public abstract class ColumnView<R, C extends TableColumnBase<R, ?>> extends Con
         leaves.setAll(columns.stream().filter(TableColumnBase::isVisible).toList());
         widths();
         if (track != null) {
-            headers.forEach(h -> Dom.remove(h.element));
+            headers.forEach(h -> Dom.remove(h.element()));
             headers.clear();
             for (var column : leaves) {
                 var header = new ColumnHeader(this, column);
@@ -159,7 +159,7 @@ public abstract class ColumnView<R, C extends TableColumnBase<R, ?>> extends Con
 
     /** The columns' edges go on below the last row. */
     private void edges() {
-        if (flow.emptyRows != null) flow.emptyRows.columns(leaves, columnResizePolicy.get() != UNCONSTRAINED_RESIZE_POLICY);
+        if (flow.emptyRows != null) flow.emptyRows.columns(leaves.stream().map(c -> c.number).toList(), columnResizePolicy.get() != UNCONSTRAINED_RESIZE_POLICY);
     }
 
     void headers() {

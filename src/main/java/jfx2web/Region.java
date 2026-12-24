@@ -37,8 +37,8 @@ public class Region extends RegionLayout {
     private DoubleProperty size(String name) { return new SimpleDoubleProperty(this, name, USE_COMPUTED_SIZE); }
 
     @Override protected boolean fillsWidth() { return maxWidth.get() == Double.MAX_VALUE || absolute && maxWidth.get() == USE_COMPUTED_SIZE; }
-    @Override boolean ownWidth() { return computedWidth || prefWidth.get() != USE_COMPUTED_SIZE; }
-    @Override boolean ownHeight() { return computedHeight || prefHeight.get() != USE_COMPUTED_SIZE; }
+    @Override protected boolean ownWidth() { return computedWidth || prefWidth.get() != USE_COMPUTED_SIZE; }
+    @Override protected boolean ownHeight() { return computedHeight || prefHeight.get() != USE_COMPUTED_SIZE; }
     @Override protected boolean fillsHeight() { return maxHeight.get() == Double.MAX_VALUE || absolute && maxHeight.get() == USE_COMPUTED_SIZE; }
 
     @Override
@@ -53,7 +53,7 @@ public class Region extends RegionLayout {
     protected void place(Node child) { if (absolute) absolutely(child); }
 
     @Override
-    void decorate(MutableElement_I<?> el) {
+    protected void decorate(MutableElement_I<?> el) {
         el.addAttributes(Bind.styleIfSet("box-sizing", new SimpleStringProperty("border-box")),
             Bind.styleIfSet("padding", padding.map(Insets::css)),
             Bind.styleIfSet("width", css(prefWidth, prefWidth)), Bind.styleIfSet("height", css(prefHeight, prefHeight)),

@@ -20,7 +20,7 @@ public class BoxBlur extends Effect {
     private double spread(double box) { return box <= 1 ? 0 : Math.sqrt(getIterations() * (box * box - 1) / 12); }
 
     @Override
-    String own() {
+    protected String own() {
         var f = svg.make(true);
         SvgFilter.primitive(f, "feGaussianBlur", "stdDeviation", spread(getWidth()) + " " + spread(getHeight()));
         return filter(svg.url());

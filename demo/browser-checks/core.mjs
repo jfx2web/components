@@ -76,8 +76,9 @@ await check("requestLayout computes the size again", async () => (await rect("#s
 await click("#run");
 await check("a service runs on a thread that sleeps", async () => { await until(`${$("#log .text")}.textContent.includes("SUCCEEDED")`); return text("log"); }, "SCHEDULED RUNNING SUCCEEDED done false step 10");
 await check("its progress is bound to the bar", () => ev(`Math.round(${$("#progress .bar")}.getBoundingClientRect().width / ${$("#progress")}.getBoundingClientRect().width * 10)`), 10);
-await click("#run"); await sleep(100);
-await click("#stop"); await sleep(600);
+// cancelled by the page as soon as it runs: on a loaded machine a click from outside comes after the end
+await ev(`new MutationObserver((all, me) => { if (/READY SCHEDULED RUNNING/.test(${$("#log")}.textContent)) { me.disconnect(); ${$("#stop")}.click(); } }).observe(${$("#log")}, {subtree: true, childList: true, characterData: true})`);
+await click("#run"); await sleep(700);
 await check("restart, then cancel: no success after it", () => text("log"), /^READY SCHEDULED RUNNING CANCELLED $/);
 
 await click("#open"); await sleep(200);

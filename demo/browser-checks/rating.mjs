@@ -1,0 +1,54 @@
+// node rating.mjs <port> <fileUrl> [picture.png]: the component of the project own-component, with real mouse and key input.
+import { writeFileSync } from "node:fs";
+import { openPage } from "./open.mjs";
+const [port, url, picture] = process.argv.slice(2);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const tab = await openPage(port, url);
+const ws = new WebSocket(tab.webSocketDebuggerUrl);
+await new Promise(r => ws.onopen = r);
+let id = 0, fails = 0; const waiting = new Map(), errors = [];
+ws.onmessage = e => {
+  const m = JSON.parse(e.data);
+  if (waiting.has(m.id)) { waiting.get(m.id)(m); waiting.delete(m.id); }
+  if (m.method === "Runtime.exceptionThrown" || (m.method === "Runtime.consoleAPICalled" && m.params.type === "error")) errors.push(JSON.stringify(m.params).slice(0, 300));
+};
+const send = (method, params = {}) => new Promise(r => { const i = ++id; waiting.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const ev = async expr => (await send("Runtime.evaluate", { expression: expr, returnByValue: true })).result?.result?.value;
+const until = async (expr, want) => { let got; for (let i = 0; i < 60; i++) { got = await ev(expr); if (got === want) break; await sleep(50); } return got; };
+const check = async (what, expr, want) => { const got = await until(expr, want); const ok = got === want; if (!ok) fails++; console.log(`${ok ? "PASS" : "FAIL"}  ${what}\n      ${got}${ok ? "" : "   wanted " + want}`); };
+const click = async sel => {
+  const [x, y] = JSON.parse(await ev(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()`));
+  for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
+};
+const key = async k => { for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: k, code: k, windowsVirtualKeyCode: { ArrowRight: 39, ArrowLeft: 37, Tab: 9 }[k] }); };
+const says = "document.querySelector('#says')?.textContent", full = "document.querySelectorAll('#film > .star[data-fx~=full]').length";
+const color = n => `getComputedStyle(document.querySelectorAll('#film > .star')[${n}]).backgroundImage + getComputedStyle(document.querySelectorAll('#film > .star')[${n}]).backgroundColor`;
+await send("Runtime.enable");
+await check("shown with its first value", says, "2 of 5");
+await ev("typeof gc === 'function' && (gc(), gc(), true)");
+await check("two stars are full", full, 2);
+await check("a full star has another colour than an empty one", `(${color(0)}) !== (${color(4)})`, true);
+await check("the full one has the theme's accent", `(() => { const p = document.createElement('i'); p.style.color = 'var(--fx-accent)'; document.querySelector('#film').append(p); const c = getComputedStyle(p).color; p.remove(); return (${color(0)}).includes(c); })()`, true);
+await click("#film > .star:nth-child(4)");
+await check("a click on the fourth star", says, "4 of 5");
+await check("four stars are full", full, 4);
+await check("the click gives the focus", "document.activeElement.id", "film");
+await key("ArrowRight"); await key("ArrowRight");
+await check("arrow right, not beyond the last", says, "5 of 5");
+await key("ArrowLeft");
+await check("arrow left", says, "4 of 5");
+await check("a screen reader hears the value", "document.querySelector('#film').getAttribute('aria-valuenow')", "4");
+await check("the drawn bar follows the property", "document.querySelector('#bar rect').getAttribute('width')", "120");
+await check("so does the effect on it", "getComputedStyle(document.querySelector('#bar')).filter.replace(/0\\.(1999|2000)\\d*/, '0.2')", "grayscale(0.2)");
+await click("#clear");
+await check("the node in the slot works", says, "0 of 5");
+await check("the pseudo-class of the component", "document.querySelector('#film').matches('[data-fx~=empty]')", true);
+await check("it has a parent and the scene, is found by lookup, and its events reach the page", "document.querySelector('#heard').textContent", "pressed in the page, scene true, found true");
+await click("#locked > .star:nth-child(2)"); await sleep(150);
+await check("a disabled one does not answer", "document.querySelectorAll('#locked > .star[data-fx~=full]').length", 0);
+await check("and is drawn faint", "getComputedStyle(document.querySelector('#locked')).opacity", "0.4");
+await check("the styles are in the page once", "[...document.querySelectorAll('style')].filter(s => s.textContent.includes('@keyframes rating-pop')).length", 1);
+if (picture) writeFileSync(picture, Buffer.from((await send("Page.captureScreenshot", { format: "png" })).result.data, "base64"));
+console.log("errors in the page: " + (errors.length ? errors.join("\n") : "none"));
+console.log(fails || errors.length ? `${fails} FAILED` : "ALL PASSED");
+ws.close(); process.exit(fails || errors.length ? 1 : 0);

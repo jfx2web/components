@@ -32,28 +32,37 @@ public class Tooltip extends PopupControl {
     }
 
     public static void install(Node node, Tooltip tooltip) {
-        var listening = node.tipListening;
-        node.tip = tooltip;
-        if (listening) return;
-        node.tipListening = true;
-        node.whenShown(el -> listen(node, el));
+        var known = of(node);
+        if (known != null) {
+            known[0] = tooltip;
+            return;
+        }
+        Tooltip[] tip = { tooltip };
+        node.getProperties().put(KEY, tip);
+        node.whenShown(el -> listen(node, tip, el));
     }
 
     public static void uninstall(Node node, Tooltip tooltip) {
-        if (tooltip == null || node.tip != tooltip) return;
+        var tip = of(node);
+        if (tooltip == null || tip == null || tip[0] != tooltip) return;
         tooltip.cancel();
         tooltip.hide();
-        node.tip = null;
+        tip[0] = null;
     }
 
-    private static void listen(Node node, JSObject el) {
-        PopupDom.listen(el, "mouseenter", e -> { if (node.tip != null) node.tip.enter(node, e); });
-        PopupDom.listen(el, "mousemove", e -> { if (node.tip != null) node.tip.at(e); });
-        PopupDom.listen(el, "mouseleave", e -> { if (node.tip != null) node.tip.leave(); });
+    /** Where a node keeps its tooltip, as in JavaFX: null in it once taken off, no place at all if it never had one. */
+    private static Tooltip[] of(Node node) { return node.hasProperties() ? (Tooltip[]) node.getProperties().get(KEY) : null; }
+
+    private static final String KEY = "jfx2web.tooltip";
+
+    private static void listen(Node node, Tooltip[] tip, JSObject el) {
+        PopupDom.listen(el, "mouseenter", e -> { if (tip[0] != null) tip[0].enter(node, e); });
+        PopupDom.listen(el, "mousemove", e -> { if (tip[0] != null) tip[0].at(e); });
+        PopupDom.listen(el, "mouseleave", e -> { if (tip[0] != null) tip[0].leave(); });
         PopupDom.listen(el, "mousedown", e -> {
-            if (node.tip == null) return;
-            node.tip.cancel();
-            node.tip.hide();
+            if (tip[0] == null) return;
+            tip[0].cancel();
+            tip[0].hide();
         });
     }
 

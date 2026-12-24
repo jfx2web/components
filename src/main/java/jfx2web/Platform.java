@@ -6,6 +6,9 @@ import org.teavm.jso.browser.Window;
 public final class Platform {
     private Platform() {}
 
+    /** Whether the page runs on an Apple device, whose shortcut key is Meta. */
+    public static boolean isMac() { return InputEvent.mac(); }
+
     /** After the current event, in the order asked. */
     public static void runLater(Runnable action) { Window.setTimeout(action::run, 0); }
 

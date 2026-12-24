@@ -31,7 +31,7 @@ final class Arrow extends Node {
 
     @Override
     protected MutableElement_I<?> render() {
-        return button(typeButton(), attr("tabindex", "-1"), attr("aria-label", label), span(class_(shape)), new OnAttach("press", this::listen));
+        return button(typeButton(), attr("tabindex", "-1"), attr("aria-label", label), span(class_(shape)), Bind.element("press", this::listen));
     }
 
     private void listen(JSObject el) {

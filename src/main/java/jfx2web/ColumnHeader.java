@@ -32,11 +32,11 @@ final class ColumnHeader extends Node {
     }
 
     private void sort(DomEvent e) {
-        if (!ColumnDom.dragged(element)) table.sorting.click(column, (RowDom.modifiers((JSObject) e.raw()) & 1) != 0);
+        if (!ColumnDom.dragged(element())) table.sorting.click(column, (RowDom.modifiers((JSObject) e.raw()) & 1) != 0);
     }
 
     private void drag(DomEvent e) {
-        if (column.isReorderable()) ColumnDom.dragColumn((JSObject) e.raw(), element, place -> table.move(column, (int) place));
+        if (column.isReorderable()) ColumnDom.dragColumn((JSObject) e.raw(), element(), place -> table.move(column, (int) place));
     }
 
     private void grab(DomEvent e) {
@@ -48,10 +48,10 @@ final class ColumnHeader extends Node {
 
     /** The arrow and the dots, from the column's place in the sort order. */
     void sorted(int place, int of) {
-        if (element == null) return;
-        Dom.word(element, "data-fx", "ascending", place >= 0 && column.getSortType() == SortType.ASCENDING);
-        Dom.word(element, "data-fx", "descending", place >= 0 && column.getSortType() == SortType.DESCENDING);
-        Dom.attr(element, "aria-sort", place < 0 ? null : column.getSortType() == SortType.ASCENDING ? "ascending" : "descending");
-        Dom.attr(element, "data-sort-order", place < 0 || of < 2 ? null : String.valueOf(place + 1));
+        if (element() == null) return;
+        Dom.word(element(), "data-fx", "ascending", place >= 0 && column.getSortType() == SortType.ASCENDING);
+        Dom.word(element(), "data-fx", "descending", place >= 0 && column.getSortType() == SortType.DESCENDING);
+        Dom.attr(element(), "aria-sort", place < 0 ? null : column.getSortType() == SortType.ASCENDING ? "ascending" : "descending");
+        Dom.attr(element(), "data-sort-order", place < 0 || of < 2 ? null : String.valueOf(place + 1));
     }
 }

@@ -33,7 +33,7 @@ final class ColumnEditing<R> {
     @SuppressWarnings("unchecked")
     private ColumnCell<R, ?> cellAt(int index, TableColumnBase<?, ?> column) {
         var at = view.leaves.indexOf(column);
-        for (var row : view.flow.cells) if (row.getIndex() == index && at >= 0) return (ColumnCell<R, ?>) row.getChildren().get(at);
+        for (var row : view.flow.cells) if (row.getIndex() == index && at >= 0) return (ColumnCell<R, ?>) row.getChildrenUnmodifiable().get(at);
         return null;
     }
 }

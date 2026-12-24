@@ -5,6 +5,7 @@ import static luvml.E.*;
 
 import luvml.DomEvent;
 import luvx.mutable.MutableElement_I;
+import org.teavm.jso.JSBody;
 import org.teavm.jso.JSObject;
 
 /** The element of a divider: dragged with the pointer, or moved with the arrow keys once it has the focus. */
@@ -29,7 +30,7 @@ final class SplitHandle extends Node {
             Bind.style("min-width", across.map(a -> a ? "6px" : "0px")), Bind.style("min-height", across.map(a -> a ? "0px" : "6px")),
             Bind.attr("aria-valuenow", divider.position.map(p -> Math.round(p.doubleValue() * 100))),
             div(Bind.attr("class", across.map(a -> a ? "horizontal-grabber" : "vertical-grabber"))),
-            onpointerdown(e -> Dom.drag((JSObject) e.raw(), pane.across(), at -> pane.move(divider, at))),
+            onpointerdown(e -> drag((JSObject) e.raw(), pane.across(), at -> pane.move(divider, at))),
             onkeydown(this::key));
     }
 
@@ -47,4 +48,12 @@ final class SplitHandle extends Node {
         e.preventDefault();
         pane.move(divider, divider.getPosition() + step);
     }
+
+    /** Follows the pointer from this pointerdown until it is released, as a fraction of the box of the divider's parent. */
+    @JSBody(params = {"down", "across", "at"}, script = "var handle = down.currentTarget || down.target.closest('.split-pane-divider'); var owner = handle.parentNode;"
+        + "function dragged(ev) { var area = owner.getBoundingClientRect(); at(across ? (ev.clientX - area.left) / area.width : (ev.clientY - area.top) / area.height); }"
+        + "function released() { handle.removeEventListener('pointermove', dragged); handle.removeEventListener('pointerup', released); handle.removeEventListener('pointercancel', released); }"
+        + "handle.setPointerCapture(down.pointerId); handle.addEventListener('pointermove', dragged); handle.addEventListener('pointerup', released); handle.addEventListener('pointercancel', released);"
+        + "down.preventDefault(); handle.focus();")
+    private static native void drag(JSObject down, boolean across, Fraction at);
 }

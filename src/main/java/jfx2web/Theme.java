@@ -18,6 +18,9 @@ public final class Theme {
 
     private Theme() {}
 
+    /** CSS a component cannot do without, theme or not, such as its animation: added once per name, before the page's own sheets, which win over it. */
+    public static void always(String name, String css) { Js.sheetOnce(name, css); }
+
     static Palette palette() { return skin instanceof SheetSkin s ? s.palette : Palette.MODENA; }
 
     public static void modena() { use(Palette.MODENA); }
@@ -28,8 +31,11 @@ public final class Theme {
         for (var rules : USED.values()) skin.add(rules);
     }
 
-    /** Called by each control for its own module; the module is in the bundle only when a control that names it is. */
-    static void needs(String module, Supplier<Rule[]> rules) {
+    /**
+     * The themed look of a component, named in its constructor: {@code Theme.needs("rating", RatingCss::rules)}. It is drawn only
+     * in a page that uses a theme, once, and is in the bundle only when the component is. The name is unique in the page.
+     */
+    public static void needs(String module, Supplier<Rule[]> rules) {
         if (USED.putIfAbsent(module, rules) == null && skin != null) skin.add(rules);
     }
 }

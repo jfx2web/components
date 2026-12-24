@@ -14,7 +14,7 @@ final class ChartLayer extends Pane {
     @Override
     protected void place(Node child) { absolutely(child); }
 
-    @Override void arranged(JSObject box) {}
+    @Override protected void arranged(JSObject box) {}
 
     @Override
     protected MutableElement_I<?> render() { return div(styleAttr("position:absolute;left:0;top:0"), childrenFragment()); }

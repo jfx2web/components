@@ -28,7 +28,7 @@ public final class Timeline extends Animation {
     }
 
     @Override
-    void prepare(Node node) {
+    protected void prepare(Node node) {
         sorted = new ArrayList<>(keyFrames);
         sorted.sort(Comparator.comparingDouble(f -> f.getTime().toMillis()));
         start.clear();

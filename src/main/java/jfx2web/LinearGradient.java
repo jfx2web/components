@@ -37,7 +37,7 @@ public final class LinearGradient extends Paint {
     public List<Stop> getStops() { return stops; }
     @Override public boolean isOpaque() { return Gradients.opaque(stops); }
 
-    @Override String svg(JSObject svg) {
+    @Override public String svg(JSObject svg) {
         var g = Gradients.define(svg, "linearGradient", proportional, cycleMethod, stops);
         Gfx.set(g, "x1", startX);
         Gfx.set(g, "y1", startY);
@@ -46,9 +46,9 @@ public final class LinearGradient extends Paint {
         return Gradients.url(g);
     }
 
-    @Override Object canvas(JSObject context, double x, double y, double width, double height) {
-        var g = proportional ? Gfx.linear(context, x + startX * width, y + startY * height, x + endX * width, y + endY * height)
-            : Gfx.linear(context, startX, startY, endX, endY);
+    @Override public Object canvas(JSObject context, double x, double y, double width, double height) {
+        var g = proportional ? Gradients.linear(context, x + startX * width, y + startY * height, x + endX * width, y + endY * height)
+            : Gradients.linear(context, startX, startY, endX, endY);
         return Gradients.canvas(g, stops);
     }
 }

@@ -11,7 +11,7 @@ import org.teavm.jso.JSObject;
  */
 public final class Waiting {
     private static java.util.function.Consumer<Runnable> starter;
-    static boolean inThread;
+    private static boolean inThread;
 
     private Waiting() {}
 
@@ -26,7 +26,15 @@ public final class Waiting {
         };
     }
 
-    static void run(Runnable action) {
+    /** Whether the code that asks may wait: it runs in an action, and the page has allowed it. */
+    public static boolean possible() { return inThread; }
+
+    /** Around a wait: other events that come meanwhile are not in this thread. */
+    public static void begin() { inThread = false; }
+    public static void end() { inThread = true; }
+
+    /** Runs the action of a button-like component, in a thread of its own if the page allows waiting. */
+    public static void run(Runnable action) {
         if (starter == null || inThread) action.run();
         else starter.accept(action);
     }

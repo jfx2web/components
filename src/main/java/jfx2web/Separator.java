@@ -26,8 +26,8 @@ public class Separator extends Control {
     @Override
     protected MutableElement_I<?> render() {
         return div(div(class_("line")), role("separator"), Bind.attr("aria-orientation", orientation.map(o -> o.name().toLowerCase())),
-            Pseudo.of("horizontal", orientation.map(o -> o == Orientation.HORIZONTAL)),
-            Pseudo.of("vertical", orientation.map(o -> o == Orientation.VERTICAL)));
+            Bind.pseudoClass("horizontal", orientation.map(o -> o == Orientation.HORIZONTAL)),
+            Bind.pseudoClass("vertical", orientation.map(o -> o == Orientation.VERTICAL)));
     }
 
     public final ObjectProperty<Orientation> orientationProperty() { return orientation; }

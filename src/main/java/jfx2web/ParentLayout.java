@@ -58,7 +58,7 @@ public abstract class ParentLayout extends Node {
     public final void setAutoSizeChildren(boolean value) { autoSize = value; requestLayout(); }
     public final boolean isAutoSizeChildren() { return autoSize; }
 
-    final void absolutely(Node child) {
+    final protected void absolutely(Node child) {
         var parent = (Parent) (Object) this;
         double left = child.getLayoutX() + child.originX() - groupX, top = child.getLayoutY() + child.originY() - groupY;
         // laid out again, most children are where they were
@@ -72,7 +72,7 @@ public abstract class ParentLayout extends Node {
             }
         }
         // an absolute element in a narrow box would wrap its text; JavaFX gives a child its preferred width
-        if (!autoSize || child.sizedByJava || (Object) child instanceof Graphic) return;
+        if (!autoSize || child.sizedByJava || child.drawsItself()) return;
         if (!((Object) child instanceof Region r)) {
             // a group has set its own size
             if (!((Object) child instanceof Parent)) parent.set(child, "width", "max-content");

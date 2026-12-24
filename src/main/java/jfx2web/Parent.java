@@ -57,14 +57,20 @@ public abstract class Parent extends ParentLayout {
     @Override
     final List<Node> boxChildren() { return children; }
 
+    /** Makes a node this one shows outside {@link #getChildren} its own, so that it has a parent and a scene; {@link #inside} has to list it too. */
+    protected final void hold(Node node) { if (node != null) node.owner = this; }
+
+    /** The end of {@link #hold}. */
+    protected final void letGo(Node node) { if (node != null && node.owner == this) node.owner = null; }
+
     /** The nodes right below this one, for lookup and events: the children, and what a control shows besides (a graphic, the rows of a list). */
-    List<? extends Node> inside() { return children; }
+    protected List<? extends Node> inside() { return children; }
 
     /** The children as they are now, plus the binding that keeps the element's children in step with the list. */
     protected final Frag_I<?> childrenFragment() {
         var now = Frags.frags();
         for (var child : children) now.____(child.fragment());
-        now.____(new OnAttach("children", this::follow));
+        now.____(Bind.element("children", this::follow));
         return now;
     }
 
@@ -72,10 +78,10 @@ public abstract class Parent extends ParentLayout {
     protected void place(Node child) { if (grouped) absolutely(child); }
 
     /** After the children or a child's constraints changed, for a layout that depends on all of them (GridPane's tracks). */
-    void arranged(JSObject box) { }
+    protected void arranged(JSObject box) { }
 
-    /** One CSS property the parent gives a child; null takes back only what the parent set before. */
-    final void set(Node child, String property, String value) {
+    /** One CSS property the parent gives a child; null takes back only what the parent set before. For {@link #place}. */
+    protected final void set(Node child, String property, String value) {
         if (child.element == null) return;
         if (value != null) child.placed.add(property);
         else if (!child.placed.remove(property)) return;
@@ -88,14 +94,15 @@ public abstract class Parent extends ParentLayout {
         requestLayout();
     }
 
-    final void relayoutAll() {
+    /** Places every child again, after something {@link #place} depends on has changed. */
+    protected final void relayoutAll() {
         children.forEach(this::adopt);
         if (childBox != null) arranged(childBox);
         requestLayout();
     }
 
     /** Makes the list hold exactly these, in this order, without detaching the ones that stay where they are. */
-    static void sync(ObservableList<Node> list, List<? extends Node> want) {
+    public static void sync(ObservableList<Node> list, List<? extends Node> want) {
         list.removeIf(n -> !want.contains(n));
         for (var i = 0; i < want.size(); i++) {
             var node = want.get(i);

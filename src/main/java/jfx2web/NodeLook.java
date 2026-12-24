@@ -30,7 +30,13 @@ public abstract class NodeLook extends NodeMore {
         return transforms.list;
     }
 
-    final java.util.List<Transform> transformsOrNone() { return transforms == null ? null : transforms.list; }
+    /** {@link #getTransforms} as one matrix, in this node's own coordinates; rotate, scale and translate are not in it. */
+    public final Matrix transformMatrix() {
+        var all = Matrix.IDENTITY;
+        if (transforms != null) for (var each : transforms.list) all = all.times(each.matrix());
+        return all;
+    }
+
     final void retransform() { if (transforms != null) transforms.apply(); }
 
     private DoubleProperty number(String name, double initial) { return new SimpleDoubleProperty(this, name, initial); }
@@ -108,7 +114,7 @@ public abstract class NodeLook extends NodeMore {
 
     /** JavaFX CSS declarations or web CSS; see {@link FxStyle}. */
     /** The style changed: for what a stylesheet cannot reach. */
-    void styled(String style) { }
+    protected void styled(String style) { }
 
     public final StringProperty styleProperty() {
         if (style == null) {
