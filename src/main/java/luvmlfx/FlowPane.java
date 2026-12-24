@@ -35,6 +35,9 @@ public class FlowPane extends Pane {
 
     @Override protected String naturalDisplay() { return "flex"; }
 
+    /** The flex box places them. */
+    @Override protected void place(Node child) {}
+
     @Override
     protected MutableElement_I<?> render() {
         var across = orientation.map(o -> o == Orientation.HORIZONTAL);

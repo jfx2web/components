@@ -111,6 +111,15 @@
                             <targetFileName>containers.js</targetFileName>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>graphics</id>
+                        <goals><goal>compile</goal></goals>
+                        <configuration>
+                            <mainClass>luvmlfx.demo.GraphicsMain</mainClass>
+                            <entryPointName>graphics</entryPointName>
+                            <targetFileName>graphics.js</targetFileName>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
             <plugin>

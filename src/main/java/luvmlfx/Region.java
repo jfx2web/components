@@ -18,7 +18,12 @@ public abstract class Region extends Parent {
     final DoubleProperty minWidth = size("minWidth"), prefWidth = size("prefWidth"), maxWidth = size("maxWidth");
     final DoubleProperty minHeight = size("minHeight"), prefHeight = size("prefHeight"), maxHeight = size("maxHeight");
 
+    /** Where a plain Pane places this region. */
+    final DoubleProperty layoutX = new SimpleDoubleProperty(this, "layoutX"), layoutY = new SimpleDoubleProperty(this, "layoutY");
+
     protected Region() {
+        layoutX.addListener((o, was, now) -> constrained());
+        layoutY.addListener((o, was, now) -> constrained());
         maxWidth.addListener((o, was, now) -> constrained());
         maxHeight.addListener((o, was, now) -> constrained());
     }
@@ -50,6 +55,13 @@ public abstract class Region extends Parent {
     public void setPrefSize(double width, double height) { setPrefWidth(width); setPrefHeight(height); }
     public void setMaxSize(double width, double height) { setMaxWidth(width); setMaxHeight(height); }
 
+    public final DoubleProperty layoutXProperty() { return layoutX; }
+    public final double getLayoutX() { return layoutX.get(); }
+    public final void setLayoutX(double value) { layoutX.set(value); }
+    public final DoubleProperty layoutYProperty() { return layoutY; }
+    public final double getLayoutY() { return layoutY.get(); }
+    public final void setLayoutY(double value) { layoutY.set(value); }
+    public void relocate(double x, double y) { setLayoutX(x); setLayoutY(y); }
     public final ObjectProperty<Insets> paddingProperty() { return padding; }
     public final Insets getPadding() { return padding.get() == null ? Insets.EMPTY : padding.get(); }
     public final void setPadding(Insets value) { padding.set(value); }
