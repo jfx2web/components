@@ -1,7 +1,6 @@
 package javafx.stage;
 
 import jfx2web.ChosenFile;
-import jfx2web.ExtensionFilter;
 import jfx2web.FileDom;
 
 import java.util.List;
@@ -18,6 +17,22 @@ import javafx.collections.ObservableList;
  * no title or folder to start in.
  */
 public final class FileChooser {
+    /** {@code new ExtensionFilter("Text files", "*.txt", "*.md")}. */
+    public static final class ExtensionFilter {
+        private final String description;
+        private final List<String> extensions;
+
+        public ExtensionFilter(String description, String... extensions) { this(description, List.of(extensions)); }
+
+        public ExtensionFilter(String description, List<String> extensions) {
+            this.description = description;
+            this.extensions = List.copyOf(extensions);
+        }
+
+        public String getDescription() { return description; }
+        public List<String> getExtensions() { return extensions; }
+    }
+
     final StringProperty initialFileName = new SimpleStringProperty(this, "initialFileName");
     private final ObservableList<ExtensionFilter> filters = FXCollections.observableArrayList();
 

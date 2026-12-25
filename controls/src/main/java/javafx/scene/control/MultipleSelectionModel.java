@@ -19,12 +19,10 @@ import javafx.collections.ObservableList;
  * {@link SelectionMode#MULTIPLE}. The selection stays with its items when the list changes; an item that leaves the list
  * (removed, filtered out) is no longer selected.
  */
-public class MultipleSelectionModel<T> {
+public class MultipleSelectionModel<T> extends SelectionModel<T> {
     final Supplier<ObservableList<T>> items;
     final Selected<T> picked = new Selected<>();
     final ObjectProperty<SelectionMode> selectionMode = new SimpleObjectProperty<>(this, "selectionMode", SelectionMode.SINGLE);
-    final ReadOnlyObjectWrapper<T> selectedItem = new ReadOnlyObjectWrapper<>(this, "selectedItem");
-    final ReadOnlyIntegerWrapper selectedIndex = new ReadOnlyIntegerWrapper(this, "selectedIndex", -1);
     private final ObservableList<Integer> indices = FXCollections.observableArrayList();
     private final ObservableList<T> chosen = FXCollections.observableArrayList();
     /** The selectedIndex to be, the row the keyboard is on, and where a Shift range starts. */
@@ -141,8 +139,4 @@ public class MultipleSelectionModel<T> {
     public final ObjectProperty<SelectionMode> selectionModeProperty() { return selectionMode; }
     public final SelectionMode getSelectionMode() { return selectionMode.get(); }
     public final void setSelectionMode(SelectionMode value) { selectionMode.set(value); }
-    public final ReadOnlyObjectProperty<T> selectedItemProperty() { return selectedItem.getReadOnlyProperty(); }
-    public final T getSelectedItem() { return selectedItem.get(); }
-    public final ReadOnlyIntegerProperty selectedIndexProperty() { return selectedIndex.getReadOnlyProperty(); }
-    public final int getSelectedIndex() { return selectedIndex.get(); }
 }

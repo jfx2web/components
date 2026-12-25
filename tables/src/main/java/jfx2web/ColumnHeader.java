@@ -52,9 +52,9 @@ final class ColumnHeader extends Node {
     /** The arrow and the dots, from the column's place in the sort order. */
     void sorted(int place, int of) {
         if (web_element() == null) return;
-        Dom.word(web_element(), "data-fx", "ascending", place >= 0 && column.getSortType() == SortType.ASCENDING);
-        Dom.word(web_element(), "data-fx", "descending", place >= 0 && column.getSortType() == SortType.DESCENDING);
-        Dom.attr(web_element(), "aria-sort", place < 0 ? null : column.getSortType() == SortType.ASCENDING ? "ascending" : "descending");
+        Dom.word(web_element(), "data-fx", "ascending", place >= 0 && !column.web_descending());
+        Dom.word(web_element(), "data-fx", "descending", place >= 0 && column.web_descending());
+        Dom.attr(web_element(), "aria-sort", place < 0 ? null : !column.web_descending() ? "ascending" : "descending");
         Dom.attr(web_element(), "data-sort-order", place < 0 || of < 2 ? null : String.valueOf(place + 1));
     }
 }

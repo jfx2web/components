@@ -37,7 +37,7 @@ public class Menu extends MenuItem {
     ContextMenu web_popup() {
         if (popup == null) {
             popup = new ContextMenu(items);
-            popup.showing.addListener((o, was, now) -> {
+            popup.showingProperty().addListener((o, was, now) -> {
                 web_showing.set(now);
                 var handler = now ? onShowing : onHidden;
                 if (handler != null) handler.handle(new Event(this, null, Event.ANY));

@@ -29,12 +29,12 @@ public final class TableSorting<R, C extends TableColumnBase<R, ?>> {
         var column = (C) clicked;
         if (!column.isSortable()) return;
         if (!order.contains(column)) {
-            column.setSortType(SortType.ASCENDING);
+            column.web_descending(false);
             if (add) order.add(column);
             else order.setAll(List.of(column));
-        } else if (column.getSortType() == SortType.ASCENDING) {
+        } else if (!column.web_descending()) {
             if (!add && order.size() > 1) order.setAll(List.of(column));
-            column.setSortType(SortType.DESCENDING);
+            column.web_descending(true);
         } else if (add) order.remove(column);
         else order.clear();
     }
@@ -54,6 +54,6 @@ public final class TableSorting<R, C extends TableColumnBase<R, ?>> {
 
     private <T> Comparator<R> by(TableColumnBase<R, T> column) {
         Comparator<R> up = (a, b) -> column.getComparator().compare(column.getCellData(a), column.getCellData(b));
-        return column.getSortType() == SortType.DESCENDING ? up.reversed() : up;
+        return column.web_descending() ? up.reversed() : up;
     }
 }

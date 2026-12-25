@@ -78,11 +78,11 @@ final class MoreViews {
         name.setCellFactory(TextFieldTableCell.forTableColumn());
         var was = name.getOnEditCommit();
         name.setOnEditCommit(e -> {
-            log.setText("commit " + e.getRow() + " " + e.getOldValue() + " " + e.getNewValue());
+            log.setText("commit " + e.getTablePosition().getRow() + " " + e.getOldValue() + " " + e.getNewValue());
             was.handle(e);
         });
-        name.setOnEditStart(e -> log.setText("start " + e.getRow() + " " + e.getOldValue()));
-        name.setOnEditCancel(e -> log.setText("cancel " + e.getRow()));
+        name.setOnEditStart(e -> log.setText("start " + e.getTablePosition().getRow() + " " + e.getOldValue()));
+        name.setOnEditCancel(e -> log.setText("cancel " + e.getTablePosition().getRow()));
         var size = new TableColumn<Entry, Integer>("Age");
         size.setCellValueFactory(d -> d.getValue().sizeProperty());
         size.setCellFactory(TextFieldTableCell.forTableColumn(new IntegerStringConverter()));

@@ -104,6 +104,15 @@
                         </configuration>
                     </execution>
                     <execution>
+                        <id>tutorial</id>
+                        <goals><goal>compile</goal></goals>
+                        <configuration>
+                            <mainClass>app.Tutorial</mainClass>
+                            <entryPointName>tutorial</entryPointName>
+                            <targetFileName>tutorial.js</targetFileName>
+                        </configuration>
+                    </execution>
+                    <execution>
                         <id>base</id>
                         <goals><goal>compile</goal></goals>
                         <configuration>

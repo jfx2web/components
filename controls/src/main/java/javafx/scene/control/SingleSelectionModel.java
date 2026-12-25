@@ -7,10 +7,8 @@ import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.collections.ObservableList;
 
 /** The one selected item of a list, such as the tab of a {@link TabPane}. */
-public class SingleSelectionModel<T> {
+public class SingleSelectionModel<T> extends SelectionModel<T> {
     private final java.util.function.Supplier<ObservableList<T>> list;
-    final ReadOnlyObjectWrapper<T> selectedItem = new ReadOnlyObjectWrapper<>(this, "selectedItem");
-    final ReadOnlyIntegerWrapper selectedIndex = new ReadOnlyIntegerWrapper(this, "selectedIndex", -1);
 
     SingleSelectionModel(ObservableList<T> items) { this(() -> items); }
 
@@ -43,6 +41,9 @@ public class SingleSelectionModel<T> {
 
     public void select(T item) { select(items().indexOf(item)); }
     public void clearSelection() { selectedIndex.set(-1); selectedItem.set(null); }
+    public void clearAndSelect(int index) { select(index); }
+    public void clearSelection(int index) { if (index == getSelectedIndex()) clearSelection(); }
+    public boolean isSelected(int index) { return index == getSelectedIndex(); }
     public void selectFirst() { select(0); }
     public void selectLast() { select(items().size() - 1); }
     public void selectNext() { select(getSelectedIndex() + 1); }
@@ -57,8 +58,4 @@ public class SingleSelectionModel<T> {
         else select(Math.max(0, Math.min(getSelectedIndex(), items().size() - 1)));
     }
 
-    public final ReadOnlyObjectProperty<T> selectedItemProperty() { return selectedItem.getReadOnlyProperty(); }
-    public final T getSelectedItem() { return selectedItem.get(); }
-    public final ReadOnlyIntegerProperty selectedIndexProperty() { return selectedIndex.getReadOnlyProperty(); }
-    public final int getSelectedIndex() { return selectedIndex.get(); }
 }

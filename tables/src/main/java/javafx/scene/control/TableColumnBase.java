@@ -1,8 +1,7 @@
 package javafx.scene.control;
 
-import jfx2web.CellEditEvent;
+import jfx2web.CellEdit;
 import jfx2web.ColumnView;
-import jfx2web.SortType;
 
 import java.util.Comparator;
 import javafx.beans.property.BooleanProperty;
@@ -38,10 +37,9 @@ public abstract class TableColumnBase<R, T> {
     final BooleanProperty reorderable = new SimpleBooleanProperty(this, "reorderable", true);
     final BooleanProperty editable = new SimpleBooleanProperty(this, "editable", true);
     final ObjectProperty<Comparator<T>> comparator = new SimpleObjectProperty<>(this, "comparator", TableColumnBase::natural);
-    final ObjectProperty<SortType> sortType = new SimpleObjectProperty<>(this, "sortType", SortType.ASCENDING);
-    final ObjectProperty<EventHandler<CellEditEvent<R, T>>> onEditStart = new SimpleObjectProperty<>(this, "onEditStart");
-    final ObjectProperty<EventHandler<CellEditEvent<R, T>>> onEditCommit = new SimpleObjectProperty<>(this, "onEditCommit", TableColumnBase::writeBack);
-    final ObjectProperty<EventHandler<CellEditEvent<R, T>>> onEditCancel = new SimpleObjectProperty<>(this, "onEditCancel");
+    public final ObjectProperty<EventHandler<CellEdit<R, T>>> web_onEditStart = new SimpleObjectProperty<>(this, "onEditStart");
+    public final ObjectProperty<EventHandler<CellEdit<R, T>>> web_onEditCommit = new SimpleObjectProperty<>(this, "onEditCommit", TableColumnBase::writeBack);
+    public final ObjectProperty<EventHandler<CellEdit<R, T>>> web_onEditCancel = new SimpleObjectProperty<>(this, "onEditCancel");
     final ObservableList<String> styleClass = FXCollections.observableArrayList("table-column");
     public ColumnView<R, ?> web_view;
 
@@ -52,9 +50,21 @@ public abstract class TableColumnBase<R, T> {
         maxWidth.addListener((o, was, now) -> web_resize(getWidth()));
         width.addListener((o, was, now) -> { if (web_view != null) web_view.web_widths(); });
         visible.addListener((o, was, now) -> { if (web_view != null) web_view.web_columnsChanged(); });
-        sortType.addListener((o, was, now) -> { if (web_view != null) web_view.web_sorting.sort(); });
         comparator.addListener((o, was, now) -> { if (web_view != null) web_view.web_sorting.sort(); });
     }
+
+    final void web_sort() { if (web_view != null) web_view.web_sorting.sort(); }
+
+    /** The direction, which each kind of column says with an enum of its own. */
+    public abstract boolean web_descending();
+    public abstract void web_descending(boolean value);
+
+    /** An edit as this kind of column tells it. */
+    public abstract CellEdit<R, T> web_edit(R rowValue, int row, T oldValue, T newValue);
+
+    /** A property under the type that a subclass gives its handlers. */
+    @SuppressWarnings("unchecked")
+    static <X> ObjectProperty<X> web_as(ObjectProperty<?> property) { return (ObjectProperty<X>) property; }
 
     public void web_resize(double to) { width.set(Math.max(getMinWidth(), Math.min(getMaxWidth(), to))); }
 
@@ -69,8 +79,8 @@ public abstract class TableColumnBase<R, T> {
 
     /** JavaFX's default commit: into the cell's value, when it can be written. */
     @SuppressWarnings("unchecked")
-    private static <R, T> void writeBack(CellEditEvent<R, T> e) {
-        if (e.getTableColumn().getCellObservableValue(e.getRowValue()) instanceof WritableValue<?> value) ((WritableValue<T>) value).setValue(e.getNewValue());
+    private static <R, T> void writeBack(CellEdit<R, T> e) {
+        if (e.web_column.getCellObservableValue(e.getRowValue()) instanceof WritableValue<?> value) ((WritableValue<T>) value).setValue(e.getNewValue());
     }
 
     /** The column's value of a row's item, null without a cellValueFactory. */
@@ -115,17 +125,5 @@ public abstract class TableColumnBase<R, T> {
     public final ObjectProperty<Comparator<T>> comparatorProperty() { return comparator; }
     public final Comparator<T> getComparator() { return comparator.get(); }
     public final void setComparator(Comparator<T> value) { comparator.set(value); }
-    public final ObjectProperty<SortType> sortTypeProperty() { return sortType; }
-    public final SortType getSortType() { return sortType.get(); }
-    public final void setSortType(SortType value) { sortType.set(value); }
-    public final ObjectProperty<EventHandler<CellEditEvent<R, T>>> onEditStartProperty() { return onEditStart; }
-    public final EventHandler<CellEditEvent<R, T>> getOnEditStart() { return onEditStart.get(); }
-    public final void setOnEditStart(EventHandler<CellEditEvent<R, T>> value) { onEditStart.set(value); }
-    public final ObjectProperty<EventHandler<CellEditEvent<R, T>>> onEditCommitProperty() { return onEditCommit; }
-    public final EventHandler<CellEditEvent<R, T>> getOnEditCommit() { return onEditCommit.get(); }
-    public final void setOnEditCommit(EventHandler<CellEditEvent<R, T>> value) { onEditCommit.set(value); }
-    public final ObjectProperty<EventHandler<CellEditEvent<R, T>>> onEditCancelProperty() { return onEditCancel; }
-    public final EventHandler<CellEditEvent<R, T>> getOnEditCancel() { return onEditCancel.get(); }
-    public final void setOnEditCancel(EventHandler<CellEditEvent<R, T>> value) { onEditCancel.set(value); }
     public final ObservableList<String> getStyleClass() { return styleClass; }
 }

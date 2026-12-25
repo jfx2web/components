@@ -3,7 +3,7 @@ package javafx.scene.control;
 import javafx.application.Platform;
 import javafx.scene.Node;
 import javafx.stage.Modality;
-import javafx.stage.Stage;
+import javafx.stage.Window;
 import jfx2web.DialogStage;
 import jfx2web.Live;
 import jfx2web.PopupDom;
@@ -45,6 +45,7 @@ public class Dialog<R> {
     private Consumer<? super R> answer;
     private Modality modality = Modality.APPLICATION_MODAL;
     private Runnable closed;
+    private Window owner;
 
     public Dialog() { setDialogPane(new DialogPane()); }
 
@@ -135,7 +136,8 @@ public class Dialog<R> {
     /** Before it is shown. NONE leaves the page usable behind the dialog; the two others shade it, as there is one window. */
     public final void initModality(Modality value) { modality = value; }
     /** Accepted and without effect: a dialog here is always inside the page. */
-    public final void initOwner(Stage owner) {}
+    public final void initOwner(Window owner) { this.owner = owner; }
+    public final Window getOwner() { return owner; }
     /** Accepted and without effect: the dialog is as large as its content. */
     public final void setResizable(boolean value) {}
 

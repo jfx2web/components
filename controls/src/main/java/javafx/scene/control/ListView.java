@@ -6,7 +6,6 @@ import javafx.scene.layout.Region;
 import jfx2web.Bind;
 import jfx2web.Dom;
 import jfx2web.EmptyRows;
-import jfx2web.ListEditEvent;
 import jfx2web.Live;
 import jfx2web.RowInput;
 import jfx2web.Slot;
@@ -26,7 +25,9 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
+import javafx.event.Event;
 import javafx.event.EventHandler;
+import javafx.event.EventType;
 import javafx.util.Callback;
 import luvml.DomEvent;
 import org.teavm.jso.JSObject;
@@ -39,15 +40,34 @@ import jfx2web.modena.ListViewCss;
  * sight are in the page. A click selects a row; with the list focused, arrows, Home, End, PageUp and PageDown move the selection.
  */
 public class ListView<T> extends Control {
+    /** What the handlers of an edit are given. */
+    public static class EditEvent<T> extends Event {
+        private static final EventType<Event> EDIT = new EventType<>(Event.ANY, "LIST_VIEW_EDIT");
+        private final transient ListView<T> list;
+        private final int index;
+        private final transient T newValue;
+
+        EditEvent(ListView<T> list, int index, T newValue) {
+            super(EDIT);
+            this.list = list;
+            this.index = index;
+            this.newValue = newValue;
+        }
+
+        @Override public ListView<T> getSource() { return list; }
+        public int getIndex() { return index; }
+        public T getNewValue() { return newValue; }
+    }
+
     final ObjectProperty<ObservableList<T>> items = new SimpleObjectProperty<>(this, "items", FXCollections.observableArrayList());
     final ObjectProperty<Callback<ListView<T>, ListCell<T>>> cellFactory = new SimpleObjectProperty<>(this, "cellFactory");
     final DoubleProperty fixedCellSize = new SimpleDoubleProperty(this, "fixedCellSize", Region.USE_COMPUTED_SIZE);
     final ObjectProperty<Node> placeholder = new SimpleObjectProperty<>(this, "placeholder");
     final BooleanProperty editable = new SimpleBooleanProperty(this, "editable");
-    final ObjectProperty<EventHandler<ListEditEvent<T>>> onEditStart = new SimpleObjectProperty<>(this, "onEditStart");
-    final ObjectProperty<EventHandler<ListEditEvent<T>>> onEditCommit = new SimpleObjectProperty<>(this, "onEditCommit",
-        e -> e.getListView().getItems().set(e.getIndex(), e.getNewValue()));
-    final ObjectProperty<EventHandler<ListEditEvent<T>>> onEditCancel = new SimpleObjectProperty<>(this, "onEditCancel");
+    final ObjectProperty<EventHandler<EditEvent<T>>> onEditStart = new SimpleObjectProperty<>(this, "onEditStart");
+    final ObjectProperty<EventHandler<EditEvent<T>>> onEditCommit = new SimpleObjectProperty<>(this, "onEditCommit",
+        e -> e.getSource().getItems().set(e.getIndex(), e.getNewValue()));
+    final ObjectProperty<EventHandler<EditEvent<T>>> onEditCancel = new SimpleObjectProperty<>(this, "onEditCancel");
     private ObservableList<T> followed;
     private ListCell<T> edited;
     private Slot empty;
@@ -170,7 +190,7 @@ public class ListView<T> extends Control {
         if (selected && !selection.isSelected(index) && index < getItems().size()) selection.select(index);
     }
 
-    private void tell(EventHandler<ListEditEvent<T>> handler, int index, T value) { if (handler != null) handler.handle(new ListEditEvent<>(this, index, value)); }
+    private void tell(EventHandler<EditEvent<T>> handler, int index, T value) { if (handler != null) handler.handle(new EditEvent<>(this, index, value)); }
 
     /** Edits a row, scrolling to it. */
     public void edit(int index) {
@@ -220,15 +240,15 @@ public class ListView<T> extends Control {
     public final BooleanProperty editableProperty() { return editable; }
     public final boolean isEditable() { return editable.get(); }
     public final void setEditable(boolean value) { editable.set(value); }
-    public final ObjectProperty<EventHandler<ListEditEvent<T>>> onEditStartProperty() { return onEditStart; }
-    public final EventHandler<ListEditEvent<T>> getOnEditStart() { return onEditStart.get(); }
-    public final void setOnEditStart(EventHandler<ListEditEvent<T>> value) { onEditStart.set(value); }
-    public final ObjectProperty<EventHandler<ListEditEvent<T>>> onEditCommitProperty() { return onEditCommit; }
-    public final EventHandler<ListEditEvent<T>> getOnEditCommit() { return onEditCommit.get(); }
-    public final void setOnEditCommit(EventHandler<ListEditEvent<T>> value) { onEditCommit.set(value); }
-    public final ObjectProperty<EventHandler<ListEditEvent<T>>> onEditCancelProperty() { return onEditCancel; }
-    public final EventHandler<ListEditEvent<T>> getOnEditCancel() { return onEditCancel.get(); }
-    public final void setOnEditCancel(EventHandler<ListEditEvent<T>> value) { onEditCancel.set(value); }
+    public final ObjectProperty<EventHandler<EditEvent<T>>> onEditStartProperty() { return onEditStart; }
+    public final EventHandler<EditEvent<T>> getOnEditStart() { return onEditStart.get(); }
+    public final void setOnEditStart(EventHandler<EditEvent<T>> value) { onEditStart.set(value); }
+    public final ObjectProperty<EventHandler<EditEvent<T>>> onEditCommitProperty() { return onEditCommit; }
+    public final EventHandler<EditEvent<T>> getOnEditCommit() { return onEditCommit.get(); }
+    public final void setOnEditCommit(EventHandler<EditEvent<T>> value) { onEditCommit.set(value); }
+    public final ObjectProperty<EventHandler<EditEvent<T>>> onEditCancelProperty() { return onEditCancel; }
+    public final EventHandler<EditEvent<T>> getOnEditCancel() { return onEditCancel.get(); }
+    public final void setOnEditCancel(EventHandler<EditEvent<T>> value) { onEditCancel.set(value); }
     public final DoubleProperty fixedCellSizeProperty() { return fixedCellSize; }
     public final double getFixedCellSize() { return fixedCellSize.get(); }
     public final void setFixedCellSize(double value) { fixedCellSize.set(value); }

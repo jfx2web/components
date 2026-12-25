@@ -59,14 +59,14 @@ public abstract class ColumnCell<R, T> extends IndexedCell<T> {
         super.startEdit();
         if (!isEditing()) return;
         web_view.web_editing.started(this);
-        tell(web_column.getOnEditStart(), null);
+        tell(web_column.web_onEditStart.get(), null);
     }
 
     @Override
     public void cancelEdit() {
         if (!isEditing()) return;
         super.cancelEdit();
-        tell(web_column.getOnEditCancel(), null);
+        tell(web_column.web_onEditCancel.get(), null);
     }
 
     @Override
@@ -75,15 +75,15 @@ public abstract class ColumnCell<R, T> extends IndexedCell<T> {
         var at = web_observed;
         var event = event(value);
         super.commitEdit(value);
-        var handler = web_column.getOnEditCommit();
+        var handler = web_column.web_onEditCommit.get();
         if (handler != null) handler.handle(event);
         // the handler may have sorted the row away, and this cell then shows another one already
         if (web_observed == at) updateItem(at == null ? value : at.getValue(), false);
     }
 
-    private CellEditEvent<R, T> event(T value) { return new CellEditEvent<>(web_column, rowItem, getIndex(), getItem(), value); }
+    private CellEdit<R, T> event(T value) { return web_column.web_edit(rowItem, getIndex(), getItem(), value); }
 
-    private void tell(EventHandler<CellEditEvent<R, T>> handler, T value) { if (handler != null) handler.handle(event(value)); }
+    private void tell(EventHandler<CellEdit<R, T>> handler, T value) { if (handler != null) handler.handle(event(value)); }
 
     private void twice(DomEvent e) {
         startEdit();

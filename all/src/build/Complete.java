@@ -82,7 +82,16 @@ public final class Complete {
     private static boolean open(Set<AccessFlag> flags) { return (flags.contains(AccessFlag.PUBLIC) || flags.contains(AccessFlag.PROTECTED)) && !flags.contains(AccessFlag.SYNTHETIC); }
 
     private static byte[] completed(ClassModel mine, ClassModel type) {
-        return FILE.transformClass(mine, ClassTransform.endHandler(to -> {
+        var faces = missingFaces(mine, type);
+        var signature = faces.isEmpty() ? null : signed(mine, type, faces);
+        ClassTransform keep = (to, part) -> { if (faces.isEmpty() || !(part instanceof Interfaces) && !(part instanceof SignatureAttribute)) to.with(part); };
+        return FILE.transformClass(mine, keep.andThen(ClassTransform.endHandler(to -> {
+            if (!faces.isEmpty()) {
+                var all = new ArrayList<>(mine.interfaces().stream().map(i -> i.asSymbol()).toList());
+                faces.forEach(f -> all.add(ClassDesc.ofInternalName(f)));
+                to.withInterfaceSymbols(all);
+                to.with(SignatureAttribute.of(signature));
+            }
             for (var m : type.methods()) if (open(m.flags().flags()) && !has(mine, m)) {
                 var longer = longer(mine, m);
                 if (longer == null) add(to, type, m); else bridge(to, mine, m, longer);
@@ -92,8 +101,31 @@ public final class Complete {
                 field(to, f);
                 members++;
             }
-        }));
+        })));
     }
+
+    /** The interfaces that JavaFX's class has and ours has not, here or above: Styleable, EventTarget, Skinnable. Their methods come with the missing members. */
+    private static List<String> missingFaces(ClassModel mine, ClassModel type) {
+        if (type.flags().has(AccessFlag.INTERFACE)) return List.of();
+        var have = all(mine, ours);
+        var all = new ArrayList<String>();
+        for (var i : type.interfaces()) {
+            var name = i.asInternalName();
+            if (!have.contains(name) && (real.containsKey(name) || name.matches("javafx/(beans|collections|event|util)/.*"))) all.add(name);
+        }
+        return all;
+    }
+
+    /** Our class's generic form with those interfaces in it: the compiler reads this and not the plain list. */
+    private static ClassSignature signed(ClassModel mine, ClassModel type, List<String> faces) {
+        var now = mine.findAttribute(Attributes.signature()).map(SignatureAttribute::asClassSignature).orElseGet(() -> ClassSignature.of(plain(mine.superclass().orElseThrow().asSymbol()), mine.interfaces().stream().map(i -> plain(i.asSymbol())).toArray(Signature.ClassTypeSig[]::new)));
+        var theirs = type.findAttribute(Attributes.signature()).map(SignatureAttribute::asClassSignature).map(ClassSignature::superinterfaceSignatures).orElse(List.of());
+        var all = new ArrayList<>(now.superinterfaceSignatures());
+        for (var face : faces) all.add(theirs.stream().filter(t -> t.classDesc().equals(ClassDesc.ofInternalName(face)) && VARIABLE.matcher(t.signatureString()).results().allMatch(v -> known.contains(v.group(1)))).findFirst().orElse(plain(ClassDesc.ofInternalName(face))));
+        return ClassSignature.of(now.typeParameters(), now.superclassSignature(), all.toArray(Signature.ClassTypeSig[]::new));
+    }
+
+    private static Signature.ClassTypeSig plain(ClassDesc type) { return Signature.ClassTypeSig.of(type); }
 
     /** Ours with "..." at the end: we have HBox(Node...), which is enough for HBox() as long as nothing else has that form. */
     private static MethodModel longer(ClassModel mine, MethodModel wanted) {

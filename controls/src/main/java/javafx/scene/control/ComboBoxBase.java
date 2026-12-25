@@ -26,13 +26,10 @@ public abstract class ComboBoxBase<T> extends Control {
     final ObjectProperty<EventHandler<ActionEvent>> onAction = new SimpleObjectProperty<>(this, "onAction");
     final PopupControl popup;
     /** What floats; the subclass puts its content in it before the first showing. */
-    final Slot holder = new Slot("field-popup");
+    final Slot holder;
 
     ComboBoxBase() {
-        getStyleClass().add("combo-box-base");
-        Theme.needs("combo-box", ComboBoxCss::rules);
-        popup = new PopupControl(holder);
-        web_value.addListener((o, was, now) -> { if (onAction.get() != null) onAction.get().handle(new ActionEvent(this, null)); });
+        this(new Slot("field-popup"));
         holder.web_whenShown(el -> PopupDom.listen(el, "keydown", e -> {
             if (!PopupDom.key(e).equals("Escape")) return;
             PopupDom.prevent(e);
@@ -40,6 +37,20 @@ public abstract class ComboBoxBase<T> extends Control {
             requestFocus();
         }));
     }
+
+    ComboBoxBase(Slot holder) {
+        this.holder = holder;
+        getStyleClass().add("combo-box-base");
+        Theme.needs("combo-box", ComboBoxCss::rules);
+        popup = new PopupControl(holder);
+        web_value.addListener((o, was, now) -> {
+            web_changed(now);
+            if (onAction.get() != null) onAction.get().handle(new ActionEvent(this, null));
+        });
+    }
+
+    /** The new value, before the app hears of it. */
+    void web_changed(T now) { }
 
     /** Fills or refreshes the popup's content, before it opens. */
     abstract void web_prepare();

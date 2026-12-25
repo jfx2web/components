@@ -30,32 +30,21 @@ import org.teavm.jso.JSObject;
  * A button (or, editable, a text field) with a list to choose from. onAction runs when the value changes.
  * Closed: Up and Down change the value; Enter, Space or F4 open the list. Open: the arrows move, Enter or Esc close.
  */
-public class ComboBox<T> extends Control {
+public class ComboBox<T> extends ComboBoxBase<T> {
     final ListView<T> list = new ListView<>();
-    final ObjectProperty<T> value = new SimpleObjectProperty<>(this, "value");
-    final BooleanProperty editable = new SimpleBooleanProperty(this, "editable", false);
-    final StringProperty promptText = new SimpleStringProperty(this, "promptText", "");
     final IntegerProperty visibleRowCount = new SimpleIntegerProperty(this, "visibleRowCount", 10);
     final ObjectProperty<StringConverter<T>> converter = new SimpleObjectProperty<>(this, "converter");
-    final ObjectProperty<EventHandler<ActionEvent>> onAction = new SimpleObjectProperty<>(this, "onAction");
-    private final PopupControl popup;
     private TextField editor;
     private SingleSelectionModel<T> selection;
 
     public ComboBox() {
-        getStyleClass().addAll("combo-box-base", "combo-box");
-        Theme.needs("combo-box", ComboBoxCss::rules);
-        var holder = new Slot("combo-box-popup");
+        super(new Slot("combo-box-popup"));
+        getStyleClass().add("combo-box");
         holder.getChildren().add(list);
-        popup = new PopupControl(holder);
-        value.addListener((o, was, now) -> {
-            show(now);
-            if (onAction.get() != null) onAction.get().handle(new ActionEvent(this, null));
-        });
         editable.addListener((o, was, now) -> show(getValue()));
         promptText.addListener((o, was, now) -> show(getValue()));
         list.cellFactory.addListener((o, was, now) -> show(getValue()));
-        list.getSelectionModel().selectedItemProperty().addListener((o, was, now) -> { if (now != null && !value.isBound()) value.set(now); });
+        list.getSelectionModel().selectedItemProperty().addListener((o, was, now) -> { if (now != null && !web_value.isBound()) web_value.set(now); });
         show(null);
     }
 
@@ -65,9 +54,12 @@ public class ComboBox<T> extends Control {
     }
 
     public final SingleSelectionModel<T> getSelectionModel() {
-        if (selection == null) selection = SingleSelectionModel.web_of(this::getItems, value);
+        if (selection == null) selection = SingleSelectionModel.web_of(this::getItems, web_value);
         return selection;
     }
+
+    @Override void web_changed(T now) { show(now); }
+    @Override void web_prepare() { }
 
     /** The value in the button or the editor. */
     private void show(T now) {
@@ -100,10 +92,10 @@ public class ComboBox<T> extends Control {
         if (!isEditable()) return;
         var text = editor.getText();
         if (text.isEmpty() && getValue() == null) return;
-        value.set(converter.get() == null ? (T) text : converter.get().fromString(text));
+        web_value.set(converter.get() == null ? (T) text : converter.get().fromString(text));
     }
 
-    public void show() {
+    @Override public void show() {
         if (web_element() == null || isDisable()) return;
         popup.web_open(this, true, el -> {
             var rows = Math.max(1, getVisibleRowCount());
@@ -113,13 +105,6 @@ public class ComboBox<T> extends Control {
             list.flow.resized();
             list.flow.reveal(list.getSelectionModel().getSelectedIndex());
         });
-    }
-
-    public void hide() { popup.hide(); }
-
-    private void toggle() {
-        if (popup.isShowing()) hide();
-        else show();
     }
 
     @Override public void requestFocus() {
@@ -138,7 +123,7 @@ public class ComboBox<T> extends Control {
         PopupDom.listen(el, "click", e -> {
             if (isDisable() || isEditable() && PopupDom.contains(editor.web_element(), PopupDom.target(e))) return;
             requestFocus();
-            toggle();
+            web_toggle();
         });
         PopupDom.listen(el, "keydown", e -> { if (key(PopupDom.key(e))) PopupDom.prevent(e); });
         popup.root.web_whenShown(box -> {
@@ -159,8 +144,8 @@ public class ComboBox<T> extends Control {
             case "ArrowUp" -> selection.selectPrevious();
             case "Home" -> { if (!open) return false; selection.selectFirst(); }
             case "End" -> { if (!open) return false; selection.selectLast(); }
-            case "F4" -> toggle();
-            case " " -> { if (isEditable()) return false; toggle(); }
+            case "F4" -> web_toggle();
+            case " " -> { if (isEditable()) return false; web_toggle(); }
             case "Enter" -> {
                 if (open) hide();
                 else if (isEditable()) commit();
@@ -179,15 +164,6 @@ public class ComboBox<T> extends Control {
         show(getValue());
     }
     public final ObjectProperty<ObservableList<T>> itemsProperty() { return list.itemsProperty(); }
-    public final ObjectProperty<T> valueProperty() { return value; }
-    public final T getValue() { return value.get(); }
-    public final void setValue(T v) { value.set(v); }
-    public final BooleanProperty editableProperty() { return editable; }
-    public final boolean isEditable() { return editable.get(); }
-    public final void setEditable(boolean v) { editable.set(v); }
-    public final StringProperty promptTextProperty() { return promptText; }
-    public final String getPromptText() { return promptText.get(); }
-    public final void setPromptText(String v) { promptText.set(v); }
     public final IntegerProperty visibleRowCountProperty() { return visibleRowCount; }
     public final int getVisibleRowCount() { return visibleRowCount.get(); }
     public final void setVisibleRowCount(int v) { visibleRowCount.set(v); }
@@ -195,8 +171,4 @@ public class ComboBox<T> extends Control {
     public final void setConverter(StringConverter<T> v) { converter.set(v); }
     public final ObjectProperty<Callback<ListView<T>, ListCell<T>>> cellFactoryProperty() { return list.cellFactoryProperty(); }
     public final void setCellFactory(Callback<ListView<T>, ListCell<T>> v) { list.setCellFactory(v); }
-    public final ObjectProperty<EventHandler<ActionEvent>> onActionProperty() { return onAction; }
-    public final void setOnAction(EventHandler<ActionEvent> v) { onAction.set(v); }
-    public final ReadOnlyBooleanProperty showingProperty() { return popup.showingProperty(); }
-    public final boolean isShowing() { return popup.isShowing(); }
 }

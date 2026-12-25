@@ -11,7 +11,7 @@ import javafx.scene.web.WebView;
 import javafx.stage.DirectoryChooser;
 import javafx.stage.FileChooser;
 import jfx2web.ChosenFile;
-import jfx2web.ExtensionFilter;
+import javafx.stage.FileChooser.ExtensionFilter;
 import jfx2web.Live;
 import jfx2web.Theme;
 

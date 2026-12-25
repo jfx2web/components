@@ -14,7 +14,7 @@ import javafx.beans.property.*;
 import jfx2web.modena.AxisCss;
 
 /** An axis of an XYChart: what both kinds share. The chart draws it; it is not a node, and its range changes without animation. */
-public abstract class Axis<T> {
+public abstract class Axis<T> extends javafx.scene.layout.Region {
     public static final double web_TICK_FONT = 10;
     public final StringProperty web_label = web_observed(new SimpleStringProperty(this, "label"));
     final ObjectProperty<Side> side = web_observed(new SimpleObjectProperty<>(this, "side"));

@@ -3,18 +3,13 @@ package javafx.scene.control;
 import javafx.scene.Node;
 import jfx2web.Live;
 import jfx2web.PopupDom;
+import jfx2web.StageWindow;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
-import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.ReadOnlyBooleanProperty;
-import javafx.beans.property.ReadOnlyBooleanWrapper;
-import javafx.beans.property.SimpleBooleanProperty;
-import javafx.beans.property.SimpleObjectProperty;
-import javafx.event.Event;
-import javafx.event.EventHandler;
+import javafx.stage.PopupWindow;
+import javafx.stage.WindowEvent;
 import org.teavm.jso.JSObject;
 
 /**
@@ -22,32 +17,39 @@ import org.teavm.jso.JSObject;
  * those of the browser's window. A press outside closes it (autoHide), and if the focus was in it, it goes back to
  * where it was. What is showing stays strongly reachable from here.
  */
-public class PopupControl {
+public class PopupControl extends PopupWindow {
     private static final List<PopupControl> OPEN = new ArrayList<>();
     private static boolean watching;
 
     final Node root;
-    final ReadOnlyBooleanWrapper showing = new ReadOnlyBooleanWrapper(this, "showing");
-    final BooleanProperty autoHide = new SimpleBooleanProperty(this, "autoHide", true);
-    final ObjectProperty<EventHandler<Event>> onShowing = new SimpleObjectProperty<>(this, "onShowing");
-    final ObjectProperty<EventHandler<Event>> onShown = new SimpleObjectProperty<>(this, "onShown");
-    final ObjectProperty<EventHandler<Event>> onHiding = new SimpleObjectProperty<>(this, "onHiding");
-    final ObjectProperty<EventHandler<Event>> onHidden = new SimpleObjectProperty<>(this, "onHidden");
     /** The popup this one was opened from; it closes with it. */
     PopupControl parentPopup;
     /** A press on this element does not close the popup: the opener toggles it itself. */
     private JSObject keeper;
     private JSObject returnTo;
 
-    PopupControl(Node root) { this.root = root; }
+    PopupControl(Node root) {
+        this.root = root;
+        setAutoHide(true);
+        web_x.addListener(o -> move());
+        web_y.addListener(o -> move());
+        web_opacity.addListener((o, was, now) -> root.setOpacity(now.doubleValue()));
+    }
+
+    private void move() { if (isShowing() && !Double.isNaN(web_x.get()) && !Double.isNaN(web_y.get())) PopupDom.placeAt(root.web_element(), web_x.get(), web_y.get()); }
+
+    @Override public double getX() { return isShowing() ? StageWindow.measure(root.web_element(), "left") : super.getX(); }
+    @Override public double getY() { return isShowing() ? StageWindow.measure(root.web_element(), "top") : super.getY(); }
+    @Override public double getWidth() { return isShowing() ? StageWindow.measure(root.web_element(), "width") : super.getWidth(); }
+    @Override public double getHeight() { return isShowing() ? StageWindow.measure(root.web_element(), "height") : super.getHeight(); }
 
     /** Shows the popup from this owner; {@code place} positions the element. {@code opener} keeps it open when pressed and gets the focus back. */
     void web_open(Node owner, boolean opener, Consumer<JSObject> place) {
-        if (showing.get()) {
+        if (isShowing()) {
             place.accept(root.web_element());
             return;
         }
-        fire(onShowing);
+        web_tell(WindowEvent.WINDOW_SHOWING);
         watch();
         var from = owner == null ? null : owner.web_element();
         keeper = opener ? from : null;
@@ -55,24 +57,20 @@ public class PopupControl {
         PopupDom.open(Live.create(root), from);
         place.accept(root.web_element());
         OPEN.add(this);
-        showing.set(true);
-        fire(onShown);
+        web_shows(true);
+        web_tell(WindowEvent.WINDOW_SHOWN);
     }
 
-    public void hide() {
-        if (!showing.get()) return;
-        fire(onHiding);
+    @Override public void hide() {
+        if (!isShowing()) return;
+        web_tell(WindowEvent.WINDOW_HIDING);
         for (var other : new ArrayList<>(OPEN)) if (other.parentPopup == this) other.hide();
         var refocus = PopupDom.holdsFocus(root.web_element());
         OPEN.remove(this);
         PopupDom.close(root.web_element());
-        showing.set(false);
+        web_shows(false);
         if (refocus) PopupDom.focus(returnTo);
-        fire(onHidden);
-    }
-
-    private void fire(ObjectProperty<EventHandler<Event>> handler) {
-        if (handler.get() != null) handler.get().handle(new Event(this, null, Event.ANY));
+        web_tell(WindowEvent.WINDOW_HIDDEN);
     }
 
     private static void watch() {
@@ -90,14 +88,4 @@ public class PopupControl {
             if (popup.isAutoHide()) popup.hide();
         }
     }
-
-    public final ReadOnlyBooleanProperty showingProperty() { return showing.getReadOnlyProperty(); }
-    public final boolean isShowing() { return showing.get(); }
-    public final BooleanProperty autoHideProperty() { return autoHide; }
-    public final boolean isAutoHide() { return autoHide.get(); }
-    public final void setAutoHide(boolean value) { autoHide.set(value); }
-    public final void setOnShowing(EventHandler<Event> value) { onShowing.set(value); }
-    public final void setOnShown(EventHandler<Event> value) { onShown.set(value); }
-    public final void setOnHiding(EventHandler<Event> value) { onHiding.set(value); }
-    public final void setOnHidden(EventHandler<Event> value) { onHidden.set(value); }
 }
