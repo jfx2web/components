@@ -1,13 +1,89 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- One complete jar: the modules, the start of an app, and what we lack of JavaFX as members that say so (src/build/Complete.java). Building it needs JDK 24 or newer. -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent><groupId>io.github.jfx2web</groupId><artifactId>jfx2web-components</artifactId><version>0.1-SNAPSHOT</version></parent>
     <artifactId>jfx2web</artifactId>
     <name>jfx2web</name>
-    <description>All of jfx2web: the one dependency most apps need.</description>
+    <description>JavaFX for the browser: the one dependency an app takes instead of OpenJFX.</description>
+    <licenses>
+        <license><name>Apache License, Version 2.0</name><url>https://www.apache.org/licenses/LICENSE-2.0.txt</url><distribution>repo</distribution></license>
+        <license><name>GPL 2 with the Classpath exception</name><url>https://openjdk.org/legal/gplv2+ce.html</url><distribution>repo</distribution><comments>The parts named in META-INF/NOTICE.txt</comments></license>
+    </licenses>
     <dependencies>
-        <dependency><groupId>io.github.jfx2web</groupId><artifactId>jfx2web-tables</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>io.github.jfx2web</groupId><artifactId>jfx2web-charts</artifactId><version>${project.version}</version></dependency>
-        <dependency><groupId>io.github.jfx2web</groupId><artifactId>jfx2web-media</artifactId><version>${project.version}</version></dependency>
+        <!-- in the jar itself: optional keeps them away from who uses it -->
+        <dependency><groupId>io.github.jfx2web</groupId><artifactId>jfx2web-tables</artifactId><version>${project.version}</version><optional>true</optional></dependency>
+        <dependency><groupId>io.github.jfx2web</groupId><artifactId>jfx2web-charts</artifactId><version>${project.version}</version><optional>true</optional></dependency>
+        <dependency><groupId>io.github.jfx2web</groupId><artifactId>jfx2web-media</artifactId><version>${project.version}</version><optional>true</optional></dependency>
+        <dependency><groupId>io.github.luvml</groupId><artifactId>luvtea-dom</artifactId><version>${luvml.version}</version></dependency>
+        <dependency><groupId>io.github.luvml</groupId><artifactId>luvs</artifactId><version>${luvml.version}</version></dependency>
+        <dependency><groupId>org.openjfx</groupId><artifactId>javafx-base</artifactId><version>${javafx.version}</version></dependency>
+        <dependency><groupId>org.teavm</groupId><artifactId>teavm-core</artifactId><version>${teavm.version}</version><scope>provided</scope></dependency>
+        <dependency><groupId>org.teavm</groupId><artifactId>teavm-jso</artifactId><version>${teavm.version}</version><scope>provided</scope></dependency>
     </dependencies>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.8.1</version>
+                <executions>
+                    <execution>
+                        <id>modules</id>
+                        <phase>process-classes</phase>
+                        <goals><goal>unpack-dependencies</goal></goals>
+                        <configuration><includeGroupIds>io.github.jfx2web</includeGroupIds><excludes>META-INF/maven/**,META-INF/MANIFEST.MF</excludes><outputDirectory>${project.build.outputDirectory}</outputDirectory><overWriteSnapshots>true</overWriteSnapshots></configuration>
+                    </execution>
+                    <execution>
+                        <id>modules-sources</id>
+                        <phase>process-classes</phase>
+                        <goals><goal>unpack-dependencies</goal></goals>
+                        <configuration><includeGroupIds>io.github.jfx2web</includeGroupIds><classifier>sources</classifier><excludes>META-INF/maven/**,META-INF/MANIFEST.MF</excludes><outputDirectory>${project.build.directory}/all-sources</outputDirectory><overWriteSnapshots>true</overWriteSnapshots></configuration>
+                    </execution>
+                    <execution>
+                        <id>openjfx</id>
+                        <phase>process-classes</phase>
+                        <goals><goal>copy</goal></goals>
+                        <configuration>
+                            <outputDirectory>${project.build.directory}/openjfx</outputDirectory>
+                            <artifactItems>
+                                <artifactItem><groupId>org.openjfx</groupId><artifactId>javafx-graphics</artifactId><version>${javafx.version}</version><classifier>win</classifier></artifactItem>
+                                <artifactItem><groupId>org.openjfx</groupId><artifactId>javafx-controls</artifactId><version>${javafx.version}</version><classifier>win</classifier></artifactItem>
+                                <artifactItem><groupId>org.openjfx</groupId><artifactId>javafx-fxml</artifactId><version>${javafx.version}</version><classifier>win</classifier></artifactItem>
+                                <artifactItem><groupId>org.openjfx</groupId><artifactId>javafx-media</artifactId><version>${javafx.version}</version><classifier>win</classifier></artifactItem>
+                                <artifactItem><groupId>org.openjfx</groupId><artifactId>javafx-web</artifactId><version>${javafx.version}</version><classifier>win</classifier></artifactItem>
+                            </artifactItems>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.6.3</version>
+                <executions>
+                    <execution>
+                        <id>complete</id>
+                        <phase>process-classes</phase>
+                        <goals><goal>exec</goal></goals>
+                        <configuration>
+                            <executable>${java.home}/bin/java</executable>
+                            <arguments><argument>-cp</argument><classpath/><argument>${project.basedir}/src/build/Complete.java</argument><argument>${project.build.directory}/openjfx</argument><argument>${project.build.outputDirectory}</argument></arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+                <executions><execution><id>sources</id><phase>none</phase></execution></executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.4.2</version>
+                <executions><execution><id>all-sources</id><phase>package</phase><goals><goal>jar</goal></goals><configuration><classifier>sources</classifier><classesDirectory>${project.build.directory}/all-sources</classesDirectory></configuration></execution></executions>
+            </plugin>
+        </plugins>
+    </build>
 </project>

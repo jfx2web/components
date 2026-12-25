@@ -15,7 +15,7 @@ public class CellValueReflection extends SimpleReflectionPolicy {
     }
 
     private static boolean library(String name) {
-        return name.startsWith("java.") || name.startsWith("javafx.") || name.startsWith("jfx2web.") && !name.startsWith("jfx2web.demo.")
+        return name.startsWith("java.") || name.startsWith("javafx.") || name.startsWith("com.sun.") || name.startsWith("jfx2web.") && !name.startsWith("jfx2web.demo.")
             || name.startsWith("org.teavm.") || name.startsWith("luv");
     }
 }

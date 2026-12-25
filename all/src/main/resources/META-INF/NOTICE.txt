@@ -1,0 +1,10 @@
+jfx2web, https://github.com/jfx2web
+
+Apache License 2.0, but for these parts, which are under OpenJFX's licence, the GNU General Public License version 2 with the Classpath exception (https://openjdk.org/legal/gplv2+ce.html), Copyright (c) Oracle and/or its affiliates:
+
+- jfx2web.css and the modena theme in it, converted from OpenJFX's modena.css; the colour grid in the ColorPalette.
+- The members and classes in javafx.* packages that throw "is not in jfx2web yet": the build adds them from the declarations of OpenJFX 25.0.2. They are marked deprecated and are in no source file.
+
+The Classpath exception lets you link them into a program under any licence.
+
+jfx2web is an independent project, not affiliated with Oracle or OpenJFX. Java and JavaFX are trademarks of Oracle.
