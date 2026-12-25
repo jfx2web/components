@@ -14,26 +14,31 @@ A page carries only the parts it uses. A component uses only the public API of t
 
 ## Use it
 
-Snapshots are on Maven Central's snapshot repository. They can change any day; there is no release yet. **The class names will change soon:** the components move from `jfx2web.*` to JavaFX's own names, so that an app keeps its `javafx.*` imports.
+An app takes jfx2web instead of OpenJFX. Its source stays as it is, with its `javafx.*` imports. In a Maven profile for the web:
 
 ```xml
-<repositories>
-    <repository>
-        <id>central-snapshots</id>
-        <url>https://central.sonatype.com/repository/maven-snapshots/</url>
-        <releases><enabled>false</enabled></releases>
-        <snapshots><enabled>true</enabled></snapshots>
-    </repository>
-</repositories>
-
-<dependency>
-    <groupId>io.github.jfx2web</groupId>
-    <artifactId>jfx2web</artifactId>
-    <version>0.1-SNAPSHOT</version>
-</dependency>
+<profile>
+    <id>web</id>
+    <repositories>
+        <repository>
+            <id>central-snapshots</id>
+            <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+            <releases><enabled>false</enabled></releases>
+            <snapshots><enabled>true</enabled></snapshots>
+        </repository>
+    </repositories>
+    <dependencies>
+        <dependency>
+            <groupId>io.github.jfx2web</groupId>
+            <artifactId>jfx2web</artifactId>
+            <version>0.1-SNAPSHOT</version>
+        </dependency>
+    </dependencies>
+    <!-- and TeaVM's Maven plugin, which makes the page -->
+</profile>
 ```
 
-Your page is compiled by TeaVM 0.17's Maven plugin. A complete, small project to copy: [own-component/pom.xml](https://github.com/jfx2web/demos/blob/main/own-component/pom.xml).
+The desktop's profile keeps OpenJFX; both together do not work, and the build says so. A complete project to copy, one source for both: [one-source](https://github.com/jfx2web/demos/tree/main/one-source). These are snapshots: they can change any day, and there is no release yet.
 
 ## Build and check
 
@@ -41,12 +46,12 @@ Install [jfx2web](https://github.com/jfx2web/jfx2web) first (`mvn install`), the
 
 `modena/look.sh` compares the web look with real JavaFX picture by picture. `modena/look.sh --fx` draws real JavaFX with the generated stylesheet: 104 of 104 pictures are identical in every pixel.
 
-**Themes:** modena, from any base colour. [AtlantaFX](https://github.com/mkpaz/atlantafx) is an experiment: 85 % of its 3.0.0 themes are translated. This is a first try.
+**Themes:** modena, from any base colour. [AtlantaFX](https://github.com/mkpaz/atlantafx) is an experiment: 85 % of its 3.0.0 themes are translated. [See it here.](https://jfx2web.github.io/atlantafx/)
 
 It is young: version 0.1, tested only in Chrome, with snapshots and no release yet.
 
 ## Licence
 
-The code is under the Apache License 2.0. Three parts keep JavaFX's own licence, the GPL 2 with the Classpath exception: the CSS engine, the modena theme, and one file with a colour grid. They can be linked into a program under any licence.
+The code is under the Apache License 2.0. Some parts keep JavaFX's own licence, the GPL 2 with the Classpath exception: the CSS engine, the modena theme, one file with a colour grid, and the generated declarations of what is missing. They can be linked into a program under any licence.
 
 Not affiliated with Oracle, OpenJFX or AtlantaFX. Java and JavaFX are trademarks of Oracle.
