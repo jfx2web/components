@@ -2,6 +2,7 @@ package jfx2web.start;
 
 import javafx.application.Application;
 import jfx2web.Theme;
+import jfx2web.Waiting;
 
 /**
  * In the page: starts the application that the build made at a launch call, as JavaFX starts it. It has the modena look, the browser's window is its
@@ -13,8 +14,9 @@ public final class Launch {
     private Launch() {}
 
     public static void run(Application app, String[] args) {
+        JavaGaps.properties();
         Theme.modena();
         Theme.always("window", WINDOW);
-        Application.launch(() -> app, args);
+        Waiting.start(() -> Application.launch(() -> app, args));
     }
 }

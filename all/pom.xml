@@ -24,6 +24,13 @@
     <build>
         <plugins>
             <plugin>
+                <!-- the modules are unpacked into target/classes: those of the last build must not be compiled against, nor taken for ours by Complete.java -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-clean-plugin</artifactId>
+                <version>3.5.0</version>
+                <executions><execution><id>fresh</id><phase>initialize</phase><goals><goal>clean</goal></goals></execution></executions>
+            </plugin>
+            <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-dependency-plugin</artifactId>
                 <version>3.8.1</version>

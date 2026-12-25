@@ -110,6 +110,7 @@
                             <mainClass>app.Tutorial</mainClass>
                             <entryPointName>tutorial</entryPointName>
                             <targetFileName>tutorial.js</targetFileName>
+                            <asyncEnabled>true</asyncEnabled>
                         </configuration>
                     </execution>
                     <execution>

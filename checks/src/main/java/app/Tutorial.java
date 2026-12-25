@@ -2,14 +2,19 @@ package app;
 
 import java.util.List;
 import javafx.application.Application;
+import javafx.application.ConditionalFeature;
+import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.event.EventHandler;
+import javafx.geometry.Insets;
+import javafx.scene.Cursor;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.TableColumn.CellEditEvent;
 import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
 import javafx.stage.*;
 
 /** What JavaFX's own tutorials and most apps write, in their words: it has to compile and to work. The page is tutorial.html. */
@@ -71,8 +76,47 @@ public class Tutorial extends Application {
             window.setScene(new Scene(new StackPane(close), 200, 100));
             window.show();
         });
+        var ask = new Button("Ask");
+        ask.setId("ask");
+        ask.setOnAction(e -> {
+            var alert = new Alert(Alert.AlertType.CONFIRMATION, "Really?");
+            alert.initOwner(stage);
+            out.setText("asking");
+            var answer = alert.showAndWait();
+            out.setText("answer " + (answer.isPresent() && answer.get() == ButtonType.OK));
+        });
+        var wait = new Button("Wait");
+        wait.setId("wait");
+        wait.setOnAction(e -> {
+            var window = new Stage(StageStyle.UTILITY);
+            var done = new Button("Done");
+            done.setId("done");
+            done.setOnAction(x -> window.close());
+            window.setScene(new Scene(new StackPane(done), 120, 60));
+            window.setMinWidth(260);
+            window.setMinHeight(140);
+            window.showAndWait();
+            out.setText("waited");
+        });
+        area.setBackground(new Background(new BackgroundFill(Color.GOLD, new CornerRadii(6), new Insets(2)), new BackgroundFill(Color.web("#fffbe6"), new CornerRadii(5), new Insets(4))));
+        area.setBorder(new Border(new BorderStroke(Color.TEAL, BorderStrokeStyle.DASHED, new CornerRadii(6), new BorderWidths(2))));
+        area.setPadding(new Insets(10));
+        var screen = Screen.getPrimary().getVisualBounds();
+        var facts = new Label(getParameters().getNamed().get("mode") + " " + getParameters().getUnnamed() + " " + (screen.getWidth() > 0) + " " + Platform.isSupported(ConditionalFeature.SCENE3D) + " " + (getHostServices() != null));
+        facts.setId("facts");
+        var width = new Label();
+        width.setId("width");
+        width.textProperty().bind(stage.widthProperty().asString("%.0f wide"));
+        var quit = new Button("Quit");
+        quit.setId("quit");
+        quit.setOnAction(e -> Platform.exit());
+        stage.setMinWidth(300);
+        stage.setFullScreenExitHint("");
         stage.setTitle("Tutorial");
-        stage.setScene(new Scene(new VBox(8, out, table, new HBox(8, combo, pick, child), area), 420, 300));
+        stage.setScene(new Scene(new VBox(8, out, table, new HBox(8, combo, pick, child, ask, wait, quit), area, facts, width), 420, 300));
+        stage.getScene().setCursor(Cursor.CROSSHAIR);
         stage.show();
     }
+
+    @Override public void stop() { System.out.println("stopped"); }
 }

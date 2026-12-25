@@ -1,6 +1,5 @@
 package javafx.scene.control;
 
-import javafx.application.Platform;
 import javafx.scene.Node;
 import javafx.stage.Modality;
 import javafx.stage.Window;
@@ -27,8 +26,8 @@ import org.teavm.interop.AsyncCallback;
 import org.teavm.jso.JSObject;
 
 /**
- * A modal dialog on the browser's dialog element. {@link #showAndWait} waits for the answer in a page that called
- * {@link Waiting#allow}; any page can use {@link #show(Consumer)}, or listen to {@link #resultProperty}. Esc and the close
+ * A modal dialog on the browser's dialog element. {@link #showAndWait} waits for the answer in an application that was
+ * started with launch(args), or a page that called {@link Waiting#allow}; any page can use {@link #show(Consumer)}, or listen to {@link #resultProperty}. Esc and the close
  * cross work only if the dialog has one button or a cancel button, as in JavaFX.
  */
 public class Dialog<R> {
@@ -103,7 +102,7 @@ public class Dialog<R> {
         var waiting = closed;
         closed = null;
         // resumed from a timer: a thread cannot be resumed from inside another one
-        if (waiting != null) Platform.runLater(waiting);
+        if (waiting != null) Waiting.later(waiting);
     }
 
     public void hide() { close(); }
