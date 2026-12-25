@@ -1,15 +1,17 @@
 package jfx2web;
 
+import javafx.scene.chart.PieChart;
+
 import java.util.ArrayList;
 import org.teavm.jso.JSObject;
 
 /** JavaFX's PieChart layout: the radius that leaves room for the labels, the slices, and the labels that do not collide. */
-final class PieLayout {
+public final class PieLayout {
     private PieLayout() {}
 
 
-    static void draw(PieChart chart, double width, double height) {
-        var slices = chart.slices();
+    public static void draw(PieChart chart, double width, double height) {
+        var slices = chart.web_slices();
         var total = slices.stream().mapToDouble(s -> Math.abs(s.current.get())).sum();
         var scale = total != 0 ? 360 / total : 0;
         var spots = new ArrayList<PieSpot>();
@@ -51,13 +53,13 @@ final class PieLayout {
         collide(spots);
         var outlines = new StringBuilder();
         start = chart.getStartAngle();
-        chart.placeLayer(0, 0, width + 20, height + 20);
+        chart.web_placeLayer(0, 0, width + 20, height + 20);
         for (var i = 0; i < spots.size(); i++) {
             var size = spots.get(i).size;
             if (slices.get(i).getNode() instanceof ChartShape slice) outlines.append(PieSlice.draw(slice, cx, cy, radius, start, size));
             start += size;
         }
-        var svg = Draw.canvas(chart.over, width + 20, height + 20);
+        var svg = Draw.canvas(chart.web_over, width + 20, height + 20);
         Draw.path(svg, "chart-pie-outline", outlines.toString());
         if (labels) labels(svg, chart, spots, shrink);
     }
@@ -69,7 +71,7 @@ final class PieLayout {
             if (!s.shown) continue;
             lines.append('M').append(s.startX).append(' ').append(s.startY).append('L').append(s.endX).append(' ').append(s.endY)
                 .append('M').append(s.endX - 2).append(' ').append(s.endY).append("a2 2 0 1 0 4 0a2 2 0 1 0 -4 0");
-            Draw.text(svg, "chart-pie-label", s.textX, s.textY, "start", 12 * shrink, chart.slices().get(i).getName());
+            Draw.text(svg, "chart-pie-label", s.textX, s.textY, "start", 12 * shrink, chart.web_slices().get(i).getName());
         }
         Draw.path(svg, "chart-pie-label-line", lines.toString());
     }

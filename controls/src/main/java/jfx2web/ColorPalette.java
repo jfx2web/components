@@ -5,6 +5,11 @@
  */
 package jfx2web;
 
+import javafx.scene.Node;
+import javafx.scene.control.ColorPicker;
+import javafx.scene.layout.Pane;
+import javafx.scene.paint.Color;
+
 import static luvml.A.*;
 import static luvml.E.*;
 
@@ -14,7 +19,7 @@ import javafx.collections.ListChangeListener;
 import org.teavm.jso.JSObject;
 
 /** The popup of a {@link ColorPicker}: the standard grid, the custom colours chosen so far, and the way to a new one. */
-final class ColorPalette extends Pane {
+public final class ColorPalette extends Pane {
     static final int COLUMNS = 12;
     /** The row of named colours above the grid: aqua, teal, blue, navy, fuchsia, purple, red, maroon, yellow, olive, green, lime. */
     static final String NAMED = "00ffff0080800000ff000080ff00ff800080ff0000800000ffff00808000008000" + "00ff00";
@@ -36,7 +41,7 @@ final class ColorPalette extends Pane {
     private final Slot custom = new Slot("color-picker-grid").display("grid");
     private final ArrayList<ColorSquare> squares = new ArrayList<>();
 
-    ColorPalette(ColorPicker picker) {
+    public ColorPalette(ColorPicker picker) {
         this.picker = picker;
         custom.getStyleClass().add("custom-colors");
         getStyleClass().add("color-palette");
@@ -46,33 +51,33 @@ final class ColorPalette extends Pane {
         named.getChildren().addAll(squares.subList(0, COLUMNS));
         grid.getChildren().addAll(squares.subList(COLUMNS, squares.size()));
         getChildren().addAll(named, grid, custom, new CustomColorLink(this));
-        picker.customColors.addListener((ListChangeListener<Color>) c -> custom());
+        picker.web_customColors.addListener((ListChangeListener<Color>) c -> custom());
         custom();
-        whenShown(el -> PopupDom.listen(el, "keydown", e -> { if (key(PopupDom.key(e))) PopupDom.prevent(e); }));
+        web_whenShown(el -> PopupDom.listen(el, "keydown", e -> { if (key(PopupDom.key(e))) PopupDom.prevent(e); }));
     }
 
     private void custom() {
         var all = new ArrayList<Node>();
-        for (var color : picker.customColors) all.add(new ColorSquare(this, color));
+        for (var color : picker.web_customColors) all.add(new ColorSquare(this, color));
         custom.getChildren().setAll(all);
         custom.setManaged(!all.isEmpty());
     }
 
     void pick(Color color) {
-        if (!picker.value.isBound()) picker.setValue(color);
+        if (!picker.web_value.isBound()) picker.setValue(color);
         picker.hide();
         picker.requestFocus();
     }
 
     /** A colour from the browser's chooser: kept with the custom colours, and chosen. */
     void add(Color color) {
-        if (!picker.customColors.contains(color)) picker.customColors.add(color);
+        if (!picker.web_customColors.contains(color)) picker.web_customColors.add(color);
         pick(color);
     }
 
-    void refresh() { squares.forEach(s -> s.selected.set(s.color.equals(picker.getValue()))); }
+    public void refresh() { squares.forEach(s -> s.selected.set(s.color.equals(picker.getValue()))); }
 
-    void focusChosen() {
+    public void focusChosen() {
         for (var square : squares) if (square.color.equals(picker.getValue())) { square.requestFocus(); return; }
         squares.get(COLUMNS).requestFocus();
     }
@@ -82,7 +87,7 @@ final class ColorPalette extends Pane {
         var all = new ArrayList<ColorSquare>(squares);
         for (var node : custom.getChildren()) all.add((ColorSquare) node);
         var i = -1;
-        for (var n = 0; n < all.size(); n++) if (all.get(n).element() != null && PopupDom.contains(all.get(n).element(), at)) i = n;
+        for (var n = 0; n < all.size(); n++) if (all.get(n).web_element() != null && PopupDom.contains(all.get(n).web_element(), at)) i = n;
         if (i < 0) return false;
         var to = switch (key) {
             case "ArrowLeft" -> i - 1;
@@ -99,5 +104,5 @@ final class ColorPalette extends Pane {
     }
 
     @Override
-    protected MutableElement_I<?> render() { return div(childrenFragment()); }
+    protected MutableElement_I<?> web_render() { return div(web_childrenFragment()); }
 }

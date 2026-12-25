@@ -1,5 +1,14 @@
 package jfx2web.demo;
 
+import javafx.scene.Group;
+import javafx.scene.chart.NumberAxis;
+import javafx.scene.chart.XYChart;
+import javafx.scene.layout.Region;
+import javafx.scene.shape.Line;
+import javafx.scene.shape.LineTo;
+import javafx.scene.shape.MoveTo;
+import javafx.scene.shape.Path;
+
 import java.util.ArrayList;
 import jfx2web.*;
 

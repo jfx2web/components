@@ -4,13 +4,13 @@ import java.util.List;
 import org.teavm.jso.JSObject;
 
 /** JavaFX's legend: a tile pane, gaps of 5 and padding of 6, one tile per series, in rows or in one column. */
-final class LegendBox {
+public final class LegendBox {
     private static final int GAP = 5, PADDING = 6;
     final List<LegendItem> items;
-    double tileWidth, tileHeight, width, height;
+    public double tileWidth, tileHeight, width, height;
     int columns;
 
-    LegendBox(List<LegendItem> items, boolean vertical, double available) {
+    public LegendBox(List<LegendItem> items, boolean vertical, double available) {
         this.items = items;
         if (items.isEmpty()) return;
         for (var item : items) {
@@ -25,7 +25,7 @@ final class LegendBox {
         height = rows * (tileHeight + GAP) - GAP + 2 * PADDING;
     }
 
-    void draw(JSObject parent, double x, double y) {
+    public void draw(JSObject parent, double x, double y) {
         var legend = Draw.box(parent, "chart-legend", x, y, width, height);
         for (var i = 0; i < items.size(); i++) {
             var item = items.get(i);

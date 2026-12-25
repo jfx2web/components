@@ -3,15 +3,15 @@ package jfx2web;
 import org.teavm.jso.JSObject;
 
 /** What a chart is made of: absolutely placed boxes, and svg lines, paths and texts, each with JavaFX's style classes. */
-final class Draw {
+public final class Draw {
     private Draw() {}
 
     /** JavaFX's height of one line of the default font, per pixel of its size, and the baseline below its top. */
-    static final double LINE = 1.330078, ASCENT = 1.079102;
+    public static final double LINE = 1.330078, ASCENT = 1.079102;
     /** The heights JavaFX gives its title (16.8 px) and a label of 12 px. */
-    static final double TITLE = 20, TEXT = 15;
+    public static final double TITLE = 20, TEXT = 15;
 
-    static JSObject box(JSObject parent, String classes, double x, double y, double width, double height) {
+    public static JSObject box(JSObject parent, String classes, double x, double y, double width, double height) {
         var box = box(parent, classes, x, y);
         Dom.style(box, "width", width + "px");
         Dom.style(box, "height", height + "px");
@@ -56,5 +56,5 @@ final class Draw {
         return text;
     }
 
-    static double width(String text, double size) { return Gfx.textWidth(text, size + "px \"Segoe UI\", system-ui, sans-serif"); }
+    public static double width(String text, double size) { return Gfx.textWidth(text, size + "px \"Segoe UI\", system-ui, sans-serif"); }
 }

@@ -1,15 +1,17 @@
 package jfx2web;
 
-/** JavaFX's NumberAxis auto ranging, and its default number texts. */
-record NumberRange(double low, double high, double unit, String pattern) {
+import javafx.scene.chart.NumberAxis;
 
-    static NumberRange of(NumberAxis axis, double min, double max, double length, boolean vertical) {
+/** JavaFX's NumberAxis auto ranging, and its default number texts. */
+public record NumberRange(double low, double high, double unit, String pattern) {
+
+    public static NumberRange of(NumberAxis axis, double min, double max, double length, boolean vertical) {
         if (axis.isForceZeroInRange()) {
             if (max < 0) max = 0;
             else if (min > 0) min = 0;
         }
-        var marks = Math.max((int) Math.floor(length / (axis.fontSize() * 2)), 2);
-        var minor = Math.max(axis.minorTickCount.get(), 1);
+        var marks = Math.max((int) Math.floor(length / (axis.web_fontSize() * 2)), 2);
+        var minor = Math.max(axis.web_minorTickCount.get(), 1);
         var range = max - min;
         if (range != 0 && range / (marks * minor) <= Math.ulp(min)) range = 0;
         var padded = range == 0 ? min == 0 ? 2 : Math.abs(min) * 0.02 : Math.abs(range) * 1.02;
@@ -37,7 +39,7 @@ record NumberRange(double low, double high, double unit, String pattern) {
             count = (int) Math.ceil((high - low) / rounded);
             var major = low;
             for (var i = 0; major <= high && i < count; major += rounded, i++) {
-                var size = vertical ? axis.lineHeight() : axis.textWidth(format(major, pattern));
+                var size = vertical ? axis.web_lineHeight() : axis.web_textWidth(format(major, pattern));
                 if (i == 0) last = size / 2;
                 else gap = Math.max(gap, last + 6 + size / 2);
             }
@@ -52,7 +54,7 @@ record NumberRange(double low, double high, double unit, String pattern) {
     private static String decimals(int n) { return n == 0 ? "0" : "0." + "0".repeat(n); }
 
     /** "#,##0" groups thousands; "0.00" fixes the decimals; "" shows up to three of them. */
-    static String format(double value, String pattern) {
+    public static String format(double value, String pattern) {
         var dot = pattern.indexOf('.');
         var places = pattern.isEmpty() ? 3 : dot < 0 ? 0 : pattern.length() - dot - 1;
         var factor = Math.pow(10, places);

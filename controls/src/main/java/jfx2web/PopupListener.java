@@ -5,6 +5,6 @@ import org.teavm.jso.JSObject;
 
 /** A JavaScript event listener written in Java. */
 @JSFunctor
-interface PopupListener extends JSObject {
+public interface PopupListener extends JSObject {
     void on(JSObject event);
 }

@@ -7,17 +7,17 @@ import org.teavm.jso.JSBody;
  * Today, names and the typed form of a date, from the browser and its Intl, so that the bundle carries no locale or
  * time zone tables. A date crosses as yyyymmdd.
  */
-final class Dates {
+public final class Dates {
     private Dates() {}
 
-    static LocalDate today() { return of(todayNumber()); }
+    public static LocalDate today() { return of(todayNumber()); }
 
     static LocalDate of(int n) { return LocalDate.of(n / 10000, n / 100 % 100, n % 100); }
 
-    static String format(LocalDate d) { return format(d.getYear(), d.getMonthValue(), d.getDayOfMonth()); }
+    public static String format(LocalDate d) { return format(d.getYear(), d.getMonthValue(), d.getDayOfMonth()); }
 
     /** Null for empty text; an IllegalArgumentException for text that is no date. */
-    static LocalDate parse(String text) {
+    public static LocalDate parse(String text) {
         if (text.isBlank()) return null;
         var n = parseNumber(text);
         var month = n / 100 % 100;

@@ -4,7 +4,7 @@ import org.teavm.jso.JSBody;
 import org.teavm.jso.JSObject;
 
 /** The crossings into JavaScript of the {@link HTMLEditor}: document.execCommand and the selection it works on. */
-final class EditorDom {
+public final class EditorDom {
     private EditorDom() {}
 
     /** The editor's selection is remembered while the focus is in the tool bars; {@code changed} runs when it moves inside the editor. */
@@ -16,22 +16,22 @@ final class EditorDom {
     /** Focuses the editor with its last selection. */
     @JSBody(params = {"el"}, script = "var s = getSelection(); if (document.activeElement === el && s.rangeCount && el.contains(s.anchorNode)) return; "
         + "el.focus(); if (el.__range && el.contains(el.__range.startContainer)) { s.removeAllRanges(); s.addRange(el.__range); }")
-    static native void restore(JSObject el);
+    public static native void restore(JSObject el);
 
     @JSBody(params = {"command", "value"}, script = "var css = command === 'foreColor' || command === 'hiliteColor'; "
         + "document.execCommand('styleWithCSS', false, css); document.execCommand(command, false, value);")
-    static native void exec(String command, String value);
+    public static native void exec(String command, String value);
 
     /** A page may only read the clipboard when the browser lets it. */
     @JSBody(params = {"el"}, script = "if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function (t) { "
         + "el.focus(); document.execCommand('insertText', false, t); }, function () {});")
-    static native void paste(JSObject el);
+    public static native void paste(JSObject el);
 
     @JSBody(params = {"command"}, script = "return document.queryCommandState(command);")
-    static native boolean state(String command);
+    public static native boolean state(String command);
 
     @JSBody(params = {"command"}, script = "return String(document.queryCommandValue(command) || '');")
-    static native String value(String command);
+    public static native String value(String command);
 
     @JSBody(params = {"el"}, script = "return el.innerHTML;")
     static native String html(JSObject el);

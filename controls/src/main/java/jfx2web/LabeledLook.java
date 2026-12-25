@@ -1,5 +1,14 @@
 package jfx2web;
 
+import javafx.geometry.Pos;
+import javafx.scene.control.ContentDisplay;
+import javafx.scene.control.Control;
+import javafx.scene.control.OverrunStyle;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.Paint;
+import javafx.scene.text.Font;
+import javafx.scene.text.TextAlignment;
+
 import javafx.beans.property.*;
 import jfx2web.modena.LabeledContentCss;
 
@@ -16,36 +25,36 @@ public abstract class LabeledLook extends Control {
     private ObjectProperty<Pos> alignment;
     private ObjectProperty<TextAlignment> textAlignment;
     private ObjectProperty<OverrunStyle> textOverrun;
-    boolean flex;
+    public boolean web_flex;
     private boolean listening;
 
-    LabeledLook() {}
+    public LabeledLook() {}
 
-    @Override protected String naturalDisplay() { return flex ? "inline-flex" : null; }
+    @Override protected String web_naturalDisplay() { return web_flex ? "inline-flex" : null; }
 
     private <T extends javafx.beans.property.Property<?>> T followed(T property) {
         property.addListener((o, was, now) -> look());
         if (!listening) {
             listening = true;
-            whenShown(el -> look());
+            web_whenShown(el -> look());
         }
         return property;
     }
 
     private void look() {
-        if (element() == null) return;
-        if (textFill != null && textFill.get() != null) Dom.style(element(), "color", css(textFill.get()));
-        if (font != null) Dom.style(element(), "font", font.get() == null ? null : font.get().css());
-        if (wrapText != null) Dom.style(element(), "white-space", wrapText.get() ? "pre-wrap" : "pre");
-        if (wrapText != null) Dom.style(element(), "overflow-wrap", wrapText.get() ? "anywhere" : null);
-        if (underline != null) Dom.style(element(), "text-decoration", underline.get() ? "underline" : null);
-        if (textAlignment != null) Dom.style(element(), "text-align", textAlignment.get().css);
+        if (web_element() == null) return;
+        if (textFill != null && textFill.get() != null) Dom.style(web_element(), "color", css(textFill.get()));
+        if (font != null) Dom.style(web_element(), "font", font.get() == null ? null : font.get().web_css());
+        if (wrapText != null) Dom.style(web_element(), "white-space", wrapText.get() ? "pre-wrap" : "pre");
+        if (wrapText != null) Dom.style(web_element(), "overflow-wrap", wrapText.get() ? "anywhere" : null);
+        if (underline != null) Dom.style(web_element(), "text-decoration", underline.get() ? "underline" : null);
+        if (textAlignment != null) Dom.style(web_element(), "text-align", textAlignment.get().web_css);
         if (textOverrun != null) {
             var cut = textOverrun.get() == OverrunStyle.ELLIPSIS ? "ellipsis" : "clip";
-            Dom.word(element(), "data-fx", "overrun-" + cut, true);
-            Dom.word(element(), "data-fx", "overrun-" + (cut.equals("clip") ? "ellipsis" : "clip"), false);
+            Dom.word(web_element(), "data-fx", "overrun-" + cut, true);
+            Dom.word(web_element(), "data-fx", "overrun-" + (cut.equals("clip") ? "ellipsis" : "clip"), false);
         }
-        if (flex) arrange();
+        if (web_flex) arrange();
     }
 
     private void arrange() {
@@ -58,25 +67,25 @@ public abstract class LabeledLook extends Control {
         };
         var stacked = how == ContentDisplay.TOP || how == ContentDisplay.BOTTOM;
         // graphic and text on top of each other are centred on each other
-        var at = alignment != null ? alignment.get() : stacked ? Pos.CENTER : standardAlignment();
-        var across = how == ContentDisplay.RIGHT && !at.horizontal.equals("center") ? (at.horizontal.equals("flex-start") ? "flex-end" : "flex-start") : at.horizontal;
-        var down = how == ContentDisplay.BOTTOM && !at.vertical.equals("center") && !at.vertical.equals("baseline")
-            ? (at.vertical.equals("flex-start") ? "flex-end" : "flex-start") : at.vertical;
-        Dom.style(element(), "display", !isManaged() ? "none" : how == ContentDisplay.CENTER ? "inline-grid" : "inline-flex");
-        Dom.style(element(), "flex-direction", direction);
-        Dom.style(element(), "justify-content", stacked ? down : across);
-        Dom.style(element(), "align-items", stacked ? across : down);
-        Dom.style(element(), "gap", getGraphicTextGap() + "px");
-        for (var each : ContentDisplay.values()) Dom.word(element(), "data-fx", "cd-" + each.name().toLowerCase().replace('_', '-'), how == each);
+        var at = alignment != null ? alignment.get() : stacked ? Pos.CENTER : web_standardAlignment();
+        var across = how == ContentDisplay.RIGHT && !at.web_horizontal.equals("center") ? (at.web_horizontal.equals("flex-start") ? "flex-end" : "flex-start") : at.web_horizontal;
+        var down = how == ContentDisplay.BOTTOM && !at.web_vertical.equals("center") && !at.web_vertical.equals("baseline")
+            ? (at.web_vertical.equals("flex-start") ? "flex-end" : "flex-start") : at.web_vertical;
+        Dom.style(web_element(), "display", !isManaged() ? "none" : how == ContentDisplay.CENTER ? "inline-grid" : "inline-flex");
+        Dom.style(web_element(), "flex-direction", direction);
+        Dom.style(web_element(), "justify-content", stacked ? down : across);
+        Dom.style(web_element(), "align-items", stacked ? across : down);
+        Dom.style(web_element(), "gap", getGraphicTextGap() + "px");
+        for (var each : ContentDisplay.values()) Dom.word(web_element(), "data-fx", "cd-" + each.name().toLowerCase().replace('_', '-'), how == each);
     }
 
     private static String css(Paint paint) {
-        if (paint instanceof Color c) return c.css();
+        if (paint instanceof Color c) return c.web_css();
         throw new UnsupportedOperationException("textFill takes a Color here, not a gradient");
     }
 
     private void flexing() {
-        flex = true;
+        web_flex = true;
         Theme.needs("labeled-content", LabeledContentCss::rules);
     }
 
@@ -144,13 +153,13 @@ public abstract class LabeledLook extends Control {
     public final ObjectProperty<Pos> alignmentProperty() {
         if (alignment == null) {
             flexing();
-            alignment = followed(new SimpleObjectProperty<>(this, "alignment", standardAlignment()));
+            alignment = followed(new SimpleObjectProperty<>(this, "alignment", web_standardAlignment()));
         }
         return alignment;
     }
     /** Where a control of this kind has its text until told otherwise. */
-    Pos standardAlignment() { return Pos.CENTER_LEFT; }
+    public Pos web_standardAlignment() { return Pos.CENTER_LEFT; }
 
-    public final Pos getAlignment() { return alignment == null ? standardAlignment() : alignment.get(); }
+    public final Pos getAlignment() { return alignment == null ? web_standardAlignment() : alignment.get(); }
     public final void setAlignment(Pos value) { alignmentProperty().set(value); }
 }

@@ -1,5 +1,9 @@
 package jfx2web;
 
+import javafx.scene.Node;
+import javafx.scene.control.ColorPicker;
+import javafx.scene.paint.Color;
+
 import static luvml.A.*;
 import static luvml.E.*;
 
@@ -17,14 +21,14 @@ final class CustomColorLink extends Node {
     }
 
     @Override
-    protected MutableElement_I<?> render() {
+    protected MutableElement_I<?> web_render() {
         return div(button(typeButton(), class_("custom-color-link"), text("Custom Color…"), onclick(this::choose)),
             input(attr("type", "color"), attr("tabindex", "-1"), attr("aria-label", "custom colour"), Bind.element("chooser", this::listen)));
     }
 
     private void choose() {
         var now = palette.picker.getValue();
-        FieldDom.chooseColor(input, ColorPicker.web(now == null ? Color.rgb(0, 0, 0) : now).substring(0, 7));
+        FieldDom.chooseColor(input, ColorPicker.web_web(now == null ? Color.rgb(0, 0, 0) : now).substring(0, 7));
     }
 
     private void listen(JSObject el) {

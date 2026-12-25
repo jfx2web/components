@@ -8,19 +8,19 @@ import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 
 /** The selected rows, index to item, and how they move when the list under them changes. */
-final class Selected<T> {
+public final class Selected<T> {
     private TreeMap<Integer, T> rows = new TreeMap<>();
 
-    void add(int index, T item) { rows.put(index, item); }
-    void put(int index, T item) { rows.clear(); rows.put(index, item); }
-    void remove(int index) { rows.remove(index); }
-    void clear() { rows.clear(); }
-    boolean contains(int index) { return rows.containsKey(index); }
-    boolean isEmpty() { return rows.isEmpty(); }
-    T get(int index) { return rows.get(index); }
-    int last() { return rows.isEmpty() ? -1 : rows.lastKey(); }
+    public void add(int index, T item) { rows.put(index, item); }
+    public void put(int index, T item) { rows.clear(); rows.put(index, item); }
+    public void remove(int index) { rows.remove(index); }
+    public void clear() { rows.clear(); }
+    public boolean contains(int index) { return rows.containsKey(index); }
+    public boolean isEmpty() { return rows.isEmpty(); }
+    public T get(int index) { return rows.get(index); }
+    public int last() { return rows.isEmpty() ? -1 : rows.lastKey(); }
 
-    void copyTo(ObservableList<Integer> indices, ObservableList<T> items) {
+    public void copyTo(ObservableList<Integer> indices, ObservableList<T> items) {
         var keys = new ArrayList<>(rows.keySet());
         var values = new ArrayList<>(rows.values());
         if (!keys.equals(indices)) indices.setAll(keys);
@@ -31,7 +31,7 @@ final class Selected<T> {
      * Follows a change of the list (null: anything may have happened): each selected item keeps its row, found again where
      * the change shifted or replaced it. Returns the new indices of the model's current, focus and anchor.
      */
-    int[] follow(ListChangeListener.Change<? extends T> change, List<T> now, int... marks) {
+    public int[] follow(ListChangeListener.Change<? extends T> change, List<T> now, int... marks) {
         var from = new ArrayList<>(rows.entrySet());
         var at = new int[from.size() + marks.length];
         for (var i = 0; i < at.length; i++) at[i] = i < from.size() ? from.get(i).getKey() : marks[i - from.size()];

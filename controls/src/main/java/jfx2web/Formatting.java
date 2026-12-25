@@ -1,40 +1,43 @@
 package jfx2web;
 
+import javafx.scene.control.TextFormatter;
+import javafx.scene.control.TextInputControl;
+
 import javafx.beans.value.ChangeListener;
 import org.teavm.jso.JSBody;
 import org.teavm.jso.JSObject;
 
 /** A {@link TextFormatter} at work on its field. A field without one carries none of this. */
-final class Formatting<V> {
+public final class Formatting<V> {
     private final TextInputControl field;
     private final TextFormatter<V> formatter;
     private final ChangeListener<V> shown = (o, was, now) -> show(now);
 
-    Formatting(TextInputControl field, TextFormatter<V> formatter) {
+    public Formatting(TextInputControl field, TextFormatter<V> formatter) {
         this.field = field;
         this.formatter = formatter;
-        if (formatter.converter == null) return;
+        if (formatter.web_converter == null) return;
         formatter.valueProperty().addListener(shown);
         show(formatter.getValue());
-        field.whenShown(el -> {
+        field.web_whenShown(el -> {
             PopupDom.listen(el, "blur", e -> commit());
-            PopupDom.listen(el, "keydown", e -> { if (PopupDom.key(e).equals("Enter") && !field.isMultiline()) commit(); });
+            PopupDom.listen(el, "keydown", e -> { if (PopupDom.key(e).equals("Enter") && !field.web_isMultiline()) commit(); });
         });
     }
 
     TextFormatter<V> formatter() { return formatter; }
 
-    void detach() { formatter.valueProperty().removeListener(shown); }
+    public void detach() { formatter.valueProperty().removeListener(shown); }
 
     private void show(V value) {
-        if (formatter.converter != null) field.text.set(value == null ? "" : formatter.converter.toString(value));
+        if (formatter.web_converter != null) field.web_text.set(value == null ? "" : formatter.web_converter.toString(value));
     }
 
     /** The value the text stands for; a text that is no value gives way to the value in force. */
-    void commit() {
-        if (formatter.converter == null) return;
+    public void commit() {
+        if (formatter.web_converter == null) return;
         try {
-            var read = formatter.converter.fromString(field.getText());
+            var read = formatter.web_converter.fromString(field.getText());
             if (!formatter.valueProperty().isBound()) formatter.setValue(read);
         } catch (RuntimeException notAValue) {
             // the text goes back to the value below
@@ -43,15 +46,15 @@ final class Formatting<V> {
     }
 
     /** What the user typed, as the filter lets it through; the input is made to show it. */
-    void typed(String now) {
-        var change = formatter.filtered(TextFormatter.Change.between(field.getText(), now, caret(field.element())));
+    public void typed(String now) {
+        var change = formatter.web_filtered(TextFormatter.Change.between(field.getText(), now, caret(field.web_element())));
         var text = change == null ? field.getText() : change.getControlNewText();
-        field.text.set(text);
-        if (!text.equals(now)) write(field.element(), text, change == null ? -1 : change.getAnchor(), change == null ? -1 : change.getCaretPosition());
+        field.web_text.set(text);
+        if (!text.equals(now)) write(field.web_element(), text, change == null ? -1 : change.getAnchor(), change == null ? -1 : change.getCaretPosition());
     }
 
-    String filtered(String value) {
-        var change = formatter.filtered(TextFormatter.Change.between(field.getText(), value, value.length()));
+    public String filtered(String value) {
+        var change = formatter.web_filtered(TextFormatter.Change.between(field.getText(), value, value.length()));
         return change == null ? field.getText() : change.getControlNewText();
     }
 

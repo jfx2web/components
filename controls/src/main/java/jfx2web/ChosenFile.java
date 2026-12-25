@@ -10,9 +10,9 @@ import org.teavm.jso.typedarrays.Int8Array;
 public final class ChosenFile {
     private final JSObject file;
 
-    ChosenFile(JSObject file) { this.file = file; }
+    public ChosenFile(JSObject file) { this.file = file; }
 
-    static List<ChosenFile> all(JSObject files) {
+    public static List<ChosenFile> all(JSObject files) {
         var list = new ArrayList<ChosenFile>();
         for (var i = 0; i < FileDom.length(files); i++) list.add(new ChosenFile(FileDom.at(files, i)));
         return List.copyOf(list);

@@ -6,7 +6,7 @@ import java.util.List;
 public final class ChosenDirectory {
     private final List<ChosenFile> files;
 
-    ChosenDirectory(List<ChosenFile> files) { this.files = files; }
+    public ChosenDirectory(List<ChosenFile> files) { this.files = files; }
 
     /** The folder's name, empty for an empty folder. */
     public String getName() {

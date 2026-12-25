@@ -1,30 +1,34 @@
 package jfx2web;
 
+import javafx.scene.Node;
+import javafx.scene.control.MultipleSelectionModel;
+import javafx.scene.control.SelectionMode;
+
 import luvml.DomEvent;
 import org.teavm.jso.JSObject;
 
 /** Mouse and keyboard selection, the same in the list, table and tree views. */
-final class RowInput {
+public final class RowInput {
     private RowInput() {}
 
-    static void click(Node view, MultipleSelectionModel<?> selection, int index, DomEvent e) {
+    public static void click(Node view, MultipleSelectionModel<?> selection, int index, DomEvent e) {
         if (index < 0) return;
         var mods = RowDom.modifiers((JSObject) e.raw());
         var multiple = selection.getSelectionMode() == SelectionMode.MULTIPLE;
         if ((mods & 2) != 0 && selection.isSelected(index)) selection.clearSelection(index);
         else if (multiple && (mods & 2) != 0) selection.select(index);
-        else if (multiple && (mods & 1) != 0) selection.extend(index);
+        else if (multiple && (mods & 1) != 0) selection.web_extend(index);
         else selection.clearAndSelect(index);
         view.requestFocus();
     }
 
     /** Arrows, Home, End, PageUp, PageDown; with multiple selection Shift extends, Ctrl moves only, Ctrl+Space toggles, Ctrl+A takes all. */
-    static void key(MultipleSelectionModel<?> selection, int size, int page, DomEvent e) { key(selection, size, page, false, e); }
+    public static void key(MultipleSelectionModel<?> selection, int size, int page, DomEvent e) { key(selection, size, page, false, e); }
 
-    static void key(MultipleSelectionModel<?> selection, int size, int page, boolean across, DomEvent e) {
+    public static void key(MultipleSelectionModel<?> selection, int size, int page, boolean across, DomEvent e) {
         var mods = RowDom.modifiers((JSObject) e.raw());
         var multiple = selection.getSelectionMode() == SelectionMode.MULTIPLE;
-        var at = selection.focus;
+        var at = selection.web_focus;
         if (multiple && mods == 2 && (e.key().equals("a") || e.key().equals("A"))) {
             selection.selectAll();
             e.preventDefault();
@@ -50,8 +54,8 @@ final class RowInput {
         if (to == -2) return;
         e.preventDefault();
         if (to < 0 || to >= size) return;
-        if (multiple && (mods & 1) != 0) selection.extend(to);
-        else if (multiple && mods == 2) selection.focusOn(to);
+        if (multiple && (mods & 1) != 0) selection.web_extend(to);
+        else if (multiple && mods == 2) selection.web_focusOn(to);
         else selection.clearAndSelect(to);
     }
 }

@@ -1,5 +1,13 @@
 package jfx2web.demo;
 
+import javafx.scene.Node;
+import javafx.scene.control.Label;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.TransferMode;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+
 import static jfx2web.demo.BaseMain.*;
 
 import jfx2web.*;
@@ -43,8 +51,8 @@ final class BaseDrag {
             content.putHtml("<b>bold words</b>");
             copied.setText("copy " + Clipboard.getSystemClipboard().setContent(content));
         });
-        var paste = button("paste", "paste", () -> Clipboard.getSystemClipboard().readString(
-            s -> Clipboard.getSystemClipboard().readHtml(h -> copied.setText("read " + s + " | " + (h != null && h.contains("bold words"))), copied::setText), copied::setText));
+        var paste = button("paste", "paste", () -> Clipboard.getSystemClipboard().web_readString(
+            s -> Clipboard.getSystemClipboard().web_readHtml(h -> copied.setText("read " + s + " | " + (h != null && h.contains("bold words"))), copied::setText), copied::setText));
         return new VBox(6, source, refused, target, state, over, dropped, new HBox(8, copy, paste), copied);
     }
 }

@@ -1,5 +1,7 @@
 package jfx2web;
 
+import javafx.scene.control.TableColumnBase;
+
 import java.util.Comparator;
 import java.util.List;
 import javafx.beans.property.ReadOnlyObjectWrapper;
@@ -11,7 +13,7 @@ import javafx.collections.ObservableList;
  * A table's sort order and the comparator it makes. A SortedList as the items, its comparatorProperty bound to the
  * table's, sorts itself; a plain list is sorted where it is, as by JavaFX's default sort policy.
  */
-final class TableSorting<R, C extends TableColumnBase<R, ?>> {
+public final class TableSorting<R, C extends TableColumnBase<R, ?>> {
     final ColumnView<R, C> view;
     final ObservableList<C> order = FXCollections.observableArrayList();
     final ReadOnlyObjectWrapper<Comparator<R>> comparator = new ReadOnlyObjectWrapper<>(this, "comparator");
@@ -37,7 +39,7 @@ final class TableSorting<R, C extends TableColumnBase<R, ?>> {
         else order.clear();
     }
 
-    void sort() {
+    public void sort() {
         Comparator<R> all = null;
         for (var column : order) {
             var next = by((TableColumnBase<R, ?>) column);
@@ -45,10 +47,10 @@ final class TableSorting<R, C extends TableColumnBase<R, ?>> {
         }
         comparator.set(all);
         apply();
-        view.headers();
+        view.web_headers();
     }
 
-    void apply() { view.applySort(comparator.get()); }
+    public void apply() { view.web_applySort(comparator.get()); }
 
     private <T> Comparator<R> by(TableColumnBase<R, T> column) {
         Comparator<R> up = (a, b) -> column.getComparator().compare(column.getCellData(a), column.getCellData(b));

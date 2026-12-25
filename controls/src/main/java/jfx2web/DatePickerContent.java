@@ -1,5 +1,11 @@
 package jfx2web;
 
+import javafx.scene.Node;
+import javafx.scene.control.DateCell;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
+import javafx.scene.layout.Pane;
+
 import static luvml.A.*;
 import static luvml.E.*;
 
@@ -8,7 +14,7 @@ import java.util.ArrayList;
 import luvx.mutable.MutableElement_I;
 
 /** The calendar of a {@link DatePicker}: the month and year with their arrows, the days' names, six weeks. */
-final class DatePickerContent extends Pane {
+public final class DatePickerContent extends Pane {
     final DatePicker picker;
     private final Label monthName = new Label(), yearName = new Label();
     private final Slot grid = new Slot("calendar-grid").display("grid");
@@ -17,15 +23,15 @@ final class DatePickerContent extends Pane {
     /** The first day of the month shown. */
     private LocalDate shown = Dates.today().withDayOfMonth(1);
 
-    DatePickerContent(DatePicker picker) {
+    public DatePickerContent(DatePicker picker) {
         this.picker = picker;
         getStyleClass().add("date-picker-popup");
         var head = new Slot("month-year-pane").display("flex");
         head.getChildren().addAll(spinner("month", monthName, 1), spinner("year", yearName, 12));
         getChildren().addAll(head, grid);
-        picker.showWeekNumbers.addListener((o, was, now) -> build());
-        picker.dayCellFactory.addListener((o, was, now) -> build());
-        whenShown(el -> PopupDom.listen(el, "keydown", e -> { if (key(PopupDom.key(e))) PopupDom.prevent(e); }));
+        picker.web_showWeekNumbers.addListener((o, was, now) -> build());
+        picker.web_dayCellFactory.addListener((o, was, now) -> build());
+        web_whenShown(el -> PopupDom.listen(el, "keydown", e -> { if (key(PopupDom.key(e))) PopupDom.prevent(e); }));
         build();
     }
 
@@ -48,12 +54,12 @@ final class DatePickerContent extends Pane {
             var factory = picker.getDayCellFactory();
             var day = factory == null ? new DateCell() : factory.call(picker);
             day.getStyleClass().add("day-cell");
-            day.pick = this::pick;
+            day.web_pick = this::pick;
             days.add(day);
             all.add(day);
         }
         grid.getChildren().setAll(all);
-        grid.whenShown(el -> Dom.style(el, "grid-template-columns", "repeat(" + (weeks ? 8 : 7) + ", auto)"));
+        grid.web_whenShown(el -> Dom.style(el, "grid-template-columns", "repeat(" + (weeks ? 8 : 7) + ", auto)"));
         fill();
     }
 
@@ -65,7 +71,7 @@ final class DatePickerContent extends Pane {
     }
 
     /** Shows the month of this date. */
-    void month(LocalDate date) {
+    public void month(LocalDate date) {
         shown = date.withDayOfMonth(1);
         fill();
     }
@@ -83,9 +89,9 @@ final class DatePickerContent extends Pane {
             if (date.equals(today)) cell.getStyleClass().add("today");
             if (date.isBefore(shown)) cell.getStyleClass().add("previous-month");
             else if (date.getMonthValue() != shown.getMonthValue()) cell.getStyleClass().add("next-month");
-            cell.selected.set(date.equals(picker.getValue()));
+            cell.web_selected.set(date.equals(picker.getValue()));
             cell.setText(String.valueOf(date.getDayOfMonth()));
-            cell.updateItem(date, false);
+            cell.web_callUpdateItem(date, false);
         }
         if (!picker.isShowWeekNumbers()) return;
         // the week-number cells are the first of each row of eight, below the names
@@ -96,13 +102,13 @@ final class DatePickerContent extends Pane {
     }
 
     private void pick(LocalDate date) {
-        if (!picker.value.isBound()) picker.setValue(date);
+        if (!picker.web_value.isBound()) picker.setValue(date);
         picker.hide();
         picker.requestFocus();
     }
 
     /** The chosen day, else today, else the first of the month. */
-    void focusStart() {
+    public void focusStart() {
         var value = picker.getValue();
         var today = Dates.today();
         focus(value != null ? value : today.withDayOfMonth(1).equals(shown) ? today : shown);
@@ -115,7 +121,7 @@ final class DatePickerContent extends Pane {
 
     private DateCell focused() {
         var at = PopupDom.focused();
-        for (var day : days) if (day.element() != null && PopupDom.contains(day.element(), at)) return day;
+        for (var day : days) if (day.web_element() != null && PopupDom.contains(day.web_element(), at)) return day;
         return null;
     }
 
@@ -139,5 +145,5 @@ final class DatePickerContent extends Pane {
     }
 
     @Override
-    protected MutableElement_I<?> render() { return div(childrenFragment()); }
+    protected MutableElement_I<?> web_render() { return div(web_childrenFragment()); }
 }

@@ -1,12 +1,20 @@
 package jfx2web;
 
+import javafx.geometry.VPos;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.Paint;
+import javafx.scene.shape.StrokeLineCap;
+import javafx.scene.shape.StrokeLineJoin;
+import javafx.scene.text.Font;
+import javafx.scene.text.TextAlignment;
+
 /** What JavaFX's GraphicsContext remembers between calls, kept for the getters and to put back after a resize. */
-final class CanvasState {
-    Paint fill = Color.BLACK, stroke = Color.BLACK;
+public final class CanvasState {
+    public Paint fill = Color.BLACK, stroke = Color.BLACK;
     double lineWidth = 1, alpha = 1, miterLimit = 10, dashOffset;
     StrokeLineCap cap = StrokeLineCap.SQUARE;
     StrokeLineJoin join = StrokeLineJoin.MITER;
-    Font font = Font.getDefault();
+    public Font font = Font.getDefault();
     TextAlignment align = TextAlignment.LEFT;
     VPos baseline = VPos.BASELINE;
     double[] dashes = {};

@@ -5,6 +5,6 @@ import org.teavm.jso.JSObject;
 
 /** Where the thumb stood when a drag began, as a share of the range. */
 @JSFunctor
-interface ScrollStart extends JSObject {
+public interface ScrollStart extends JSObject {
     double at();
 }

@@ -1,5 +1,7 @@
 package jfx2web;
 
+import javafx.scene.control.TableColumnBase;
+
 import javafx.event.Event;
 import javafx.event.EventType;
 

@@ -1,5 +1,9 @@
 package jfx2web;
 
+import javafx.scene.Node;
+import javafx.scene.control.ColorPicker;
+import javafx.scene.paint.Color;
+
 import static luvml.A.*;
 import static luvml.E.*;
 
@@ -20,8 +24,8 @@ final class ColorSquare extends Node {
     }
 
     @Override
-    protected MutableElement_I<?> render() {
-        var web = ColorPicker.web(color);
+    protected MutableElement_I<?> web_render() {
+        var web = ColorPicker.web_web(color);
         return div(attr("tabindex", "-1"), attr("title", web), attr("aria-label", web), Bind.pseudoClass("selected", selected), onclick(() -> palette.pick(color)),
             div(class_("color-rect"), styleAttr("background-color:" + web)));
     }

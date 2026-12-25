@@ -1,10 +1,12 @@
 package jfx2web;
 
+import javafx.scene.shape.ArcType;
+
 /** An elliptical arc as svg path data; angles in degrees, counterclockwise from three o'clock, as in JavaFX. */
-final class ArcPath {
+public final class ArcPath {
     private ArcPath() {}
 
-    static String of(double cx, double cy, double rx, double ry, double start, double length, ArcType type) {
+    public static String of(double cx, double cy, double rx, double ry, double start, double length, ArcType type) {
         var sweep = Math.max(-360, Math.min(360, length));
         var d = new StringBuilder("M").append(point(cx, cy, rx, ry, start));
         var half = " A" + rx + " " + ry + " 0 0 " + (sweep > 0 ? 0 : 1) + " ";

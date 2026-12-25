@@ -1,5 +1,7 @@
 package jfx2web;
 
+import javafx.scene.control.ListView;
+
 import javafx.event.Event;
 import javafx.event.EventType;
 
@@ -10,7 +12,7 @@ public class ListEditEvent<T> extends Event {
     final int index;
     final transient T newValue;
 
-    ListEditEvent(ListView<T> list, int index, T newValue) {
+    public ListEditEvent(ListView<T> list, int index, T newValue) {
         super(EDIT);
         this.list = list;
         this.index = index;

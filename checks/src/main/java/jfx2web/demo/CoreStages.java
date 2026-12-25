@@ -1,5 +1,15 @@
 package jfx2web.demo;
 
+import javafx.scene.Group;
+import javafx.scene.Node;
+import javafx.scene.Scene;
+import javafx.scene.control.CheckBox;
+import javafx.scene.layout.HBox;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+
 import static jfx2web.demo.BaseMain.*;
 
 import jfx2web.*;

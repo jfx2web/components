@@ -1,5 +1,7 @@
 package jfx2web;
 
+import javafx.scene.control.TableColumnBase;
+
 /** What a column resize policy is given: a column dragged by {@code delta}, or no column when the view is laid out. */
 public final class ResizeFeatures {
     final ColumnView<?, ?> table;

@@ -4,13 +4,13 @@ import java.util.List;
 import org.teavm.jso.JSObject;
 
 /** What a list or table shows below its last row, as JavaFX does with empty cells: the rows' two colours, and the columns' edges. */
-final class EmptyRows {
+public final class EmptyRows {
     private final boolean striped, ruled;
     private JSObject room;
     private List<Integer> columns = List.of();
     private boolean open;
 
-    EmptyRows(boolean striped, boolean ruled) {
+    public EmptyRows(boolean striped, boolean ruled) {
         this.striped = striped;
         this.ruled = ruled;
     }

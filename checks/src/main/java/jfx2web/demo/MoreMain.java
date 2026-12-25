@@ -1,5 +1,20 @@
 package jfx2web.demo;
 
+import javafx.scene.Node;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.scene.media.Media;
+import javafx.scene.media.MediaPlayer;
+import javafx.scene.media.MediaView;
+import javafx.scene.web.WebView;
+import javafx.stage.DirectoryChooser;
+import javafx.stage.FileChooser;
+import jfx2web.ChosenFile;
+import jfx2web.ExtensionFilter;
+import jfx2web.Live;
+import jfx2web.Theme;
+
 import static jfx2web.demo.DataViews.*;
 
 import java.util.Base64;
@@ -25,7 +40,7 @@ public final class MoreMain {
         engine.setOnError(e -> errors.setText(e.getMessage()));
         var state = named("web-state", new Label());
         state.textProperty().bind(Bindings.createStringBinding(() -> engine.getLoadWorker().getState() + " title=" + engine.getTitle() + " location=" + engine.getLocation()
-            + " cross=" + engine.isCrossOrigin(), engine.getLoadWorker().stateProperty(), engine.titleProperty(), engine.locationProperty(), engine.crossOriginProperty()));
+            + " cross=" + engine.web_isCrossOrigin(), engine.getLoadWorker().stateProperty(), engine.titleProperty(), engine.locationProperty(), engine.web_crossOriginProperty()));
         var result = named("web-result", new Label());
         Runnable script = () -> {
             try {
@@ -45,8 +60,8 @@ public final class MoreMain {
                 result.setText("refused: " + e.getMessage());
             }
         };
-        var buttons = new HBox(4, button("html", () -> engine.loadTrustedContent("<title>Inside</title><p>hello</p>")),
-            button("hostile", () -> engine.loadContent(hostile)), button("trusted", () -> engine.loadTrustedContent(hostile)), button("address", address),
+        var buttons = new HBox(4, button("html", () -> engine.web_loadTrustedContent("<title>Inside</title><p>hello</p>")),
+            button("hostile", () -> engine.loadContent(hostile)), button("trusted", () -> engine.web_loadTrustedContent(hostile)), button("address", address),
             button("foreign", () -> engine.load("data:text/html,<title>Far</title>away")), button("script", script));
         return new VBox(4, view, buttons, state, result, errors);
     }
@@ -122,6 +137,6 @@ public final class MoreMain {
         }));
         var folder = button("open-folder", () -> new DirectoryChooser().showDialog(dir -> out.setText(dir == null ? "cancelled"
             : dir.getName() + ": " + String.join(",", dir.listFiles().stream().map(ChosenFile::getPath).sorted().toList()))));
-        return new VBox(4, new HBox(4, open, bytes, folder, button("save", () -> chooser.save("saved text"))), out);
+        return new VBox(4, new HBox(4, open, bytes, folder, button("save", () -> chooser.web_save("saved text"))), out);
     }
 }

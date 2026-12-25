@@ -1,5 +1,28 @@
 package jfx2web.demo;
 
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.CheckMenuItem;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
+import javafx.scene.control.Menu;
+import javafx.scene.control.MenuBar;
+import javafx.scene.control.MenuButton;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.RadioMenuItem;
+import javafx.scene.control.SeparatorMenuItem;
+import javafx.scene.control.SplitMenuButton;
+import javafx.scene.control.TextField;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.Tooltip;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import jfx2web.Live;
+import jfx2web.Theme;
+
 import javafx.collections.FXCollections;
 import javafx.util.Duration;
 import jfx2web.*;
@@ -67,7 +90,7 @@ public final class PopupsMain {
         tip.setShowDelay(Duration.millis(100));
         tipped.setTooltip(tip);
 
-        var ask = opener("ask", "Ask", () -> new Alert(Alert.AlertType.CONFIRMATION, "Delete the file?").show(r -> last.setText("answer " + r.getText())));
+        var ask = opener("ask", "Ask", () -> new Alert(Alert.AlertType.CONFIRMATION, "Delete the file?").web_show(r -> last.setText("answer " + r.getText())));
         var tell = opener("tell", "Tell", () -> {
             var alert = new Alert(Alert.AlertType.INFORMATION, "Saved.");
             alert.resultProperty().addListener((o, was, now) -> { if (now != null) last.setText("told " + now.getText()); });
@@ -81,7 +104,7 @@ public final class PopupsMain {
             dialog.getDialogPane().setContent(field);
             dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
             dialog.setResultConverter(type -> type == ButtonType.OK ? field.getText() : "(none)");
-            dialog.show(r -> last.setText("named " + r));
+            dialog.web_show(r -> last.setText("named " + r));
         });
 
         Live.mount("app", new VBox(10, bar, new HBox(12, area, button, split), new HBox(12, fruit, picked, actions),

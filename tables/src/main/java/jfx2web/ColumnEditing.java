@@ -1,7 +1,9 @@
 package jfx2web;
 
+import javafx.scene.control.TableColumnBase;
+
 /** Which cell of a table is being edited: only one at a time. */
-final class ColumnEditing<R> {
+public final class ColumnEditing<R> {
     private final ColumnView<R, ?> view;
     private ColumnCell<R, ?> edited;
 
@@ -17,15 +19,15 @@ final class ColumnEditing<R> {
         if (row < 0) return false;
         for (var column : view.leaves) {
             var cell = cellAt(row, column);
-            if (cell == null || !cell.keyboardEditable()) continue;
+            if (cell == null || !cell.web_keyboardEditable()) continue;
             cell.startEdit();
             if (cell.isEditing()) return true;
         }
         return false;
     }
 
-    void start(int row, TableColumnBase<?, ?> column) {
-        view.flow.reveal(row);
+    public void start(int row, TableColumnBase<?, ?> column) {
+        view.web_flow.reveal(row);
         var cell = cellAt(row, column);
         if (cell != null) cell.startEdit();
     }
@@ -33,7 +35,7 @@ final class ColumnEditing<R> {
     @SuppressWarnings("unchecked")
     private ColumnCell<R, ?> cellAt(int index, TableColumnBase<?, ?> column) {
         var at = view.leaves.indexOf(column);
-        for (var row : view.flow.cells) if (row.getIndex() == index && at >= 0) return (ColumnCell<R, ?>) row.getChildrenUnmodifiable().get(at);
+        for (var row : view.web_flow.cells) if (row.getIndex() == index && at >= 0) return (ColumnCell<R, ?>) row.getChildrenUnmodifiable().get(at);
         return null;
     }
 }

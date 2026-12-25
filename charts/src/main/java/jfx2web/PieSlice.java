@@ -1,5 +1,7 @@
 package jfx2web;
 
+import javafx.scene.shape.ArcType;
+
 /** One slice: a box over the slice's bounds, clipped to it, so that the stylesheet's background paints it. */
 final class PieSlice {
     private PieSlice() {}
@@ -24,7 +26,7 @@ final class PieSlice {
         var type = whole ? ArcType.CHORD : ArcType.ROUND;
         slice.bounds(minX, minY, maxX - minX, maxY - minY);
         var clip = "path('" + ArcPath.of(cx - minX, cy - minY, radius, radius, start, length, type) + "')";
-        slice.whenShown(el -> Dom.style(el, "clip-path", clip));
+        slice.web_whenShown(el -> Dom.style(el, "clip-path", clip));
         return ArcPath.of(cx, cy, radius, radius, start, length, type);
     }
 }

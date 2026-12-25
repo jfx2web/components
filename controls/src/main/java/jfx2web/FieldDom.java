@@ -4,7 +4,7 @@ import org.teavm.jso.JSBody;
 import org.teavm.jso.JSObject;
 
 /** The crossings into JavaScript that the field controls need. */
-final class FieldDom {
+public final class FieldDom {
     private FieldDom() {}
 
     @JSBody(params = {"e"}, script = "return e.button === 0;")
@@ -18,10 +18,10 @@ final class FieldDom {
     static native void chooseColor(JSObject input, String value);
 
     @JSBody(params = {"el"}, script = "el.select();")
-    static native void selectAll(JSObject el);
+    public static native void selectAll(JSObject el);
 
     @JSBody(params = {"el", "at"}, script = "if (el.setSelectionRange) el.setSelectionRange(at, at);")
-    static native void caret(JSObject el, int at);
+    public static native void caret(JSObject el, int at);
 
     @JSBody(params = {"input"}, script = "return input.value;")
     static native String value(JSObject input);

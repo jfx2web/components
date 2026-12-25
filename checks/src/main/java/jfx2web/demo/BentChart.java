@@ -1,5 +1,13 @@
 package jfx2web.demo;
 
+import javafx.scene.Group;
+import javafx.scene.chart.AreaChart;
+import javafx.scene.chart.NumberAxis;
+import javafx.scene.shape.CubicCurveTo;
+import javafx.scene.shape.LineTo;
+import javafx.scene.shape.MoveTo;
+import javafx.scene.shape.Path;
+
 import jfx2web.*;
 
 /** As JavaFX's curve fitted sample: an AreaChart that rewrites the paths the area chart has laid out. */

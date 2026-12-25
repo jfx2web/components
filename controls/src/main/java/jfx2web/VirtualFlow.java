@@ -1,5 +1,7 @@
 package jfx2web;
 
+import javafx.scene.control.IndexedCell;
+
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -16,25 +18,25 @@ import org.teavm.jso.JSObject;
  * have one height, measured once from the first row, or fixedCellSize: the only measurement in jfx2web. A view without a
  * height limit grows until every row is in sight, and so shows all of them.
  */
-final class VirtualFlow<E, C extends IndexedCell<?>> {
+public final class VirtualFlow<E, C extends IndexedCell<?>> {
     static final int UNMEASURED = 40, AROUND = 8;
     final Supplier<ObservableList<E>> items;
     final Supplier<C> make;
     final BiConsumer<C, E> fill;
     final Consumer<C> mark;
     final String spacerTag;
-    final ArrayList<C> cells = new ArrayList<>();
+    public final ArrayList<C> cells = new ArrayList<>();
     private final ArrayList<E> shown = new ArrayList<>();
     private final ArrayDeque<C> pool = new ArrayDeque<>();
     private JSObject box, before, after;
     private double measured, fixed, viewport, top;
     private int from;
     /** Draws JavaFX's empty rows below the last one; made when asked for. */
-    EmptyRows emptyRows;
+    public EmptyRows emptyRows;
     /** Rows side by side: then every row is in the page. */
-    boolean across;
+    public boolean across;
 
-    VirtualFlow(Supplier<ObservableList<E>> items, Supplier<C> make, BiConsumer<C, E> fill, Consumer<C> mark, String spacerTag) {
+    public VirtualFlow(Supplier<ObservableList<E>> items, Supplier<C> make, BiConsumer<C, E> fill, Consumer<C> mark, String spacerTag) {
         this.items = items;
         this.make = make;
         this.fill = fill;
@@ -42,7 +44,7 @@ final class VirtualFlow<E, C extends IndexedCell<?>> {
         this.spacerTag = spacerTag;
     }
 
-    void attach(JSObject scroller) {
+    public void attach(JSObject scroller) {
         if (box != null) return;
         box = scroller;
         before = RowDom.spacer(spacerTag);
@@ -52,12 +54,12 @@ final class VirtualFlow<E, C extends IndexedCell<?>> {
     }
 
     /** Reads the size of the view again: when the browser reports a change, and when a popup has just opened. */
-    void resized() {
+    public void resized() {
         var height = RowDom.viewport(box);
         if (height <= 0) return;
         viewport = height;
         top = RowDom.scrollTop(box);
-        if (measured <= 0 && !cells.isEmpty()) measured = RowDom.height(cells.get(0).element());
+        if (measured <= 0 && !cells.isEmpty()) measured = RowDom.height(cells.get(0).web_element());
         update();
         // without a height limit the spacers have just made the view as tall as all its rows: show them now
         var grown = RowDom.viewport(box);
@@ -67,20 +69,20 @@ final class VirtualFlow<E, C extends IndexedCell<?>> {
         }
     }
 
-    void scrolled() {
+    public void scrolled() {
         top = RowDom.scrollTop(box);
         update();
     }
 
     private double rowHeight() { return fixed > 0 ? fixed : measured; }
-    void update() { update(null); }
-    void fixedCellSize(double size) { fixed = size; update(); }
+    public void update() { update(null); }
+    public void fixedCellSize(double size) { fixed = size; update(); }
 
     /** How many rows PageUp and PageDown move. */
-    int page() { return rowHeight() > 0 ? Math.max(1, (int) (viewport / rowHeight()) - 1) : 10; }
+    public int page() { return rowHeight() > 0 ? Math.max(1, (int) (viewport / rowHeight()) - 1) : 10; }
 
     /** After a change of the items. */
-    void changed(ListChangeListener.Change<? extends E> change) { update(PutAgain.in(shown, change)); }
+    public void changed(ListChangeListener.Change<? extends E> change) { update(PutAgain.in(shown, change)); }
 
     private void update(IdentityHashMap<E, Boolean> again) {
         if (box == null) return;
@@ -115,7 +117,7 @@ final class VirtualFlow<E, C extends IndexedCell<?>> {
             var cell = spare.isEmpty() ? pool.poll() : spare.poll();
             if (cell == null) cell = make.get();
             if (cell.isEditing()) cell.cancelEdit();
-            cell.index.set(a + i);
+            cell.web_index.set(a + i);
             fill.accept(cell, shown.get(i));
             next.set(i, cell);
         }
@@ -137,7 +139,7 @@ final class VirtualFlow<E, C extends IndexedCell<?>> {
         } else Dom.remove(before);
         for (var i = 0; i < cells.size(); i++) {
             var cell = cells.get(i);
-            cell.index.set(from + i);
+            cell.web_index.set(from + i);
             mark.accept(cell);
             var el = Live.create(cell);
             var height = windowed || fixed > 0;
@@ -155,19 +157,19 @@ final class VirtualFlow<E, C extends IndexedCell<?>> {
 
     private void release(C cell) {
         if (cell.isEditing()) cell.cancelEdit();
-        cell.updateItem(null, true);
-        cell.index.set(-1);
-        cell.selected.set(false);
-        cell.rowFocused.set(false);
-        Dom.remove(cell.element());
+        cell.web_callUpdateItem(null, true);
+        cell.web_index.set(-1);
+        cell.web_selected.set(false);
+        cell.web_rowFocused.set(false);
+        Dom.remove(cell.web_element());
         pool.add(cell);
     }
 
     /** Only the marks: selection or focus changed, no row did. */
-    void mark() { cells.forEach(mark); }
+    public void mark() { cells.forEach(mark); }
 
     /** Scrolls until the row is in sight, then lets the browser do the same for the page around the view. */
-    void reveal(int index) {
+    public void reveal(int index) {
         if (box == null || index < 0) return;
         var h = rowHeight();
         if (h > 0 && viewport > 0) {
@@ -178,17 +180,17 @@ final class VirtualFlow<E, C extends IndexedCell<?>> {
             scrolled();
         }
         var i = index - from;
-        if (i >= 0 && i < cells.size()) Dom.scrollIntoView(cells.get(i).element());
+        if (i >= 0 && i < cells.size()) Dom.scrollIntoView(cells.get(i).web_element());
     }
 
-    void scrollTo(int index) {
+    public void scrollTo(int index) {
         if (box == null || rowHeight() <= 0) return;
         RowDom.scrollTop(box, Math.max(0, index) * rowHeight());
         scrolled();
     }
 
     /** New cells for every row: another cell factory, other columns. */
-    void rebuild() {
+    public void rebuild() {
         for (var cell : cells) release(cell);
         cells.clear();
         shown.clear();
@@ -197,7 +199,7 @@ final class VirtualFlow<E, C extends IndexedCell<?>> {
     }
 
     /** Fills every row in the page again. */
-    void refresh() {
+    public void refresh() {
         for (var i = 0; i < cells.size(); i++) {
             if (cells.get(i).isEditing()) cells.get(i).cancelEdit();
             fill.accept(cells.get(i), shown.get(i));

@@ -1,5 +1,10 @@
 package jfx2web.demo;
 
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.VBox;
+import jfx2web.Live;
+import jfx2web.Theme;
+
 import static jfx2web.demo.Graphics2Parts.*;
 
 import jfx2web.*;

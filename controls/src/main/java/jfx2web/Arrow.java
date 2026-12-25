@@ -1,5 +1,7 @@
 package jfx2web;
 
+import javafx.scene.Node;
+
 import static luvml.A.*;
 import static luvml.E.*;
 
@@ -9,28 +11,28 @@ import org.teavm.jso.JSObject;
 import org.teavm.jso.browser.Window;
 
 /** A small button that shows only a shape, inside a control: of a spinner, of the calendar's month and year, of a pagination. */
-final class Arrow extends Node {
+public final class Arrow extends Node {
     final String shape, label;
     final Runnable action;
     /** While held, the action runs again: after {@code initialDelay}, then every {@code repeatDelay}. Null: a plain click. */
-    Duration initialDelay, repeatDelay;
+    public Duration initialDelay, repeatDelay;
     private int timer = -1;
 
-    Arrow(String buttonClasses, String shape, String label, Runnable action) {
+    public Arrow(String buttonClasses, String shape, String label, Runnable action) {
         for (var c : buttonClasses.split(" ")) getStyleClass().add(c);
         this.shape = shape;
         this.label = label;
         this.action = action;
     }
 
-    Arrow repeating() {
+    public Arrow repeating() {
         initialDelay = Duration.millis(300);
         repeatDelay = Duration.millis(60);
         return this;
     }
 
     @Override
-    protected MutableElement_I<?> render() {
+    protected MutableElement_I<?> web_render() {
         return button(typeButton(), attr("tabindex", "-1"), attr("aria-label", label), span(class_(shape)), Bind.element("press", this::listen));
     }
 

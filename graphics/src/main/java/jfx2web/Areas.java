@@ -1,5 +1,7 @@
 package jfx2web;
 
+import javafx.scene.shape.Shape;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -10,14 +12,14 @@ import java.util.List;
  * piece is kept if the result is on one side of it only, and the pieces are joined into loops. Exact for straight
  * edges; curves are within {@link Outline#TOLERANCE} of the true ones.
  */
-final class Areas {
+public final class Areas {
     private Areas() {}
 
-    static final int UNION = 0, SUBTRACT = 1, INTERSECT = 2;
+    public static final int UNION = 0, SUBTRACT = 1, INTERSECT = 2;
 
     private static final double NEAR = 1e-6;
 
-    static Shape combine(Shape a, Shape b, int op) {
+    public static Shape combine(Shape a, Shape b, int op) {
         var first = Outline.placed(a).loops;
         var second = Outline.placed(b).loops;
         return new AreaShape(join(pieces(first, second, op)));

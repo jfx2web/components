@@ -5,6 +5,6 @@ import org.teavm.jso.JSObject;
 
 /** The part of a scroll bar a press landed on. */
 @JSFunctor
-interface ScrollPart extends JSObject {
+public interface ScrollPart extends JSObject {
     void pressed(String part);
 }

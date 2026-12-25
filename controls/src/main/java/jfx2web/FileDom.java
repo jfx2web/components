@@ -5,11 +5,11 @@ import org.teavm.jso.JSObject;
 import org.teavm.jso.typedarrays.Int8Array;
 
 /** The crossings into JavaScript of the file dialogs. */
-final class FileDom {
+public final class FileDom {
     private FileDom() {}
 
     /** Opens the browser's dialog; done gets the files, or null when cancelled. Throws without a user's click or key press, where a browser would do nothing. */
-    static void choose(boolean multiple, boolean directory, String accept, FilesChosen done) {
+    public static void choose(boolean multiple, boolean directory, String accept, FilesChosen done) {
         if (!active()) throw new IllegalStateException("a file dialog opens only from the user's click or key press");
         open(multiple, directory, accept, done);
     }
@@ -24,10 +24,10 @@ final class FileDom {
     private static native void open(boolean multiple, boolean directory, String accept, FilesChosen done);
 
     @JSBody(params = {"a"}, script = "return a ? a.length : 0;")
-    static native int length(JSObject a);
+    public static native int length(JSObject a);
 
     @JSBody(params = {"a", "i"}, script = "return a[i];")
-    static native JSObject at(JSObject a, int i);
+    public static native JSObject at(JSObject a, int i);
 
     @JSBody(params = {"f"}, script = "return f.name;")
     static native String name(JSObject f);
@@ -48,12 +48,12 @@ final class FileDom {
     static native void buffer(JSObject f, BufferRead done, TextRead failed);
 
     @JSBody(params = {"t"}, script = "return new Blob([t], {type: 'text/plain;charset=utf-8'});")
-    static native JSObject blob(String t);
+    public static native JSObject blob(String t);
 
     @JSBody(params = {"b"}, script = "return new Blob([b], {type: 'application/octet-stream'});")
-    static native JSObject blob(Int8Array b);
+    public static native JSObject blob(Int8Array b);
 
     @JSBody(params = {"name", "blob"}, script = "var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); "
         + "setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);")
-    static native void download(String name, JSObject blob);
+    public static native void download(String name, JSObject blob);
 }

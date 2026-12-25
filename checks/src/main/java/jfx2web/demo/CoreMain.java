@@ -1,5 +1,13 @@
 package jfx2web.demo;
 
+import javafx.application.Application;
+import javafx.geometry.Insets;
+import javafx.scene.Scene;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.stage.Stage;
+import jfx2web.Theme;
+
 import static jfx2web.demo.BaseMain.*;
 
 import jfx2web.*;

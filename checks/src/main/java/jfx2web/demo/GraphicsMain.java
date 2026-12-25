@@ -1,5 +1,16 @@
 package jfx2web.demo;
 
+import javafx.scene.chart.PieChart;
+import javafx.scene.chart.XYChart;
+import javafx.scene.control.Button;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
+import jfx2web.Live;
+import jfx2web.Theme;
+
 import static jfx2web.demo.GraphicsCharts.*;
 import static jfx2web.demo.GraphicsShapes.*;
 

@@ -1,15 +1,18 @@
 package jfx2web;
 
+import javafx.scene.Node;
+import javafx.scene.control.Hyperlink;
+
 import javafx.beans.property.*;
 
 /** The details of a dialog: the link that opens them and the box they are in. */
-final class Disclosed {
-    final ObjectProperty<Node> content = new SimpleObjectProperty<>(this, "expandableContent");
-    final BooleanProperty expanded = new SimpleBooleanProperty(this, "expanded");
-    final Slot holder = new Slot("expandable-content", luvml.A.styleAttr("grid-column:1/-1;padding:0 10px")).display("grid");
-    final Hyperlink link = new Hyperlink("Show Details");
+public final class Disclosed {
+    public final ObjectProperty<Node> content = new SimpleObjectProperty<>(this, "expandableContent");
+    public final BooleanProperty expanded = new SimpleBooleanProperty(this, "expanded");
+    public final Slot holder = new Slot("expandable-content", luvml.A.styleAttr("grid-column:1/-1;padding:0 10px")).display("grid");
+    public final Hyperlink link = new Hyperlink("Show Details");
 
-    Disclosed() {
+    public Disclosed() {
         link.getStyleClass().addAll("details-button", "more");
         link.setOnAction(e -> expanded.set(!expanded.get()));
         content.addListener((o, was, now) -> holder.show(now));

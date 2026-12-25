@@ -1,5 +1,14 @@
 package jfx2web.demo;
 
+import javafx.geometry.Rectangle2D;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.image.WritableImage;
+import javafx.scene.layout.Pane;
+import javafx.scene.paint.Color;
+
 import static jfx2web.demo.Graphics2Parts.at;
 
 import java.io.ByteArrayInputStream;

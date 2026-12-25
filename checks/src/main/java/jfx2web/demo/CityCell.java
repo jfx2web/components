@@ -1,6 +1,8 @@
 package jfx2web.demo;
 
-import jfx2web.TableCell;
+import javafx.scene.control.TableCell;
+
+import javafx.scene.control.TableCell;
 
 /** A cell factory's cell: the city in capitals, unset when empty as a reused cell must. */
 final class CityCell extends TableCell<Person, String> {

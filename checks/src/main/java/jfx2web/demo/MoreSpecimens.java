@@ -1,5 +1,14 @@
 package jfx2web.demo;
 
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TreeItem;
+import javafx.scene.control.TreeTableColumn;
+import javafx.scene.control.TreeTableView;
+import javafx.scene.control.cell.CheckBoxTableCell;
+import javafx.scene.control.cell.TextFieldTableCell;
+import javafx.scene.layout.VBox;
+
 import static jfx2web.demo.DataViews.*;
 
 import javafx.beans.property.SimpleBooleanProperty;

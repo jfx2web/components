@@ -1,24 +1,26 @@
 package jfx2web;
 
+import javafx.scene.shape.Shape;
+
 import java.util.ArrayList;
 import java.util.List;
 
 /** A shape's edge as runs of points, curves cut into lines no further than a twentieth of a pixel from them. */
-final class Outline {
+public final class Outline {
     static final double TOLERANCE = 0.05;
 
-    final List<List<double[]>> loops = new ArrayList<>();
-    final List<Boolean> closed = new ArrayList<>();
+    public final List<List<double[]>> loops = new ArrayList<>();
+    public final List<Boolean> closed = new ArrayList<>();
     private List<double[]> run;
     private double x, y, startX, startY;
 
-    void move(double toX, double toY) {
+    public void move(double toX, double toY) {
         run = null;
         x = startX = toX;
         y = startY = toY;
     }
 
-    void line(double toX, double toY) {
+    public void line(double toX, double toY) {
         if (run == null) {
             run = new ArrayList<>();
             run.add(new double[] { x, y });
@@ -30,19 +32,19 @@ final class Outline {
         y = toY;
     }
 
-    void horizontal(double toX) { line(toX, y); }
-    void vertical(double toY) { line(x, toY); }
+    public void horizontal(double toX) { line(toX, y); }
+    public void vertical(double toY) { line(x, toY); }
 
-    void close() {
+    public void close() {
         if (run != null) closed.set(closed.size() - 1, true);
         move(startX, startY);
     }
 
-    void quad(double cx, double cy, double toX, double toY) {
+    public void quad(double cx, double cy, double toX, double toY) {
         cubic(x + (cx - x) * 2 / 3, y + (cy - y) * 2 / 3, toX + (cx - toX) * 2 / 3, toY + (cy - toY) * 2 / 3, toX, toY);
     }
 
-    void cubic(double x1, double y1, double x2, double y2, double toX, double toY) {
+    public void cubic(double x1, double y1, double x2, double y2, double toX, double toY) {
         double fromX = x, fromY = y;
         var bend = Math.max(Math.hypot(fromX - 2 * x1 + x2, fromY - 2 * y1 + y2), Math.hypot(x1 - 2 * x2 + toX, y1 - 2 * y2 + toY));
         var parts = Math.max(1, (int) Math.ceil(Math.sqrt(0.75 * bend / TOLERANCE)));
@@ -54,7 +56,7 @@ final class Outline {
     }
 
     /** Part of an ellipse turned by {@code rotation}: from angle {@code start} over {@code sweep}, both in radians, y downwards. */
-    void ellipse(double cx, double cy, double rx, double ry, double rotation, double start, double sweep) {
+    public void ellipse(double cx, double cy, double rx, double ry, double rotation, double start, double sweep) {
         var r = Math.max(Math.abs(rx), Math.abs(ry));
         var step = r <= TOLERANCE ? Math.PI / 2 : 2 * Math.acos(1 - TOLERANCE / r);
         var parts = Math.max(2, (int) Math.ceil(Math.abs(sweep) / step));
@@ -67,7 +69,7 @@ final class Outline {
     }
 
     /** An svg arc: radii, the turn of the ellipse in degrees, the two flags, the end. */
-    void arc(double rx, double ry, double turn, boolean large, boolean sweep, double toX, double toY) {
+    public void arc(double rx, double ry, double turn, boolean large, boolean sweep, double toX, double toY) {
         rx = Math.abs(rx);
         ry = Math.abs(ry);
         if (rx == 0 || ry == 0 || toX == x && toY == y) {
@@ -123,10 +125,10 @@ final class Outline {
     }
 
     /** The shape's outline where it is in its parent: its own transforms, scale and turn, translate and layout. */
-    static Outline placed(Shape shape) {
+    public static Outline placed(Shape shape) {
         var o = new Outline();
-        shape.outline(o);
-        var local = shape.transformMatrix();
+        shape.web_outline(o);
+        var local = shape.web_transformMatrix();
         var box = o.box();
         double cx = box[0] + box[2] / 2, cy = box[1] + box[3] / 2;
         var turned = Matrix.translate(cx, cy).times(Matrix.rotate(shape.getRotate())).times(new Matrix(shape.getScaleX(), 0, 0, shape.getScaleY(), 0, 0))

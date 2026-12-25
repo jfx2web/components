@@ -1,10 +1,18 @@
 package jfx2web;
 
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+
 /** What the dialogs that ask for a value share: the content text beside the field, OK and Cancel. */
-final class DialogParts {
+public final class DialogParts {
     private DialogParts() {}
 
-    static void ask(Dialog<?> dialog, String styleClass, Node field) {
+    public static void ask(Dialog<?> dialog, String styleClass, Node field) {
         var pane = dialog.getDialogPane();
         pane.getStyleClass().add(styleClass);
         dialog.setTitle("Confirmation");

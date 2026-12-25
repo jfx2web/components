@@ -1,5 +1,19 @@
 package jfx2web.demo;
 
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.ColorPicker;
+import javafx.scene.control.DateCell;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
+import javafx.scene.control.Pagination;
+import javafx.scene.control.Spinner;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.scene.web.HTMLEditor;
+import jfx2web.Live;
+import jfx2web.Theme;
+
 import java.time.LocalDate;
 import javafx.collections.FXCollections;
 import jfx2web.*;

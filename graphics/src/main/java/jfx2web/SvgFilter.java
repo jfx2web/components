@@ -4,13 +4,13 @@ import org.teavm.jso.JSBody;
 import org.teavm.jso.JSObject;
 
 /** The svg filter of one effect, in a hidden svg of the page; each change makes a new one under a new id. */
-final class SvgFilter {
+public final class SvgFilter {
     private static int ids;
     private JSObject element;
     private String id;
 
     /** A new filter in place of the old one; {@code wide} lets it reach outside the node's box. */
-    JSObject make(boolean wide) {
+    public JSObject make(boolean wide) {
         if (element != null) Dom.remove(element);
         id = "jfx-fx" + ++ids;
         element = Gfx.svg(defs(), "filter");
@@ -23,10 +23,10 @@ final class SvgFilter {
         return element;
     }
 
-    String url() { return "url(#" + id + ")"; }
+    public String url() { return "url(#" + id + ")"; }
 
     /** A filter primitive with its attributes as name, value pairs. */
-    static JSObject primitive(JSObject parent, String tag, String... attributes) {
+    public static JSObject primitive(JSObject parent, String tag, String... attributes) {
         var e = Gfx.svg(parent, tag);
         for (var i = 0; i < attributes.length; i += 2) Gfx.set(e, attributes[i], attributes[i + 1]);
         return e;

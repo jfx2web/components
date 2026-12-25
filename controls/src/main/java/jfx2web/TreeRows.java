@@ -1,5 +1,8 @@
 package jfx2web;
 
+import javafx.scene.control.MultipleSelectionModel;
+import javafx.scene.control.TreeItem;
+
 import java.util.ArrayList;
 import java.util.List;
 import javafx.beans.property.BooleanProperty;
@@ -9,29 +12,29 @@ import javafx.collections.ObservableList;
 import luvml.DomEvent;
 
 /** A tree laid out as rows, for TreeView and TreeTableView: the expanded items, the selection over them, Left and Right. */
-final class TreeRows<T> {
+public final class TreeRows<T> {
     final ObjectProperty<TreeItem<T>> root;
     final BooleanProperty showRoot;
-    final ObservableList<TreeItem<T>> rows = FXCollections.observableArrayList();
+    public final ObservableList<TreeItem<T>> rows = FXCollections.observableArrayList();
     private final Runnable watcher = this::reshaped;
     private MultipleSelectionModel<TreeItem<T>> selection;
     private Runnable update, mark;
     /** True while the children are being sorted: one layout follows. */
-    boolean held;
+    public boolean held;
 
-    TreeRows(ObjectProperty<TreeItem<T>> root, BooleanProperty showRoot) {
+    public TreeRows(ObjectProperty<TreeItem<T>> root, BooleanProperty showRoot) {
         this.root = root;
         this.showRoot = showRoot;
     }
 
     /** {@code update} brings the rows in the page up to date, {@code mark} marks them. */
-    void watch(MultipleSelectionModel<TreeItem<T>> model, Runnable update, Runnable mark) {
+    public void watch(MultipleSelectionModel<TreeItem<T>> model, Runnable update, Runnable mark) {
         this.selection = model;
         this.update = update;
         this.mark = mark;
         root.addListener((o, was, now) -> {
-            if (was != null) was.watchers.remove(watcher);
-            if (now != null) now.watchers.add(watcher);
+            if (was != null) was.web_watchers.remove(watcher);
+            if (now != null) now.web_watchers.add(watcher);
             selection.clearSelection();
             reshaped();
         });
@@ -39,7 +42,7 @@ final class TreeRows<T> {
     }
 
     /** The rows after an item was opened or closed, or children came or went. A selected item that a closing hides gives its selection to what closed. */
-    void reshaped() {
+    public void reshaped() {
         if (held) return;
         var top = root.get();
         var next = new ArrayList<TreeItem<T>>();
@@ -54,9 +57,9 @@ final class TreeRows<T> {
             if (under != null) closed.add(under);
         }
         rows.setAll(next);
-        selection.follow(null);
+        selection.web_follow(null);
         update.run();
-        selection.publish();
+        selection.web_publish();
         for (var item : closed) if (rows.indexOf(item) >= 0) selection.select(rows.indexOf(item));
         mark.run();
     }
@@ -66,23 +69,23 @@ final class TreeRows<T> {
         if (item.isExpanded()) for (var child : item.getChildren()) add(to, child);
     }
 
-    int level(TreeItem<T> item) {
+    public int level(TreeItem<T> item) {
         var level = showRoot.get() ? 0 : -1;
         for (var up = item.getParent(); up != null; up = up.getParent()) level++;
         return Math.max(0, level);
     }
 
     /** Left closes or goes to the parent, Right opens or goes to the first child; false for any other key. */
-    boolean sideKey(DomEvent e) {
+    public boolean sideKey(DomEvent e) {
         var side = e.key().equals("ArrowLeft") ? -1 : e.key().equals("ArrowRight") ? 1 : 0;
         if (side == 0) return false;
         e.preventDefault();
-        if (selection.focus < 0 || selection.focus >= rows.size()) return true;
-        var at = rows.get(selection.focus);
+        if (selection.web_focus < 0 || selection.web_focus >= rows.size()) return true;
+        var at = rows.get(selection.web_focus);
         var open = !at.isLeaf() && at.isExpanded();
         if (side < 0 && open) at.setExpanded(false);
         else if (side < 0 && rows.indexOf(at.getParent()) >= 0) selection.clearAndSelect(rows.indexOf(at.getParent()));
-        else if (side > 0 && open) selection.clearAndSelect(selection.focus + 1);
+        else if (side > 0 && open) selection.clearAndSelect(selection.web_focus + 1);
         else if (side > 0 && !at.isLeaf()) at.setExpanded(true);
         return true;
     }

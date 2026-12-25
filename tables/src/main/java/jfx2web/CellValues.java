@@ -4,11 +4,11 @@ import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.value.ObservableValue;
 
 /** Finds a named property of an object by reflection. */
-final class CellValues {
+public final class CellValues {
     private CellValues() {}
 
     @SuppressWarnings("unchecked")
-    static <T> ObservableValue<T> read(Object item, String property) {
+    public static <T> ObservableValue<T> read(Object item, String property) {
         if (item == null || property == null || property.isEmpty()) return null;
         var found = invoke(item, property + "Property");
         if (found != null) return (ObservableValue<T>) found;
