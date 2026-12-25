@@ -42,11 +42,11 @@ The desktop's profile keeps OpenJFX; both together do not work, and the build sa
 
 ## Build and check
 
-Install [jfx2web](https://github.com/jfx2web/jfx2web) first (`mvn install`), then `bash check.sh` here: it builds everything and runs the checks in Chrome. With those in [demos](https://github.com/jfx2web/demos) there are 623.
+Install [jfx2web](https://github.com/jfx2web/jfx2web) first (`mvn install`), then `bash check.sh` here: it builds everything and runs the checks in Chrome. With those in [demos](https://github.com/jfx2web/demos) there are 644.
 
 `modena/look.sh` compares the web look with real JavaFX picture by picture. `modena/look.sh --fx` draws real JavaFX with the generated stylesheet: 104 of 104 pictures are identical in every pixel.
 
-**Themes:** modena, from any base colour. [AtlantaFX](https://github.com/mkpaz/atlantafx) is an experiment: 85 % of its 3.0.0 themes are translated. [See it here.](https://jfx2web.github.io/atlantafx/)
+**Themes:** modena, from any base colour. [AtlantaFX](https://github.com/mkpaz/atlantafx) is an experiment: 93 % of its 3.0.0 themes are translated. [See it here.](https://jfx2web.github.io/atlantafx/)
 
 It is young: version 0.1, tested only in Chrome, with snapshots and no release yet.
 
