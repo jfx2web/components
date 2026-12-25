@@ -22,7 +22,8 @@ public final class ListViewCss {
         var sheet = " > .virtual-flow > .clipped-container > .sheet > ";
         var focused = ".list-view:focus-within > .list-cell";
         var bars = ".list-view > .virtual-flow > ";
-        return all(boxed(".list-view", CONTROL_INNER_BACKGROUND), new Rule[] {
+        // the browser indents a ul
+        return all(new Rule[] {rule(null, ".list-view", only_web("padding", "0"))}, boxed(".list-view", CONTROL_INNER_BACKGROUND), new Rule[] {
             rule(".list-view", only_web("margin", "0"), only_web("list-style", "none"), only_web("overflow", "auto"), only_web("outline", "none"),
                 only_web("cursor", "default")),
             rule(".list-cell", background(CONTROL_INNER_BACKGROUND), background_color(BACKGROUND), text_fill(TEXT_BACKGROUND_COLOR),

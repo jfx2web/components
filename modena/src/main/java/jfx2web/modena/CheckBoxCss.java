@@ -31,7 +31,7 @@ public final class CheckBoxCss {
                 only_web("display", "inline-flex"), only_web("vertical-align", "middle"), only_web("align-items", "center"), only_web("position", "relative"), only_web("column-gap", "0.416667em")),
             rule(".check-box > .text", only_web("position", "relative"), only_web("top", "1px")),
             rule(".check-box > .box",
-                only_fx("-fx-background-radius", "3, 2, 1"), only_web("border-radius", "3px"),
+                only_fx("-fx-background-radius", "3, 2, 1"), on_web(only_web("border-radius", "3px")),
                 padding(0.166667, 0.166667, 0.25, 0.25)),
             rule(".check-box > .box > .mark",
                 only_fx("-fx-background-color", "null"),

@@ -2,6 +2,7 @@ package jfx2web.start;
 
 import java.io.IOException;
 import java.util.*;
+import org.teavm.backend.javascript.TeaVMJavaScriptHost;
 import org.teavm.model.*;
 import org.teavm.model.emit.*;
 import org.teavm.vm.spi.*;
@@ -16,7 +17,11 @@ public class StartPlugin implements TeaVMPlugin {
     @Override
     public void install(TeaVMHost host) {
         alone(host.getClassLoader());
+        var sheets = new Sheets(host.getClassLoader());
+        var script = host.getExtension(TeaVMJavaScriptHost.class);
+        if (script != null) script.add(sheets);
         host.add((type, context) -> {
+            sheets.named(type);
             var hierarchy = context.getHierarchy();
             if (type.getName().equals("java.lang.Class")) {
                 call(type, "getResource(Ljava/lang/String;)Ljava/net/URL;", "url", hierarchy);

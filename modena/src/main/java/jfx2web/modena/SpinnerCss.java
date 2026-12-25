@@ -31,9 +31,11 @@ public final class SpinnerCss {
         var web = ".spinner:has(> .increment-arrow-button)";
         return all(new Rule[] {
             rule(spinner, background_color(edge(), TextInputCss.inside()), background_insets(0, 1), background_radius(3, 2)),
-            // JavaFX's spinner is as tall as its two arrow buttons or its text, whichever is more
+            // JavaFX's spinner is as tall as its text; the arrow buttons share that
             rule(null, web, only_web("display", "inline-grid"), only_web("box-sizing", "border-box"), only_web("vertical-align", "top"), only_web("width", "12.42em"),
                 only_web("line-height", "1.25")),
+            rule(null, web + ":not(.split-arrows-vertical)", only_web("grid-auto-rows", "1fr")),
+            rule(null, ".spinner:not(.split-arrows-vertical) > .increment-arrow-button, .spinner:not(.split-arrows-vertical) > .decrement-arrow-button", only_web("padding-block", "0 !important")),
             rule(".spinner:focused, .spinner:contains-focus", ".spinner:focus-within",
                 background_color(FOCUS_COLOR, INNER_BORDER, BODY_COLOR, FAINT_FOCUS_COLOR, BODY_COLOR),
                 background_insets(-0.2, 1, 2, -1.4, 2.6), background_radius(3, 2, 1, 4, 1)),

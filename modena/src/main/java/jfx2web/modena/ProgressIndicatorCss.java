@@ -38,7 +38,7 @@ public final class ProgressIndicatorCss {
                     oval(CONTROL_INNER_BACKGROUND)),
                 background_insets(box(0), box(1), box(5, 2, 1, 2)),
                 padding(0.166667),
-                only_web("position", "absolute"), only_web("inset", "0"), only_web("padding", "0")),
+                only_web("position", "absolute"), only_web("inset", "0"), only_web("padding", "0"), only_web("border-radius", "50%")),
             rule(".progress-indicator > .determinate-indicator > .progress",
                 background_color(ACCENT),
                 padding(0.083333),

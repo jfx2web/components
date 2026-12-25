@@ -25,7 +25,7 @@ public final class TooltipCss {
                 background_color(new Rgba(30 / 255.0, 30 / 255.0, 30 / 255.0, 0.8)), background_radius(6), background_insets(0),
                 pad("0.667em 0.75em 0.667em 0.75em"), only_fx("-fx-effect", "dropshadow( three-pass-box , rgba(0,0,0,0.5) , 10, 0.0 , 0 , 3 )"),
                 both("-fx-font-size", "font-size", "0.85em"), only_web("filter", "drop-shadow(0 3px 5px rgba(0, 0, 0, 0.5))"),
-                only_web("color", "#fff"), only_web("pointer-events", "none"), only_web("display", "flex"), only_web("gap", "0.333333em"),
+                on_web(only_web("color", "#fff")), only_web("pointer-events", "none"), only_web("display", "flex"), only_web("gap", "0.333333em"),
                 only_web("white-space", "pre"), only_web("width", "max-content"))
         };
     }

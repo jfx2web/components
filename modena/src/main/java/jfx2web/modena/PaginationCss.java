@@ -56,8 +56,8 @@ public final class PaginationCss {
             rule(bullet, background_radius(box(0), box(48), box(48), box(48), box(48)), padding(0.333), background_color(TRANSPARENT, OUTER_BORDER, INNER_BORDER, BODY_COLOR),
                 background_insets(0, 5, 6, 7)),
             // a background layer inset from a round box stays square on the web: the circle is the element itself
-            rule(null, bullet, only_web("width", "10px"), only_web("height", "10px"), only_web("min-width", "10px"), only_web("min-height", "10px"),
-                only_web("margin", "5px"), only_web("padding", "0"), only_web("border", "1px solid var(--fx-outer-border)"), only_web("border-radius", "50%"),
+            rule(null, bullet, on_web(only_web("width", "10px")), on_web(only_web("height", "10px")), on_web(only_web("min-width", "10px")), on_web(only_web("min-height", "10px")),
+                on_web(only_web("margin", "5px")), on_web(only_web("padding", "0")), on_web(only_web("border", "1px solid var(--fx-outer-border)")), on_web(only_web("border-radius", "50%")),
                 only_web("background", "var(--fx-body-color)"), only_web("box-shadow", "none")),
             rule(bullet + ":selected", base(SELECTION_BAR_NON_FOCUSED)),
             rule(".pagination:focused > .pagination-control > .control-box > .bullet-button:selected", base(ACCENT)),

@@ -36,7 +36,7 @@ public final class TitledPaneCss {
             rule(button, only_fx("-fx-background-color", "null"), only_fx("-fx-background-insets", "0"), only_fx("-fx-background-radius", "0"),
                 padding(0, 0.583, 0, 0), only_web("filter", "drop-shadow(0 1px 0 var(--fx-mark-highlight-color))")),
             rule(button + " > .arrow", background_color(MARK_HIGHLIGHT_COLOR, MARK_COLOR), background_insets(box(1, 0, -1, 0), box(0)),
-                padding(0.25, 0.3125, 0.25, 0.3125), shape("M 0 0 h 7 l -3.5 4 z", 0, 0, 7, 4), only_web("padding", "0.25em 0.333333em")),
+                padding(0.25, 0.3125, 0.25, 0.3125), shape("M 0 0 h 7 l -3.5 4 z", 0, 0, 7, 4), on_web(only_web("padding", "0.25em 0.333333em"))),
             rule(null, ".titled-pane[data-fx~=\"collapsed\"] > .title > .arrow-button > .arrow", only_web("transform", "rotate(-90deg)")),
             rule(title + ":hover", color(HOVER_BASE)),
             rule(content, only_web("border-style", "solid"), only_web("border-width", "1px"), border_color(BOX_BORDER),

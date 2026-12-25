@@ -78,7 +78,7 @@ public final class ScrollBarCss {
             web(bar, only_web("width", "13px"), only_web("height", "13px")),
             web(bar + ":horizontal", track("to bottom"), background_insets(box(0), box(1, 0, 1, 0))),
             web(bar + ":vertical", track("to right"), background_insets(box(0), box(0, 1, 0, 1))),
-            web(thumb, only_web("border", "2px solid transparent"), only_web("background-clip", "padding-box"),
+            web(thumb, on_web(only_web("border", "2px solid transparent")), on_web(only_web("background-clip", "padding-box")),
                 background_color(OUTER_BORDER, INNER_BORDER, BODY_COLOR), background_insets(0, 1, 2), background_radius(5)),
             web(thumb + ":vertical", background_color(OUTER_BORDER, INNER_BORDER, BODY_COLOR_TO_RIGHT), background_insets(0, 1, 2)),
             web(thumb + ":hover", color(HOVER_BASE)),
